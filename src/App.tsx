@@ -35,6 +35,7 @@ import { ChurchesPage } from './platform/ChurchesPage';
 import { ChurchFormPage } from './platform/ChurchFormPage';
 import { ChurchDetailPage } from './platform/ChurchDetailPage';
 import { PlansPage } from './platform/PlansPage';
+import { ActivityPage } from './platform/ActivityPage';
 
 /** Staff land on the dashboard; plain members have nothing there, so they go to their profile. */
 function Home() {
@@ -57,6 +58,7 @@ export function App() {
           <Route path="churches/new" element={<ChurchFormPage />} />
           <Route path="churches/:id" element={<ChurchDetailPage />} />
           <Route path="plans" element={<PlansPage />} />
+          <Route path="activity" element={<ActivityPage />} />
         </Route>
       </Route>
 

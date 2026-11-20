@@ -8,7 +8,8 @@ import { ThemeToggle } from '../components/ThemeToggle';
 const LINKS = [
   { to: '/platform', label: 'Overview', end: true },
   { to: '/platform/churches', label: 'Churches', end: false },
-  { to: '/platform/plans', label: 'Plans', end: false }
+  { to: '/platform/plans', label: 'Plans', end: false },
+  { to: '/platform/activity', label: 'Activity', end: false }
 ];
 
 /** The back office: its own frame so it never looks like a church's app. */

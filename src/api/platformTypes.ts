@@ -100,3 +100,44 @@ export interface Entitlements {
   memberCount: number | null;
   userCount: number | null;
 }
+
+// ----- activity log (back office troubleshooting) -----
+
+export type ActivityLevel = 'Info' | 'Warning' | 'Error';
+export type ActivityCategory = 'Request' | 'Auth' | 'Data' | 'User' | 'System';
+
+export interface ActivityLine {
+  id: string;
+  at: string;
+  tenantId: string | null;
+  churchName: string | null;
+  userId: string | null;
+  userName: string | null;
+  category: ActivityCategory;
+  level: ActivityLevel;
+  summary: string;
+  method: string | null;
+  path: string | null;
+  statusCode: number | null;
+  durationMs: number | null;
+  traceId: string | null;
+}
+
+export interface ActivityDetail extends ActivityLine {
+  route: string | null;
+  ipAddress: string | null;
+  userAgent: string | null;
+  details: string | null;
+  related: ActivityLine[];
+}
+
+export interface ActivitySummary {
+  retentionDays: number;
+  total: number;
+  errors: number;
+  warnings: number;
+  failedSignIns: number;
+  lastActivityAt: string | null;
+  days: { date: string; total: number; errors: number }[];
+  troubleSpots: { route: string; failures: number; serverErrors: number; lastAt: string; lastTraceId: string | null }[];
+}

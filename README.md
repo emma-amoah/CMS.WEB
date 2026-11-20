@@ -84,3 +84,8 @@ The reset email link is built by the API from `Email:FrontendBaseUrl`. Keep that
 - Church users get `GET /entitlements` (`EntitlementsProvider`). It drives the renewal banner, the "Your plan" card in Settings, and the upgrade notices on Messages and Church profile.
 - Expired, suspended or cancelled churches are read-only: the API answers writes with 402 and the banner explains why.
 - The UI only hides things; the API enforces every rule. See `EDITS.md` in platform-api.zip for the server side.
+
+## Activity log (back office)
+`/platform/activity` shows what churches did in the last 7 days (requests, sign-ins, data changes, errors), filtered by church, level, kind or **support code**
+(the code a user sees on an error screen). Each church page also has a "Last 7 days" summary with the endpoints failing most.
+The data comes from the API (`docs/ACTIVITY-LOG.md` in the API repo).
