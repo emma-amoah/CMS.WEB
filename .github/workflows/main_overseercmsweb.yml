@@ -23,6 +23,13 @@ jobs:
         with:
           node-version: '24.x'
 
+      - name: Install and build Vite app
+        run: |
+          npm ci
+          npm run build
+        env:
+          VITE_API_BASE_URL: ${{ secrets.VITE_API_URL }}
+      
       - name: Upload artifact for deployment job
         uses: actions/upload-artifact@v4
         with:
