@@ -1,0 +1,102 @@
+// Back office (platform) shapes. The API answers these under /platform.
+
+export type EffectiveStatus = 'Trial' | 'Active' | 'PastDue' | 'Expired' | 'Suspended' | 'Cancelled';
+export const STATUS_LABEL: Record<EffectiveStatus, string> = {
+  Trial: 'Trial',
+  Active: 'Active',
+  PastDue: 'Past due',
+  Expired: 'Expired',
+  Suspended: 'Suspended',
+  Cancelled: 'Cancelled'
+};
+export type BillingCycle = 'Monthly' | 'Yearly';
+export const PAYMENT_METHODS = ['MobileMoney', 'BankTransfer', 'Cash', 'Card', 'Other'] as const;
+export const METHOD_LABEL: Record<string, string> = {
+  MobileMoney: 'Mobile money',
+  BankTransfer: 'Bank transfer',
+  Cash: 'Cash',
+  Card: 'Card',
+  Other: 'Other'
+};
+
+export interface Plan {
+  id: string;
+  code: string;
+  name: string;
+  description: string | null;
+  monthlyPrice: number;
+  yearlyPrice: number;
+  currency: string;
+  maxMembers: number | null;
+  maxUsers: number | null;
+  allowMessaging: boolean;
+  allowCustomBranding: boolean;
+  isActive: boolean;
+  sortOrder: number;
+  churchCount: number;
+}
+
+export interface ChurchRow {
+  id: string;
+  name: string;
+  code: string;
+  planCode: string;
+  planName: string;
+  billingCycle: BillingCycle;
+  status: string;
+  effectiveStatus: EffectiveStatus;
+  currentPeriodEnd: string | null;
+  trialEndsAt: string | null;
+  contactName: string | null;
+  contactEmail: string | null;
+  isDefault: boolean;
+  createdAt: string;
+}
+
+export interface Payment {
+  id: string;
+  amount: number;
+  currency: string;
+  method: string;
+  reference: string | null;
+  paidAt: string;
+  billingCycle: BillingCycle;
+  periodStart: string;
+  periodEnd: string;
+  note: string | null;
+}
+
+export interface ChurchDetail extends ChurchRow {
+  planId: string;
+  contactPhone: string | null;
+  notes: string | null;
+  suspendedReason: string | null;
+  payments: Payment[];
+}
+
+export interface PlatformSummary {
+  totalChurches: number;
+  byStatus: Record<string, number>;
+  monthlyRecurring: number;
+  currency: string;
+  endingSoon: ChurchRow[];
+  recentPayments: { churchName: string; amount: number; currency: string; paidAt: string }[];
+}
+
+/** What the signed-in church's plan allows (GET /entitlements). */
+export interface Entitlements {
+  planCode: string;
+  planName: string;
+  churchName: string;
+  status: EffectiveStatus;
+  currentPeriodEnd: string | null;
+  trialEndsAt: string | null;
+  graceEndsAt: string | null;
+  readOnly: boolean;
+  allowMessaging: boolean;
+  allowCustomBranding: boolean;
+  maxMembers: number | null;
+  maxUsers: number | null;
+  memberCount: number | null;
+  userCount: number | null;
+}

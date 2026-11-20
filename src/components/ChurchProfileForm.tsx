@@ -1,9 +1,12 @@
 import { useRef, useState, type FormEvent } from 'react';
+import { useFeedback } from '../feedback/FeedbackProvider';
 import { api, API_ROOT } from '../api/client';
 import { monogram, PRODUCT_NAME, useBranding } from '../branding/BrandingContext';
 import { useAsync } from '../hooks/useAsync';
-import { ErrorBanner, Spinner, SuccessBanner } from './Feedback';
+import { ErrorBanner, Spinner } from './Feedback';
 import { Field } from './Field';
+import { UpgradeNotice } from './UpgradeNotice';
+import { useEntitlements } from '../entitlements/EntitlementsContext';
 
 interface ChurchProfile {
   name: string | null;
@@ -52,11 +55,25 @@ const PREVIEWS = ['light', 'dark', 'matte', 'summer', 'spring'] as const;
 
 /** Settings > Church profile (Admin and Pastor). */
 export function ChurchProfileForm() {
+  const { ent } = useEntitlements();
+  if (ent && !ent.allowCustomBranding) {
+    return (
+      <section className="card form">
+        <h2>Church profile</h2>
+        <p className="muted small">OVERSEER shows its own name and logo until your plan includes your own.</p>
+        <UpgradeNotice feature="Your own church name and logo" planName={ent.planName} />
+      </section>
+    );
+  }
+  return <ChurchProfileEditor />;
+}
+
+function ChurchProfileEditor() {
+  const { toast } = useFeedback();
   const { refresh, churchCode } = useBranding();
   const profile = useAsync(() => api.get<ChurchProfile>('/church-profile'), []);
   const [name, setName] = useState<string | null>(null);
   const [error, setError] = useState<Error | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [pending, setPending] = useState<{ light?: string; dark?: string }>({});
   const lightInput = useRef<HTMLInputElement>(null);
@@ -78,7 +95,7 @@ export function ChurchProfileForm() {
   const darkSrc = pending.dark ?? (data.hasDarkLogo ? logoPath(true) : null);
 
   async function saved(message: string) {
-    setNotice(message);
+    toast.success(message);
     setPending({});
     profile.reload();
     await refresh();
@@ -87,7 +104,6 @@ export function ChurchProfileForm() {
   async function saveName(e: FormEvent) {
     e.preventDefault();
     setError(null);
-    setNotice(null);
     setBusy(true);
     try {
       await api.put('/church-profile', { name: shownName.trim() || null });
@@ -103,7 +119,6 @@ export function ChurchProfileForm() {
   async function pick(file: File | undefined, dark: boolean) {
     if (!file) return;
     setError(null);
-    setNotice(null);
     setBusy(true);
     try {
       const blob = await prepare(file);
@@ -122,7 +137,6 @@ export function ChurchProfileForm() {
 
   async function remove(dark: boolean) {
     setError(null);
-    setNotice(null);
     setBusy(true);
     try {
       await api.del(`/church-profile/logo${dark ? '?dark=true' : ''}`);
@@ -141,7 +155,6 @@ export function ChurchProfileForm() {
         Your church's name and logo appear at the top of the menu, on the sign-in page, in the browser tab and on printed reports.
       </p>
       <ErrorBanner error={error} />
-      <SuccessBanner message={notice} />
 
       <form onSubmit={saveName} className="narrow-form">
         <Field label="Church name" htmlFor="churchName" hint="Leave empty to show OVERSEER.">

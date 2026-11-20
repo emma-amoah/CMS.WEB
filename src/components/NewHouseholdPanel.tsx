@@ -1,4 +1,5 @@
 import { useState, type KeyboardEvent } from 'react';
+import { useFeedback } from '../feedback/FeedbackProvider';
 import { ApiError, api } from '../api/client';
 import type { Household } from '../api/types';
 import { nullIfEmpty } from '../format';
@@ -17,6 +18,7 @@ interface Props {
  * It is a <div>, not a <form>, because forms cannot be nested; Enter creates the household instead of submitting the member.
  */
 export function NewHouseholdPanel({ defaultName, defaultAddress, onCreated, onCancel }: Props) {
+  const { toast } = useFeedback();
   const [name, setName] = useState(defaultName);
   const [address, setAddress] = useState(defaultAddress);
   const [phone, setPhone] = useState('');
@@ -34,6 +36,7 @@ export function NewHouseholdPanel({ defaultName, defaultAddress, onCreated, onCa
         address: nullIfEmpty(address),
         phone: nullIfEmpty(phone)
       });
+      toast.success('Household created.');
       onCreated(created);
     } catch (e) {
       setError(e as Error);

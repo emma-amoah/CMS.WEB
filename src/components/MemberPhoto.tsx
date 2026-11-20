@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useFeedback } from '../feedback/FeedbackProvider';
 import { api } from '../api/client';
 import { ErrorBanner } from './Feedback';
 
@@ -24,6 +25,7 @@ function initials(name: string): string {
 }
 
 export function MemberPhoto({ basePath, name, hasPhoto, canEdit, onChanged }: MemberPhotoProps) {
+  const { toast, confirm } = useFeedback();
   const [url, setUrl] = useState<string | null>(null);
   const [error, setError] = useState<Error | null>(null);
   const [busy, setBusy] = useState(false);
@@ -75,6 +77,7 @@ export function MemberPhoto({ basePath, name, hasPhoto, canEdit, onChanged }: Me
       form.append('file', file);
       await api.upload(`${basePath}/photo`, form);
       setVersion((v) => v + 1);
+      toast.success('Photo saved.');
       onChanged();
     } catch (e) {
       setError(e as Error);
@@ -85,11 +88,12 @@ export function MemberPhoto({ basePath, name, hasPhoto, canEdit, onChanged }: Me
   }
 
   async function remove() {
-    if (!window.confirm('Remove this photo?')) return;
+    if (!(await confirm({ title: 'Remove this photo?', message: 'The photo will be deleted.', confirmLabel: 'Remove photo', tone: 'danger' }))) return;
     setError(null);
     setBusy(true);
     try {
       await api.del(`${basePath}/photo`);
+      toast.success('Photo removed.');
       onChanged();
     } catch (e) {
       setError(e as Error);

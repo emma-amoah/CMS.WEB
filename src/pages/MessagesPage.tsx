@@ -1,4 +1,7 @@
+import { UpgradeNotice } from '../components/UpgradeNotice';
+import { useEntitlements } from '../entitlements/EntitlementsContext';
 import { useEffect, useRef, useState } from 'react';
+import { useFeedback } from '../feedback/FeedbackProvider';
 import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../api/client';
 import { fetchAll } from '../api/fetchAll';
@@ -43,6 +46,22 @@ const PAGE_SIZE = 10;
 
 /** Compose and send text messages (Admin only), and see what was sent before. */
 export function MessagesPage() {
+  const { ent } = useEntitlements();
+  if (ent && !ent.allowMessaging) {
+    return (
+      <>
+        <header className="page-header">
+          <h1>Messages</h1>
+        </header>
+        <UpgradeNotice feature="Text messaging" planName={ent.planName} />
+      </>
+    );
+  }
+  return <MessagesInner />;
+}
+
+function MessagesInner() {
+  const { toast, confirm } = useFeedback();
   const navigate = useNavigate();
 
   const [kind, setKind] = useState<SmsAudienceKind>('ActiveMembers');
@@ -128,12 +147,13 @@ export function MessagesPage() {
   async function send() {
     if (!audience || !preview) return;
     const people = `${preview.eligibleCount} ${preview.eligibleCount === 1 ? 'person' : 'people'}`;
-    if (!window.confirm(`Send this message to ${people}?\n\nText message charges apply and a sent message cannot be recalled.`)) return;
+    if (!(await confirm({ title: 'Send this message?', message: `It will be sent to ${people}. Text message charges apply and a sent message cannot be recalled.`, confirmLabel: 'Send message' }))) return;
 
     setSending(true);
     setSendError(null);
     try {
       const created = await api.post<SmsBroadcast>('/sms/broadcasts', { message: message.trim(), audience });
+      toast.success('Message submitted for sending.');
       navigate(`/messages/${created.id}`);
     } catch (e) {
       setSendError(e as Error);

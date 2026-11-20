@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useFeedback } from '../feedback/FeedbackProvider';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ApiError, api } from '../api/client';
 import {
@@ -10,7 +11,7 @@ import {
   type Paged
 } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
-import { ErrorBanner, Spinner, SuccessBanner } from '../components/Feedback';
+import { ErrorBanner, Spinner } from '../components/Feedback';
 import { Pagination } from '../components/Pagination';
 import { useAsync } from '../hooks/useAsync';
 import { formatDate } from '../format';
@@ -18,6 +19,7 @@ import { formatDate } from '../format';
 const PAGE_SIZE = 20;
 
 export function MinistryDetailPage() {
+  const { toast, confirm } = useFeedback();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { hasAnyRole } = useAuth();
@@ -31,9 +33,6 @@ export function MinistryDetailPage() {
     () => api.get<Paged<MinistryMember>>(`/ministries/${id}/members`, { page, pageSize: PAGE_SIZE, includeFormer }),
     [id, page, includeFormer]
   );
-
-  const [actionError, setActionError] = useState<Error | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
 
   // add-member picker
   const [query, setQuery] = useState('');
@@ -73,15 +72,13 @@ export function MinistryDetailPage() {
   const rosterForbidden = roster.error instanceof ApiError && roster.error.status === 403;
 
   async function run(action: () => Promise<unknown>, success: string) {
-    setActionError(null);
-    setNotice(null);
     try {
       await action();
-      setNotice(success);
+      toast.success(success);
       roster.reload();
       ministry.reload();
     } catch (e) {
-      setActionError(e as Error);
+      toast.error(e as Error);
     }
   }
 
@@ -103,20 +100,20 @@ export function MinistryDetailPage() {
     );
   }
 
-  function removeMember(m: MinistryMember) {
-    if (!window.confirm(`Mark ${m.fullName} as having left this ministry? Their history is kept.`)) return;
+  async function removeMember(m: MinistryMember) {
+    if (!(await confirm({ title: 'Remove from ministry?', message: `${m.fullName} will be marked as having left. Their history is kept.`, confirmLabel: 'Remove', tone: 'danger' }))) return;
     void run(() => api.del(`/ministries/${id}/members/${m.memberId}`), `${m.fullName} was removed.`);
   }
 
   async function deleteMinistry() {
     if (!ministry.data) return;
-    if (!window.confirm(`Delete the ${ministry.data.name} ministry?`)) return;
-    setActionError(null);
+    if (!(await confirm({ title: 'Delete this ministry?', message: `The ${ministry.data.name} ministry will be removed.`, confirmLabel: 'Delete ministry', tone: 'danger' }))) return;
     try {
       await api.del(`/ministries/${id}`);
+      toast.success('Ministry deleted.');
       navigate('/ministries', { replace: true });
     } catch (e) {
-      setActionError(e as Error);
+      toast.error(e as Error);
     }
   }
 
@@ -147,8 +144,6 @@ export function MinistryDetailPage() {
         )}
       </header>
 
-      <SuccessBanner message={notice} />
-      <ErrorBanner error={actionError} />
 
       <div className="card">
         <p>{m.description || <span className="muted">No description.</span>}</p>

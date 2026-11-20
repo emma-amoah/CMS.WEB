@@ -1,7 +1,9 @@
 import { useState } from 'react';
-import { NavLink, Outlet } from 'react-router-dom';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import type { RoleName } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
+import { ErrorBoundary } from './ErrorBoundary';
+import { SubscriptionBanner } from './SubscriptionBanner';
 import { SidebarBrand } from '../branding/BrandLogo';
 import { Icon, type IconName } from './Icons';
 
@@ -49,6 +51,7 @@ function initials(name: string): string {
 }
 
 export function Layout() {
+  const location = useLocation();
   const { user, hasAnyRole } = useAuth();
 
   const [collapsed, setCollapsed] = useState(readCollapsed);
@@ -116,7 +119,10 @@ export function Layout() {
       </aside>
 
       <main className="content">
-        <Outlet />
+        <SubscriptionBanner />
+        <ErrorBoundary key={location.pathname} scope="page">
+          <Outlet />
+        </ErrorBoundary>
       </main>
 
     </div>

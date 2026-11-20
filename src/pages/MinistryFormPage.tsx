@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { useFeedback } from '../feedback/FeedbackProvider';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ApiError, api } from '../api/client';
 import type { Ministry, MinistryInput } from '../api/types';
@@ -8,6 +9,7 @@ import { useAsync } from '../hooks/useAsync';
 import { nullIfEmpty } from '../format';
 
 export function MinistryFormPage() {
+  const { toast } = useFeedback();
   const { id } = useParams<{ id: string }>();
   const isEdit = !!id;
   const navigate = useNavigate();
@@ -45,6 +47,7 @@ export function MinistryFormPage() {
       const saved = isEdit
         ? await api.put<Ministry>(`/ministries/${id}`, { ...input, rowVersion })
         : await api.post<Ministry>('/ministries', input);
+      toast.success(isEdit ? 'Ministry updated.' : 'Ministry created.');
       navigate(`/ministries/${saved.id}`);
     } catch (err) {
       setError(err as Error);

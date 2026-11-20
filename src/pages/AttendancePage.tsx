@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useFeedback } from '../feedback/FeedbackProvider';
 import { Link, useParams } from 'react-router-dom';
 import { ApiError, api } from '../api/client';
 import { fetchAll } from '../api/fetchAll';
 import type { AttendanceResult, Attendee, Gathering, Member } from '../api/types';
-import { ErrorBanner, Spinner, SuccessBanner } from '../components/Feedback';
+import { ErrorBanner, Spinner } from '../components/Feedback';
 import { useAsync } from '../hooks/useAsync';
 import { formatDate, formatTime, humanize, utcMillis } from '../format';
 
@@ -22,6 +23,7 @@ interface Loaded {
  * sent back untouched.
  */
 export function AttendancePage() {
+  const { toast } = useFeedback();
   const { id } = useParams<{ id: string }>();
 
   const { data, error, loading, reload } = useAsync<Loaded>(async () => {
@@ -39,7 +41,6 @@ export function AttendancePage() {
   const [filter, setFilter] = useState('');
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<Error | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
   const [dirty, setDirty] = useState(false);
 
   // (Re)load: start from what the server has
@@ -83,7 +84,6 @@ export function AttendancePage() {
       return next;
     });
     setDirty(true);
-    setNotice(null);
   }
 
   function setShown(value: boolean) {
@@ -94,13 +94,11 @@ export function AttendancePage() {
       return next;
     });
     setDirty(true);
-    setNotice(null);
   }
 
   async function save() {
     if (locked) return;
     setSaveError(null);
-    setNotice(null);
 
     const visitorCount = Number.parseInt(visitors, 10);
     if (Number.isNaN(visitorCount) || visitorCount < 0) {
@@ -117,7 +115,7 @@ export function AttendancePage() {
       });
       setRowVersion(result.rowVersion);
       setDirty(false);
-      setNotice(
+      toast.success(
         `Saved: ${result.memberAttendanceCount} members and ${result.visitorCount} visitors (${result.added} added, ${result.removed} removed).`
       );
     } catch (e) {
@@ -159,7 +157,6 @@ export function AttendancePage() {
           Attendance for this gathering was recorded more than 24 hours ago, so it is now view-only.
         </div>
       )}
-      <SuccessBanner message={notice} />
       <ErrorBanner error={saveError} />
       {conflict && (
         <div className="banner banner-warning">
@@ -197,7 +194,6 @@ export function AttendancePage() {
             onChange={(e) => {
               setVisitors(e.target.value);
               setDirty(true);
-              setNotice(null);
             }}
           />
         </div>

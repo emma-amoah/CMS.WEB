@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
+import { useFeedback } from '../feedback/FeedbackProvider';
 import { api } from '../api/client';
 import { fetchAll } from '../api/fetchAll';
 import type { ChurchEvent } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
 import { EventForm } from '../components/EventForm';
-import { ErrorBanner, Spinner, SuccessBanner } from '../components/Feedback';
+import { ErrorBanner, Spinner } from '../components/Feedback';
 import { useAsync } from '../hooks/useAsync';
 import { formatDate, isoDate } from '../format';
 
@@ -33,6 +34,7 @@ type Panel = { mode: 'view' } | { mode: 'new' } | { mode: 'edit'; event: ChurchE
 
 /** The church calendar: everyone can read it; Admin and Pastor add, edit and delete events. */
 export function CalendarPage() {
+  const { toast, confirm } = useFeedback();
   const { hasAnyRole } = useAuth();
   const canEdit = hasAnyRole('Admin', 'Pastor');
 
@@ -41,8 +43,6 @@ export function CalendarPage() {
   const [cursor, setCursor] = useState({ year: today.getFullYear(), month: today.getMonth() });
   const [selected, setSelected] = useState(todayIso);
   const [panel, setPanel] = useState<Panel>({ mode: 'view' });
-  const [notice, setNotice] = useState<string | null>(null);
-  const [actionError, setActionError] = useState<Error | null>(null);
 
   const grid = useMemo(() => buildGrid(cursor.year, cursor.month), [cursor]);
   const from = grid[0].iso;
@@ -79,7 +79,7 @@ export function CalendarPage() {
   }
 
   function saved(e: ChurchEvent, wasEdit: boolean) {
-    setNotice(wasEdit ? 'Event updated.' : 'Event added.');
+    toast.success(wasEdit ? 'Event updated.' : 'Event added.');
     setPanel({ mode: 'view' });
     setSelected(e.date);
     // show the month the event is in
@@ -89,15 +89,13 @@ export function CalendarPage() {
   }
 
   async function remove(e: ChurchEvent) {
-    if (!window.confirm(`Delete "${e.title}" (${formatDate(e.date)})?`)) return;
-    setActionError(null);
-    setNotice(null);
+    if (!(await confirm({ title: 'Delete this event?', message: `"${e.title}" on ${formatDate(e.date)} will be removed from the calendar.`, confirmLabel: 'Delete event', tone: 'danger' }))) return;
     try {
       await api.del(`/events/${e.id}`);
-      setNotice('Event deleted.');
+      toast.success('Event deleted.');
       reload();
     } catch (err) {
-      setActionError(err as Error);
+      toast.error(err as Error);
     }
   }
 
@@ -110,7 +108,6 @@ export function CalendarPage() {
             type="button"
             className="btn btn-primary"
             onClick={() => {
-              setNotice(null);
               setPanel({ mode: 'new' });
             }}
           >
@@ -119,8 +116,6 @@ export function CalendarPage() {
         )}
       </header>
 
-      <SuccessBanner message={notice} />
-      <ErrorBanner error={actionError} />
       <ErrorBanner error={error} onRetry={reload} />
 
       <div className="calendar-layout">

@@ -1,9 +1,10 @@
 import { useState } from 'react';
+import { useFeedback } from '../feedback/FeedbackProvider';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ApiError, api } from '../api/client';
 import type { GivingBatch, GivingRecord, GivingType, Paged } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
-import { ErrorBanner, Spinner, SuccessBanner } from '../components/Feedback';
+import { ErrorBanner, Spinner } from '../components/Feedback';
 import { Pagination } from '../components/Pagination';
 import { RecordForm } from '../components/RecordForm';
 import { useAsync } from '../hooks/useAsync';
@@ -19,14 +20,13 @@ function closedTime(iso: string): number {
 }
 
 export function BatchDetailPage() {
+  const { toast, confirm, askReason } = useFeedback();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { hasAnyRole } = useAuth();
 
   const [page, setPage] = useState(1);
   const [editing, setEditing] = useState<GivingRecord | null>(null);
-  const [actionError, setActionError] = useState<Error | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
 
   const batch = useAsync(() => api.get<GivingBatch>(`/giving/batches/${id}`), [id]);
   const records = useAsync(() => api.get<Paged<GivingRecord>>(`/giving/batches/${id}/records`, { page, pageSize: PAGE_SIZE }), [id, page]);
@@ -38,14 +38,12 @@ export function BatchDetailPage() {
   }
 
   async function run(action: () => Promise<unknown>, success: string) {
-    setActionError(null);
-    setNotice(null);
     try {
       await action();
-      setNotice(success);
+      toast.success(success);
       reloadAll();
     } catch (e) {
-      setActionError(e instanceof ApiError && e.status === 403 ? new Error('You do not have permission to do that.') : (e as Error));
+      toast.error(e instanceof ApiError && e.status === 403 ? new Error('You do not have permission to do that.') : (e as Error));
     }
   }
 
@@ -69,28 +67,26 @@ export function BatchDetailPage() {
     void run(() => api.post(`/giving/batches/${b!.id}/close`, { rowVersion: b!.rowVersion }), 'Batch closed.');
   }
 
-  function reopen() {
-    const reason = window.prompt('Why is this batch being reopened? (at least 5 characters, this is logged)');
+  async function reopen() {
+    const reason = await askReason({ title: 'Reopen this batch?', message: 'Say why it is being reopened.', confirmLabel: 'Reopen batch' });
     if (reason === null) return;
-    void run(() => api.post(`/giving/batches/${b!.id}/reopen`, { reason: reason.trim() }), 'Batch reopened.');
+    void run(() => api.post(`/giving/batches/${b!.id}/reopen`, { reason }), 'Batch reopened.');
   }
 
-  function voidRecord(r: GivingRecord) {
-    const reason = window.prompt(
-      `Void the ${formatMoney(r.amount, r.currency)} contribution?\nGive a reason (at least 5 characters):`
-    );
+  async function voidRecord(r: GivingRecord) {
+    const reason = await askReason({ title: 'Void this contribution?', message: `${formatMoney(r.amount, r.currency)}. Say why it is being voided.`, confirmLabel: 'Void contribution' });
     if (reason === null) return;
-    void run(() => api.post(`/giving/records/${r.id}/void`, { reason: reason.trim(), rowVersion: r.rowVersion }), 'Contribution voided.');
+    void run(() => api.post(`/giving/records/${r.id}/void`, { reason, rowVersion: r.rowVersion }), 'Contribution voided.');
   }
 
   async function deleteBatch() {
-    if (!window.confirm('Delete this batch?')) return;
-    setActionError(null);
+    if (!(await confirm({ title: 'Delete this batch?', message: 'The batch and its contributions will be removed.', confirmLabel: 'Delete batch', tone: 'danger' }))) return;
     try {
       await api.del(`/giving/batches/${b!.id}`);
+      toast.success('Batch deleted.');
       navigate('/giving', { replace: true });
     } catch (e) {
-      setActionError(e as Error);
+      toast.error(e as Error);
     }
   }
 
@@ -137,8 +133,6 @@ export function BatchDetailPage() {
         </p>
       )}
 
-      <SuccessBanner message={notice} />
-      <ErrorBanner error={actionError} />
 
       <div className="stat-grid">
         <div className="card stat">
@@ -173,7 +167,7 @@ export function BatchDetailPage() {
           record={editing ?? undefined}
           onSaved={() => {
             setEditing(null);
-            setNotice(editing ? 'Contribution updated.' : 'Contribution added.');
+            toast.success(editing ? 'Contribution updated.' : 'Contribution added.');
             reloadAll();
           }}
           onCancel={editing ? () => setEditing(null) : undefined}

@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { useFeedback } from '../feedback/FeedbackProvider';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ApiError, api } from '../api/client';
 import { GATHERING_TYPES, type Gathering, type GatheringInput } from '../api/types';
@@ -26,6 +27,7 @@ function today(): string {
 const EMPTY: FormState = { title: '', type: 'SundayService', date: today(), startTime: '', location: '', notes: '' };
 
 export function GatheringFormPage() {
+  const { toast } = useFeedback();
   const { id } = useParams<{ id: string }>();
   const isEdit = !!id;
   const navigate = useNavigate();
@@ -76,9 +78,11 @@ export function GatheringFormPage() {
     try {
       if (isEdit) {
         const saved = await api.put<Gathering>(`/gatherings/${id}`, { ...input, rowVersion });
+        toast.success('Gathering updated.');
         navigate(`/gatherings/${saved.id}/attendance`);
       } else {
         const created = await api.post<Gathering>('/gatherings', input);
+        toast.success('Gathering added.');
         navigate(`/gatherings/${created.id}/attendance`);
       }
     } catch (err) {

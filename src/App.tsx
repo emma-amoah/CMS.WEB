@@ -27,11 +27,19 @@ import { BatchDetailPage } from './pages/BatchDetailPage';
 import { BatchFormPage } from './pages/BatchFormPage';
 import { GivingHome } from './pages/GivingHome';
 import { GivingTypesPage } from './pages/GivingTypesPage';
+import { NotFoundPage } from './pages/NotFoundPage';
 import { ReportsPage } from './pages/ReportsPage';
+import { PlatformLayout } from './platform/PlatformLayout';
+import { OverviewPage } from './platform/OverviewPage';
+import { ChurchesPage } from './platform/ChurchesPage';
+import { ChurchFormPage } from './platform/ChurchFormPage';
+import { ChurchDetailPage } from './platform/ChurchDetailPage';
+import { PlansPage } from './platform/PlansPage';
 
 /** Staff land on the dashboard; plain members have nothing there, so they go to their profile. */
 function Home() {
   const { hasAnyRole } = useAuth();
+  if (hasAnyRole('SuperAdmin')) return <Navigate to="/platform" replace />;
   return hasAnyRole('Admin', 'Pastor', 'Treasurer') ? <DashboardPage /> : <Navigate to="/me" replace />;
 }
 
@@ -41,6 +49,16 @@ export function App() {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
+
+      <Route element={<RequireAuth roles={['SuperAdmin']} />}>
+        <Route path="platform" element={<PlatformLayout />}>
+          <Route index element={<OverviewPage />} />
+          <Route path="churches" element={<ChurchesPage />} />
+          <Route path="churches/new" element={<ChurchFormPage />} />
+          <Route path="churches/:id" element={<ChurchDetailPage />} />
+          <Route path="plans" element={<PlansPage />} />
+        </Route>
+      </Route>
 
       <Route element={<RequireAuth />}>
         <Route element={<Layout />}>
@@ -89,7 +107,7 @@ export function App() {
         </Route>
       </Route>
 
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );
 }

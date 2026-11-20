@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { useFeedback } from '../feedback/FeedbackProvider';
 import { Link, useNavigate } from 'react-router-dom';
 import { ApiError, api } from '../api/client';
 import { ROLE_NAMES, type Member, type MemberLookup, type User } from '../api/types';
@@ -7,6 +8,7 @@ import { Field } from '../components/Field';
 import { MemberPicker } from '../components/MemberPicker';
 
 export function UserFormPage() {
+  const { toast } = useFeedback();
   const navigate = useNavigate();
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -67,6 +69,7 @@ export function UserFormPage() {
         return;
       }
     }
+    toast.success(`${created.fullName} can now sign in.`);
     navigate('/users');
   }
 
