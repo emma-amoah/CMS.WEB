@@ -89,3 +89,11 @@ The reset email link is built by the API from `Email:FrontendBaseUrl`. Keep that
 `/platform/activity` shows what churches did in the last 7 days (requests, sign-ins, data changes, errors), filtered by church, level, kind or **support code**
 (the code a user sees on an error screen). Each church page also has a "Last 7 days" summary with the endpoints failing most.
 The data comes from the API (`docs/ACTIVITY-LOG.md` in the API repo).
+
+## Deploying to Azure App Service
+`.github/workflows/main_overseercmsweb.yml` builds the site and deploys **only** `dist/`, `server.mjs` and `package.json`. App Service runs `npm start`,
+which serves `dist/` with a fallback to `index.html`, so refreshing a page like `/platform/activity` works. Test it locally with `npm run build && npm start`.
+
+- Add the repository secret `VITE_API_URL` (the API's address, no trailing slash and no `/api`). The workflow passes it to the build as `VITE_API_BASE_URL`; it is baked into the bundle, so change it and redeploy together.
+- In the Web App settings use a Node 24 runtime and leave the startup command empty.
+- The API needs this site's address in `Cors__AllowedOrigins__0` and `Email__FrontendBaseUrl` (see `docs/DEPLOYMENT.md` in the API repo).
