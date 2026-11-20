@@ -1,4 +1,4 @@
-import { ApiError } from '../api/client';
+import { describeError, supportCode } from '../api/errors';
 
 export function Spinner({ label = 'Loading...' }: { label?: string }) {
   return (
@@ -16,13 +16,13 @@ interface ErrorBannerProps {
 
 export function ErrorBanner({ error, onRetry }: ErrorBannerProps) {
   if (!error) return null;
-  const traceId = error instanceof ApiError ? error.traceId : undefined;
+  const code = supportCode(error);
 
   return (
     <div className="banner banner-error" role="alert">
       <div>
-        <strong>{error.message}</strong>
-        {traceId && <div className="small muted">Reference: {traceId}</div>}
+        <strong>{describeError(error)}</strong>
+        {code && <div className="small muted">Support code: {code}</div>}
       </div>
       {onRetry && (
         <button type="button" className="btn btn-small" onClick={onRetry}>

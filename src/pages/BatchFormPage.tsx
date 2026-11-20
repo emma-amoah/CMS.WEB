@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { useFeedback } from '../feedback/FeedbackProvider';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ApiError, api } from '../api/client';
 import type { Gathering, GivingBatch, GivingBatchInput, Paged } from '../api/types';
@@ -9,6 +10,7 @@ import { useAsync } from '../hooks/useAsync';
 import { formatDate, isoDate, nullIfEmpty } from '../format';
 
 export function BatchFormPage() {
+  const { toast } = useFeedback();
   const { id } = useParams<{ id: string }>();
   const isEdit = !!id;
   const navigate = useNavigate();
@@ -67,6 +69,7 @@ export function BatchFormPage() {
       const saved = isEdit
         ? await api.put<GivingBatch>(`/giving/batches/${id}`, { ...input, rowVersion })
         : await api.post<GivingBatch>('/giving/batches', input);
+      toast.success(isEdit ? 'Batch updated.' : 'Batch created.');
       navigate(`/giving/batches/${saved.id}`);
     } catch (err) {
       setError(err as Error);

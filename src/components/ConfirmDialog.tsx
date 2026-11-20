@@ -6,12 +6,13 @@ interface Props {
   message: string;
   confirmLabel: string;
   busy?: boolean;
+  tone?: 'danger' | 'primary';
   onConfirm: () => void;
   onCancel: () => void;
 }
 
 /** A modal confirmation built on the native <dialog>: focus is trapped, Esc cancels, the page behind is inert. */
-export function ConfirmDialog({ open, title, message, confirmLabel, busy = false, onConfirm, onCancel }: Props) {
+export function ConfirmDialog({ open, title, message, confirmLabel, busy = false, tone = 'primary', onConfirm, onCancel }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
@@ -44,7 +45,7 @@ export function ConfirmDialog({ open, title, message, confirmLabel, busy = false
           <button type="button" className="btn" autoFocus disabled={busy} onClick={onCancel}>
             Cancel
           </button>
-          <button type="button" className="btn btn-primary" disabled={busy} onClick={onConfirm}>
+          <button type="button" className={tone === 'danger' ? 'btn btn-danger' : 'btn btn-primary'} disabled={busy} onClick={onConfirm}>
             {busy ? 'Please wait...' : confirmLabel}
           </button>
         </div>

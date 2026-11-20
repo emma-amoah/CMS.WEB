@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
+import { useFeedback } from '../feedback/FeedbackProvider';
 import { Link } from 'react-router-dom';
 import { api } from '../api/client';
 import { MEMBERSHIP_STATUSES, type Member, type Paged } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
-import { ErrorBanner, Spinner, SuccessBanner } from '../components/Feedback';
+import { ErrorBanner, Spinner } from '../components/Feedback';
 import { Pagination } from '../components/Pagination';
 import { useAsync } from '../hooks/useAsync';
 import { formatDate } from '../format';
@@ -11,6 +12,7 @@ import { formatDate } from '../format';
 const PAGE_SIZE = 20;
 
 export function MembersPage() {
+  const { toast, confirm } = useFeedback();
   const { user, hasAnyRole } = useAuth();
   const isAdmin = hasAnyRole('Admin');
 
@@ -19,8 +21,6 @@ export function MembersPage() {
   const [status, setStatus] = useState('');
   const [archived, setArchived] = useState(false);
   const [page, setPage] = useState(1);
-  const [actionError, setActionError] = useState<Error | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
 
   // Wait for a pause in typing before searching
   useEffect(() => {
@@ -49,27 +49,23 @@ export function MembersPage() {
 
   async function archive(member: Member) {
     if (isSelf(member)) return;
-    if (!window.confirm(`Archive ${member.fullName}? They can be restored later by an administrator.`)) return;
-    setActionError(null);
-    setNotice(null);
+    if (!(await confirm({ title: 'Archive this member?', message: `${member.fullName} can be restored later by an administrator.`, confirmLabel: 'Archive', tone: 'danger' }))) return;
     try {
       await api.del(`/members/${member.id}`);
-      setNotice(`${member.fullName} was archived.`);
+      toast.success(`${member.fullName} was archived.`);
       reload();
     } catch (e) {
-      setActionError(e as Error);
+      toast.error(e as Error);
     }
   }
 
   async function restore(member: Member) {
-    setActionError(null);
-    setNotice(null);
     try {
       await api.post(`/members/${member.id}/restore`);
-      setNotice(`${member.fullName} was restored.`);
+      toast.success(`${member.fullName} was restored.`);
       reload();
     } catch (e) {
-      setActionError(e as Error);
+      toast.error(e as Error);
     }
   }
 
@@ -123,8 +119,6 @@ export function MembersPage() {
         </label>
       </div>
 
-      <SuccessBanner message={notice} />
-      <ErrorBanner error={actionError} />
       <ErrorBanner error={error} onRetry={reload} />
 
       {loading && !data ? (

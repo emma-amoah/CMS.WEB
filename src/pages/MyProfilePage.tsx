@@ -1,8 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { useFeedback } from '../feedback/FeedbackProvider';
 import { ApiError, api } from '../api/client';
 import type { Member, MyProfileInput } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
-import { ErrorBanner, Spinner, SuccessBanner } from '../components/Feedback';
+import { ErrorBanner, Spinner } from '../components/Feedback';
 import { Field } from '../components/Field';
 import { MemberPhoto } from '../components/MemberPhoto';
 import { MyActivity } from '../components/MyActivity';
@@ -11,6 +12,7 @@ import { useAsync } from '../hooks/useAsync';
 import { formatDate, nullIfEmpty } from '../format';
 
 function ProfileContent() {
+  const { toast } = useFeedback();
   const { user } = useAuth();
   const { data: member, error: loadError, loading, reload } = useAsync(() => api.get<Member>('/members/me'), []);
 
@@ -20,7 +22,6 @@ function ProfileContent() {
   const [rowVersion, setRowVersion] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<Error | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
     if (member) {
@@ -58,7 +59,6 @@ function ProfileContent() {
   async function submit(e: FormEvent) {
     e.preventDefault();
     setError(null);
-    setNotice(null);
     setSaving(true);
     try {
       const body: MyProfileInput = {
@@ -69,7 +69,7 @@ function ProfileContent() {
       };
       const saved = await api.put<Member>('/members/me', body);
       setRowVersion(saved.rowVersion);
-      setNotice('Your details were updated.');
+      toast.success('Your details were updated.');
     } catch (err) {
       setError(err as Error);
     } finally {
@@ -98,7 +98,6 @@ function ProfileContent() {
           <h2>Contact details</h2>
           <p className="muted small">Other details are managed by church staff.</p>
 
-          <SuccessBanner message={notice} />
           <ErrorBanner error={error} />
           {error instanceof ApiError && error.status === 409 && (
             <div className="banner banner-warning">

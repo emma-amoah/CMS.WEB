@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useFeedback } from '../feedback/FeedbackProvider';
 import { api } from '../api/client';
 import type { Member, Paged, User } from '../api/types';
 import { ErrorBanner } from './Feedback';
@@ -11,6 +12,7 @@ interface Props {
 
 /** Admin only: connect a member record to a sign-in account (or disconnect it). */
 export function LinkUserPanel({ member, onChanged }: Props) {
+  const { toast, confirm } = useFeedback();
   const [linked, setLinked] = useState<User | null>(null);
   const [query, setQuery] = useState('');
   const [matches, setMatches] = useState<User[]>([]);
@@ -66,6 +68,7 @@ export function LinkUserPanel({ member, onChanged }: Props) {
     try {
       await api.put(`/members/${member.id}/user-link`, { userId: pickedId });
       setQuery('');
+      toast.success('Sign-in account linked.');
       onChanged();
     } catch (e) {
       setError(e as Error);
@@ -75,11 +78,12 @@ export function LinkUserPanel({ member, onChanged }: Props) {
   }
 
   async function unlink() {
-    if (!window.confirm('Disconnect this member from their sign-in account?')) return;
+    if (!(await confirm({ title: 'Disconnect sign-in account?', message: 'This member will no longer be linked to their sign-in account.', confirmLabel: 'Disconnect', tone: 'danger' }))) return;
     setError(null);
     setBusy(true);
     try {
       await api.del(`/members/${member.id}/user-link`);
+      toast.success('Sign-in account disconnected.');
       onChanged();
     } catch (e) {
       setError(e as Error);

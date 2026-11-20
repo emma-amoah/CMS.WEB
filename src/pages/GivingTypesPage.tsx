@@ -1,13 +1,15 @@
 import { useState, type FormEvent } from 'react';
+import { useFeedback } from '../feedback/FeedbackProvider';
 import { Link } from 'react-router-dom';
 import { ApiError, api } from '../api/client';
 import type { GivingType, Paged } from '../api/types';
-import { ErrorBanner, Spinner, SuccessBanner } from '../components/Feedback';
+import { ErrorBanner, Spinner } from '../components/Feedback';
 import { Field } from '../components/Field';
 import { useAsync } from '../hooks/useAsync';
 import { nullIfEmpty } from '../format';
 
 export function GivingTypesPage() {
+  const { toast, confirm } = useFeedback();
   const { data, error, loading, reload } = useAsync(() => api.get<Paged<GivingType>>('/giving/types', { pageSize: 100 }), []);
 
   const [editing, setEditing] = useState<GivingType | null>(null);
@@ -15,8 +17,6 @@ export function GivingTypesPage() {
   const [description, setDescription] = useState('');
   const [isActive, setIsActive] = useState(true);
   const [formError, setFormError] = useState<Error | null>(null);
-  const [actionError, setActionError] = useState<Error | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
   const fieldErrors = formError instanceof ApiError ? formError.fieldErrors : {};
@@ -32,13 +32,12 @@ export function GivingTypesPage() {
   async function submit(e: FormEvent) {
     e.preventDefault();
     setFormError(null);
-    setNotice(null);
     setSaving(true);
     const body = { name: name.trim(), description: nullIfEmpty(description), isActive };
     try {
       if (editing) await api.put(`/giving/types/${editing.id}`, { ...body, rowVersion: editing.rowVersion });
       else await api.post('/giving/types', body);
-      setNotice(editing ? 'Giving type updated.' : 'Giving type added.');
+      toast.success(editing ? 'Giving type updated.' : 'Giving type added.');
       startEdit(null);
       reload();
     } catch (err) {
@@ -49,16 +48,14 @@ export function GivingTypesPage() {
   }
 
   async function remove(t: GivingType) {
-    if (!window.confirm(`Delete the "${t.name}" giving type?`)) return;
-    setActionError(null);
-    setNotice(null);
+    if (!(await confirm({ title: 'Delete this giving type?', message: `"${t.name}" will be removed. Existing contributions keep their record.`, confirmLabel: 'Delete type', tone: 'danger' }))) return;
     try {
       await api.del(`/giving/types/${t.id}`);
-      setNotice(`"${t.name}" was deleted.`);
+      toast.success(`"${t.name}" was deleted.`);
       if (editing?.id === t.id) startEdit(null);
       reload();
     } catch (e) {
-      setActionError(e as Error);
+      toast.error(e as Error);
     }
   }
 
@@ -73,8 +70,6 @@ export function GivingTypesPage() {
         </div>
       </header>
 
-      <SuccessBanner message={notice} />
-      <ErrorBanner error={actionError} />
       <ErrorBanner error={error} onRetry={reload} />
 
       <form className="card form narrow-form" onSubmit={submit} noValidate>

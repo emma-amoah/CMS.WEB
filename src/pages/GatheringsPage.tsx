@@ -1,8 +1,9 @@
 import { useState } from 'react';
+import { useFeedback } from '../feedback/FeedbackProvider';
 import { Link } from 'react-router-dom';
 import { api } from '../api/client';
 import { GATHERING_TYPES, type Gathering, type Paged } from '../api/types';
-import { ErrorBanner, Spinner, SuccessBanner } from '../components/Feedback';
+import { ErrorBanner, Spinner } from '../components/Feedback';
 import { Pagination } from '../components/Pagination';
 import { useAsync } from '../hooks/useAsync';
 import { formatDate, formatTime, humanize } from '../format';
@@ -10,12 +11,11 @@ import { formatDate, formatTime, humanize } from '../format';
 const PAGE_SIZE = 20;
 
 export function GatheringsPage() {
+  const { toast, confirm } = useFeedback();
   const [type, setType] = useState('');
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
   const [page, setPage] = useState(1);
-  const [actionError, setActionError] = useState<Error | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
 
   const { data, error, loading, reload } = useAsync(
     () =>
@@ -30,15 +30,13 @@ export function GatheringsPage() {
   );
 
   async function remove(g: Gathering) {
-    if (!window.confirm(`Delete "${g.title}" (${formatDate(g.date)})? Its attendance is hidden along with it.`)) return;
-    setActionError(null);
-    setNotice(null);
+    if (!(await confirm({ title: 'Delete this gathering?', message: `"${g.title}" on ${formatDate(g.date)}. Its attendance is hidden along with it.`, confirmLabel: 'Delete gathering', tone: 'danger' }))) return;
     try {
       await api.del(`/gatherings/${g.id}`);
-      setNotice(`"${g.title}" was deleted.`);
+      toast.success(`"${g.title}" was deleted.`);
       reload();
     } catch (e) {
-      setActionError(e as Error);
+      toast.error(e as Error);
     }
   }
 
@@ -91,8 +89,6 @@ export function GatheringsPage() {
         </label>
       </div>
 
-      <SuccessBanner message={notice} />
-      <ErrorBanner error={actionError} />
       <ErrorBanner error={error} onRetry={reload} />
 
       {loading && !data ? (

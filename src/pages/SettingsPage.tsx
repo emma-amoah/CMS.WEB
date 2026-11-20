@@ -1,4 +1,5 @@
 import { useAuth } from '../auth/AuthContext';
+import { PlanCard } from '../components/PlanCard';
 import { ChurchProfileForm } from '../components/ChurchProfileForm';
 import { ChangePasswordForm } from '../components/ChangePasswordForm';
 import { ThemePreview } from '../components/ThemePreview';
@@ -54,6 +55,7 @@ export function SettingsPage() {
       </header>
 
       {hasAnyRole('Admin', 'Pastor') && <ChurchProfileForm />}
+      {hasAnyRole('Admin', 'Pastor') && <PlanCard />}
 
       <section className="card form">
         <h2>Appearance</h2>

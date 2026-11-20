@@ -76,3 +76,10 @@ The reset email link is built by the API from `Email:FrontendBaseUrl`. Keep that
 - **Settings > Church profile** (Admin and Pastor): church name and logo, with a preview on every theme. Pictures are checked, scaled to 512 px and re-saved as PNG in the browser (which removes hidden metadata), then checked again by the API.
 - **Church code at sign-in** is built but hidden until the API serves several churches. Set `VITE_MULTI_TENANT=true` in `.env` to show the field; the code is sent as `churchCode` on sign-in and as `?code=` on the branding calls.
 - The app can be installed from the browser (`public/manifest.webmanifest`).
+
+## Back office and plans
+
+- Users with the `SuperAdmin` role land on `/platform` (own layout, no church menu): Overview, Churches (create, record payment, change plan, suspend, cancel, reactivate) and Plans (prices, limits, messaging, own name/logo).
+- Church users get `GET /entitlements` (`EntitlementsProvider`). It drives the renewal banner, the "Your plan" card in Settings, and the upgrade notices on Messages and Church profile.
+- Expired, suspended or cancelled churches are read-only: the API answers writes with 402 and the banner explains why.
+- The UI only hides things; the API enforces every rule. See `EDITS.md` in platform-api.zip for the server side.

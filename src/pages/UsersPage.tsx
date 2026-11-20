@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
+import { useFeedback } from '../feedback/FeedbackProvider';
 import { Link } from 'react-router-dom';
 import { api } from '../api/client';
 import { ROLE_NAMES, type Paged, type RoleName, type User } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
-import { ErrorBanner, Spinner, SuccessBanner } from '../components/Feedback';
+import { ErrorBanner, Spinner } from '../components/Feedback';
 import { Pagination } from '../components/Pagination';
 import { useAsync } from '../hooks/useAsync';
 import { formatDate } from '../format';
@@ -11,14 +12,13 @@ import { formatDate } from '../format';
 const PAGE_SIZE = 20;
 
 export function UsersPage() {
+  const { toast, confirm } = useFeedback();
   const { user: me } = useAuth();
 
   const [searchText, setSearchText] = useState('');
   const [search, setSearch] = useState('');
   const [role, setRole] = useState('');
   const [page, setPage] = useState(1);
-  const [actionError, setActionError] = useState<Error | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -40,14 +40,12 @@ export function UsersPage() {
   );
 
   async function run(action: () => Promise<unknown>, success: string) {
-    setActionError(null);
-    setNotice(null);
     try {
       await action();
-      setNotice(success);
+      toast.success(success);
       reload();
     } catch (e) {
-      setActionError(e as Error);
+      toast.error(e as Error);
     }
   }
 
@@ -55,8 +53,8 @@ export function UsersPage() {
     void run(() => api.put(`/users/${u.id}/role`, { role: newRole }), `${u.fullName} is now ${newRole}.`);
   }
 
-  function setActive(u: User, active: boolean) {
-    if (!active && !window.confirm(`Deactivate ${u.fullName}? They will no longer be able to sign in.`)) return;
+  async function setActive(u: User, active: boolean) {
+    if (!active && !(await confirm({ title: 'Deactivate this user?', message: `${u.fullName} will no longer be able to sign in.`, confirmLabel: 'Deactivate', tone: 'danger' }))) return;
     void run(
       () => api.post(`/users/${u.id}/${active ? 'activate' : 'deactivate'}`),
       `${u.fullName} was ${active ? 'activated' : 'deactivated'}.`
@@ -95,8 +93,6 @@ export function UsersPage() {
         </select>
       </div>
 
-      <SuccessBanner message={notice} />
-      <ErrorBanner error={actionError} />
       <ErrorBanner error={error} onRetry={reload} />
 
       {loading && !data ? (

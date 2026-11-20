@@ -11,7 +11,8 @@ export type Gender = (typeof GENDERS)[number];
 export type MaritalStatus = (typeof MARITAL_STATUSES)[number];
 export type MembershipStatus = (typeof MEMBERSHIP_STATUSES)[number];
 export type HouseholdRole = (typeof HOUSEHOLD_ROLES)[number];
-export type RoleName = (typeof ROLE_NAMES)[number];
+/** SuperAdmin is the platform operator (back office). It is not in ROLE_NAMES, so it can never be picked for a church user. */
+export type RoleName = (typeof ROLE_NAMES)[number] | 'SuperAdmin';
 
 export interface Audit {
   createdAt: string;

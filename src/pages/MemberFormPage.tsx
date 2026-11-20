@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { useFeedback } from '../feedback/FeedbackProvider';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ApiError, api } from '../api/client';
 import { fetchAll } from '../api/fetchAll';
@@ -90,6 +91,7 @@ function toInput(f: FormState): MemberInput {
 }
 
 export function MemberFormPage() {
+  const { toast } = useFeedback();
   const { id } = useParams<{ id: string }>();
   const isEdit = !!id;
   const navigate = useNavigate();
@@ -131,9 +133,11 @@ export function MemberFormPage() {
     try {
       if (isEdit) {
         const saved = await api.put<Member>(`/members/${id}`, { ...toInput(form), rowVersion });
+        toast.success('Member updated.');
         navigate(`/members/${saved.id}`);
       } else {
         const created = await api.post<Member>('/members', toInput(form));
+        toast.success('Member added.');
         navigate(`/members/${created.id}`);
       }
     } catch (err) {

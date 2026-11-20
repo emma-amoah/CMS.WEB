@@ -4,7 +4,22 @@ import { useAuth } from '../auth/AuthContext';
 import { AuthBrand, PoweredBy } from '../branding/BrandLogo';
 import { MULTI_TENANT, useBranding } from '../branding/BrandingContext';
 import { ThemeToggle } from '../components/ThemeToggle';
+import { ApiError } from '../api/client';
 import { ErrorBanner, Spinner, SuccessBanner } from '../components/Feedback';
+
+/** Plain words for every way sign-in can fail. One message for a wrong email or a wrong password, so nobody can tell which accounts exist. */
+function signInMessage(err: unknown): string {
+  if (err instanceof ApiError) {
+    if (err.status === 401 && /locked/i.test(err.message))
+      return 'Too many wrong attempts. This account is locked for a short while. Try again later, or use "Forgot your password?".';
+    if (err.status === 401 || err.status === 400) return 'Incorrect email or password. Check them and try again.';
+    if (err.status === 403) return 'This account cannot sign in. Contact your church administrator.';
+    if (err.status === 429) return 'Too many attempts. Please wait a minute and try again.';
+    if (err.status === 0) return "Can't reach the server. Check your internet connection and try again.";
+    if (err.status >= 500) return 'Something went wrong on our side. Please try again in a moment.';
+  }
+  return 'Could not sign in. Please try again.';
+}
 
 export function LoginPage() {
   const { user, loading, login } = useAuth();
@@ -31,7 +46,8 @@ export function LoginPage() {
       if (MULTI_TENANT) setChurchCode(code);
       await login(email.trim(), password, MULTI_TENANT ? code.trim().toLowerCase() : undefined);
     } catch (err) {
-      setError(err as Error);
+      setError(new Error(signInMessage(err)));
+      setPassword('');
       setBusy(false);
     }
   }
