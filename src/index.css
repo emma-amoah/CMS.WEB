@@ -2552,3 +2552,5 @@ section.card + form.card {
 @media (max-width: 700px) {
   .platform-user { width: 100%; justify-content: space-between; }
 }
+
+.form-section { font-size: 1rem; margin: 1.25rem 0 0.25rem; }

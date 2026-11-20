@@ -1,6 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { useFeedback } from '../feedback/FeedbackProvider';
-import { api, API_ROOT } from '../api/client';
+import { api } from '../api/client';
 import { monogram, PRODUCT_NAME, useBranding } from '../branding/BrandingContext';
 import { useAsync } from '../hooks/useAsync';
 import { ErrorBanner, Spinner } from './Feedback';
@@ -70,7 +70,7 @@ export function ChurchProfileForm() {
 
 function ChurchProfileEditor() {
   const { toast } = useFeedback();
-  const { refresh, churchCode } = useBranding();
+  const { refresh, logo, darkLogo } = useBranding();
   const profile = useAsync(() => api.get<ChurchProfile>('/church-profile'), []);
   const [name, setName] = useState<string | null>(null);
   const [error, setError] = useState<Error | null>(null);
@@ -85,14 +85,9 @@ function ChurchProfileEditor() {
   const shownName = name ?? data.name ?? '';
   const display = shownName || PRODUCT_NAME;
 
-  const logoPath = (dark: boolean) => {
-    const params = new URLSearchParams({ v: data.version });
-    if (dark) params.set('dark', 'true');
-    if (churchCode) params.set('code', churchCode);
-    return `${API_ROOT}/branding/logo?${params}`;
-  };
-  const lightSrc = pending.light ?? (data.hasLogo ? logoPath(false) : null);
-  const darkSrc = pending.dark ?? (data.hasDarkLogo ? logoPath(true) : null);
+  // The saved logos come from the branding context (fetched with the sign-in token); a freshly chosen file is shown before saving
+  const lightSrc = pending.light ?? (data.hasLogo ? logo : null);
+  const darkSrc = pending.dark ?? (data.hasDarkLogo ? darkLogo : null);
 
   async function saved(message: string) {
     toast.success(message);
@@ -152,7 +147,7 @@ function ChurchProfileEditor() {
     <section className="card form">
       <h2>Church profile</h2>
       <p className="muted small">
-        Your church's name and logo appear at the top of the menu, on the sign-in page, in the browser tab and on printed reports.
+        Your church's name and logo appear at the top of the menu, in the browser tab and on printed reports. The sign-in page always shows OVERSEER.
       </p>
       <ErrorBanner error={error} />
 

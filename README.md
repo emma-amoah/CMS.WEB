@@ -74,7 +74,8 @@ The reset email link is built by the API from `Email:FrontendBaseUrl`. Keep that
 - **Artwork** lives in `public/brand/` (`wordmark-light.png` for dark backgrounds, `wordmark-dark.png` for light ones, `emblem.png`) and `public/icons/` (favicon, app icons). Replace the files, keep the names.
 - **Branding layer** (`src/branding/`): reads the public `GET /api/v1/branding` and falls back to OVERSEER if it is missing or fails. The result is cached in the browser so repeat visits are instant.
 - **Settings > Church profile** (Admin and Pastor): church name and logo, with a preview on every theme. Pictures are checked, scaled to 512 px and re-saved as PNG in the browser (which removes hidden metadata), then checked again by the API.
-- **Church code at sign-in** is built but hidden until the API serves several churches. Set `VITE_MULTI_TENANT=true` in `.env` to show the field; the code is sent as `churchCode` on sign-in and as `?code=` on the branding calls.
+- **Church code at sign-in** is hidden until the API serves several churches. Set `VITE_MULTI_TENANT=true` in `.env` to show the field; the code is sent as `churchCode` on sign-in so the account is checked against that church. It never changes how the page looks.
+- **The sign-in pages and the back office always show OVERSEER** (the PNGs in `public/brand`). A church's own name and logo only appear inside the app for a signed-in church user (menu, browser tab); they are fetched with the sign-in token, so one church can never see another's.
 - The app can be installed from the browser (`public/manifest.webmanifest`).
 
 ## Back office and plans

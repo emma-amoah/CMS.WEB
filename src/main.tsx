@@ -13,15 +13,15 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ErrorBoundary scope="app">
       <BrowserRouter>
-        <BrandingProvider>
-          <FeedbackProvider>
-            <AuthProvider>
+        <FeedbackProvider>
+          <AuthProvider>
+            <BrandingProvider>
               <EntitlementsProvider>
                 <App />
               </EntitlementsProvider>
-            </AuthProvider>
-          </FeedbackProvider>
-        </BrandingProvider>
+            </BrandingProvider>
+          </AuthProvider>
+        </FeedbackProvider>
       </BrowserRouter>
     </ErrorBoundary>
   </StrictMode>

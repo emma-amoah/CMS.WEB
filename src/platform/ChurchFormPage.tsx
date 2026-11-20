@@ -29,6 +29,8 @@ export function ChurchFormPage() {
   const [contactEmail, setContactEmail] = useState('');
   const [contactPhone, setContactPhone] = useState('');
   const [notes, setNotes] = useState('');
+  const [adminName, setAdminName] = useState('');
+  const [adminEmail, setAdminEmail] = useState('');
   const [planId, setPlanId] = useState('');
   const [cycle, setCycle] = useState('Monthly');
   const [trialDays, setTrialDays] = useState(14);
@@ -53,9 +55,15 @@ export function ChurchFormPage() {
         notes: nullIfEmpty(notes),
         planId: chosenPlan,
         billingCycle: cycle,
-        trialDays
+        trialDays,
+        adminEmail: nullIfEmpty(adminEmail),
+        adminFullName: nullIfEmpty(adminName)
       });
-      toast.success(`${created.name} was added.`);
+      toast.success(
+        adminEmail.trim()
+          ? `${created.name} was added. An email is on its way to ${adminEmail.trim()} to set a password.`
+          : `${created.name} was added.`
+      );
       navigate(`/platform/churches/${created.id}`);
     } catch (err) {
       setError(err as Error);
@@ -138,6 +146,21 @@ export function ChurchFormPage() {
             <input id="contactPhone" value={contactPhone} maxLength={30} onChange={(e) => setContactPhone(e.target.value)} />
           </Field>
         </div>
+
+        <h2 className="form-section">First administrator</h2>
+        <p className="muted small">
+          Optional. This person runs the church inside OVERSEER. They get an email with a link to choose their own password. You can
+          also leave this empty and add them later.
+        </p>
+        <div className="form-row">
+          <Field label="Full name" htmlFor="adminName" errors={fieldErrors.adminFullName}>
+            <input id="adminName" value={adminName} maxLength={150} onChange={(e) => setAdminName(e.target.value)} />
+          </Field>
+          <Field label="Email" htmlFor="adminEmail" errors={fieldErrors.adminEmail} hint="Must not already be used by another account.">
+            <input id="adminEmail" type="email" autoComplete="off" value={adminEmail} onChange={(e) => setAdminEmail(e.target.value)} />
+          </Field>
+        </div>
+
         <Field label="Notes" htmlFor="notes" errors={fieldErrors.notes}>
           <textarea id="notes" rows={3} value={notes} maxLength={1000} onChange={(e) => setNotes(e.target.value)} />
         </Field>

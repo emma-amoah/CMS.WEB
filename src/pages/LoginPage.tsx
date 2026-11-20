@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
-import { AuthBrand, PoweredBy } from '../branding/BrandLogo';
-import { MULTI_TENANT, useBranding } from '../branding/BrandingContext';
+import { AuthBrand } from '../branding/BrandLogo';
+import { getStoredChurchCode, MULTI_TENANT, storeChurchCode } from '../branding/BrandingContext';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { ApiError } from '../api/client';
 import { ErrorBanner, Spinner, SuccessBanner } from '../components/Feedback';
@@ -28,8 +28,7 @@ export function LoginPage() {
   const from = state?.from ?? '/';
   const notice = state?.notice ?? null;
 
-  const { churchCode, setChurchCode } = useBranding();
-  const [code, setCode] = useState(churchCode ?? '');
+  const [code, setCode] = useState(getStoredChurchCode);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<Error | null>(null);
@@ -43,7 +42,7 @@ export function LoginPage() {
     setError(null);
     setBusy(true);
     try {
-      if (MULTI_TENANT) setChurchCode(code);
+      storeChurchCode(code);
       await login(email.trim(), password, MULTI_TENANT ? code.trim().toLowerCase() : undefined);
     } catch (err) {
       setError(new Error(signInMessage(err)));
@@ -76,7 +75,6 @@ export function LoginPage() {
               placeholder="e.g. gracechapel"
               value={code}
               onChange={(e) => setCode(e.target.value)}
-              onBlur={() => setChurchCode(code)}
             />
           </div>
         )}
@@ -112,7 +110,6 @@ export function LoginPage() {
         <p className="center small">
           <Link to="/forgot-password">Forgot your password?</Link>
         </p>
-        <PoweredBy />
       </form>
     </div>
   );
