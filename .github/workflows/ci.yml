@@ -6,9 +6,19 @@ on:
   pull_request:
     branches: [main]
 
+# The workflow only reads the repository, so give it no more than that
+permissions:
+  contents: read
+
+# A newer push to the same branch cancels the older run
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  build-and-lint:
+  build:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - name: Checkout repository
@@ -18,13 +28,16 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 24
-          cache: 'npm'
+          cache: npm
 
       - name: Install dependencies
         run: npm ci
 
-      - name: Run linter
-        run: npm run lint
+      # There is no ESLint set up in this project, so this is the check we have:
+      # TypeScript catches type errors and unused code (see tsconfig.json)
+      - name: Type check
+        run: npm run typecheck
 
-      - name: Build production bundle
+      # Runs the type check again, then builds the production bundle
+      - name: Build
         run: npm run build
