@@ -37,48 +37,25 @@ export function SidebarBrand({ collapsed }: { collapsed: boolean }) {
   );
 }
 
-/** Heading block for the sign-in pages: the church if there is one, otherwise OVERSEER. */
+/** Heading block for the sign-in pages. Always OVERSEER: a church's own name and logo never appear here. */
 export function AuthBrand({ subtitle, bare = false }: { subtitle?: string; bare?: boolean }) {
-  const { branding, logo } = useBranding();
   const { effective } = useTheme();
-  const name = branding?.name ?? null;
 
   return (
     <div className="auth-brand">
-      {logo ? (
-        <img className="auth-logo" src={logo} alt="" />
-      ) : name ? (
-        <span className="auth-monogram" aria-hidden="true">
-          {monogram(name)}
-        </span>
-      ) : (
-        <img
-          className="auth-wordmark"
-          src={effective === 'dark' ? WORDMARK_FOR_DARK : WORDMARK_FOR_LIGHT}
-          alt=""
-          width={365}
-          height={104}
-        />
-      )}
-      {bare ? (
-        name && <p className="auth-church">{name}</p>
-      ) : (
+      <img
+        className="auth-wordmark"
+        src={effective === 'dark' ? WORDMARK_FOR_DARK : WORDMARK_FOR_LIGHT}
+        alt=""
+        width={365}
+        height={104}
+      />
+      {!bare && (
         <>
-          <h1 className={name ? undefined : 'sr-only'}>{name ?? PRODUCT_NAME}</h1>
+          <h1 className="sr-only">{PRODUCT_NAME}</h1>
           {subtitle && <p className="muted">{subtitle}</p>}
         </>
       )}
     </div>
-  );
-}
-
-/** Small line at the foot of the sign-in pages once a church has its own branding. */
-export function PoweredBy() {
-  const { branding } = useBranding();
-  if (!branding?.name && !branding?.hasLogo) return null;
-  return (
-    <p className="powered-by">
-      Powered by <strong>{PRODUCT_NAME}</strong>
-    </p>
   );
 }
