@@ -33,10 +33,13 @@ jobs:
       
       # Ship only what the site needs to run: the built files and the tiny server that serves them
       # (no source code, no node_modules). App Service starts it with "npm start".
+      # The package.json shipped here is a tiny one on purpose. App Service runs its own build (Oryx) whenever it finds a
+      # package.json with a "build" script, and that build fails because the source is not in the package.
       - name: Stage the deployment package
         run: |
           mkdir deploy
-          cp -r dist server.mjs package.json deploy/
+          cp -r dist server.mjs deploy/
+          echo '{"name":"overseercmsweb","private":true,"version":"1.0.0","scripts":{"start":"node server.mjs"},"engines":{"node":">=20"}}' > deploy/package.json
 
       - name: Upload artifact for deployment job
         uses: actions/upload-artifact@v4
