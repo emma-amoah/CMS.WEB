@@ -1,0 +1,95 @@
+import { Navigate, Route, Routes } from 'react-router-dom';
+import { useAuth } from './auth/AuthContext';
+import { RequireAuth } from './auth/RequireAuth';
+import { Layout } from './components/Layout';
+import { DashboardPage } from './pages/DashboardPage';
+import { LoginPage } from './pages/LoginPage';
+import { MemberDetailPage } from './pages/MemberDetailPage';
+import { MemberFormPage } from './pages/MemberFormPage';
+import { MemberImportPage } from './pages/MemberImportPage';
+import { MembersPage } from './pages/MembersPage';
+import { MyProfilePage } from './pages/MyProfilePage';
+import { AttendancePage } from './pages/AttendancePage';
+import { GatheringFormPage } from './pages/GatheringFormPage';
+import { GatheringsPage } from './pages/GatheringsPage';
+import { MinistriesPage } from './pages/MinistriesPage';
+import { MinistryDetailPage } from './pages/MinistryDetailPage';
+import { MinistryFormPage } from './pages/MinistryFormPage';
+import { UserFormPage } from './pages/UserFormPage';
+import { UsersPage } from './pages/UsersPage';
+import { SettingsPage } from './pages/SettingsPage';
+import { CalendarPage } from './pages/CalendarPage';
+import { MessageDetailPage } from './pages/MessageDetailPage';
+import { MessagesPage } from './pages/MessagesPage';
+import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
+import { ResetPasswordPage } from './pages/ResetPasswordPage';
+import { BatchDetailPage } from './pages/BatchDetailPage';
+import { BatchFormPage } from './pages/BatchFormPage';
+import { GivingHome } from './pages/GivingHome';
+import { GivingTypesPage } from './pages/GivingTypesPage';
+import { ReportsPage } from './pages/ReportsPage';
+
+/** Staff land on the dashboard; plain members have nothing there, so they go to their profile. */
+function Home() {
+  const { hasAnyRole } = useAuth();
+  return hasAnyRole('Admin', 'Pastor', 'Treasurer') ? <DashboardPage /> : <Navigate to="/me" replace />;
+}
+
+export function App() {
+  return (
+    <Routes>
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
+
+      <Route element={<RequireAuth />}>
+        <Route element={<Layout />}>
+          <Route index element={<Home />} />
+          <Route path="me" element={<MyProfilePage />} />
+
+          <Route element={<RequireAuth roles={['Admin', 'Pastor']} />}>
+            <Route path="members" element={<MembersPage />} />
+            <Route path="members/new" element={<MemberFormPage />} />
+            <Route path="members/import" element={<MemberImportPage />} />
+            <Route path="members/:id" element={<MemberDetailPage />} />
+            <Route path="members/:id/edit" element={<MemberFormPage />} />
+            <Route path="gatherings" element={<GatheringsPage />} />
+            <Route path="gatherings/new" element={<GatheringFormPage />} />
+            <Route path="gatherings/:id/attendance" element={<AttendancePage />} />
+            <Route path="gatherings/:id/edit" element={<GatheringFormPage />} />
+            <Route path="ministries/new" element={<MinistryFormPage />} />
+            <Route path="ministries/:id/edit" element={<MinistryFormPage />} />
+          </Route>
+
+          <Route path="settings" element={<SettingsPage />} />
+          <Route path="calendar" element={<CalendarPage />} />
+          <Route path="me/password" element={<Navigate to="/settings" replace />} />
+
+          <Route element={<RequireAuth roles={['Admin', 'Treasurer']} />}>
+            <Route path="giving/types" element={<GivingTypesPage />} />
+            <Route path="giving/batches/new" element={<BatchFormPage />} />
+            <Route path="giving/batches/:id" element={<BatchDetailPage />} />
+            <Route path="giving/batches/:id/edit" element={<BatchFormPage />} />
+          </Route>
+
+          <Route element={<RequireAuth roles={['Admin', 'Pastor', 'Treasurer']} />}>
+            <Route path="giving" element={<GivingHome />} />
+            <Route path="reports" element={<ReportsPage />} />
+          </Route>
+
+          <Route path="ministries" element={<MinistriesPage />} />
+          <Route path="ministries/:id" element={<MinistryDetailPage />} />
+
+          <Route element={<RequireAuth roles={['Admin']} />}>
+            <Route path="users" element={<UsersPage />} />
+            <Route path="users/new" element={<UserFormPage />} />
+            <Route path="messages" element={<MessagesPage />} />
+            <Route path="messages/:id" element={<MessageDetailPage />} />
+          </Route>
+        </Route>
+      </Route>
+
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}

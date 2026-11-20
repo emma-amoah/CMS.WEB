@@ -1,0 +1,124 @@
+import { useState } from 'react';
+import { NavLink, Outlet } from 'react-router-dom';
+import type { RoleName } from '../api/types';
+import { useAuth } from '../auth/AuthContext';
+import { SidebarBrand } from '../branding/BrandLogo';
+import { Icon, type IconName } from './Icons';
+
+const STORAGE_KEY = 'cms.sidebarCollapsed';
+
+function readCollapsed(): boolean {
+  try {
+    return localStorage.getItem(STORAGE_KEY) === '1';
+  } catch {
+    return false; // storage can be blocked; the sidebar just starts expanded
+  }
+}
+
+interface NavEntry {
+  to: string;
+  label: string;
+  icon: IconName;
+  end?: boolean;
+  /** omitted = every signed-in user */
+  roles?: RoleName[];
+}
+
+// The API enforces the same rules; this only decides what to show
+const NAV: NavEntry[] = [
+  { to: '/', label: 'Dashboard', icon: 'dashboard', end: true, roles: ['Admin', 'Pastor', 'Treasurer'] },
+  { to: '/members', label: 'Members', icon: 'members', roles: ['Admin', 'Pastor'] },
+  { to: '/gatherings', label: 'Attendance', icon: 'attendance', roles: ['Admin', 'Pastor'] },
+  { to: '/giving', label: 'Giving', icon: 'giving', roles: ['Admin', 'Pastor', 'Treasurer'] },
+  { to: '/reports', label: 'Reports', icon: 'reports', roles: ['Admin', 'Pastor', 'Treasurer'] },
+  { to: '/calendar', label: 'Calendar', icon: 'calendar' },
+  { to: '/ministries', label: 'Ministries', icon: 'ministries' },
+  { to: '/messages', label: 'Messages', icon: 'message', roles: ['Admin'] },
+  { to: '/users', label: 'Users', icon: 'users', roles: ['Admin'] }
+];
+
+function initials(name: string): string {
+  return (
+    name
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0].toUpperCase())
+      .join('') || '?'
+  );
+}
+
+export function Layout() {
+  const { user, hasAnyRole } = useAuth();
+
+  const [collapsed, setCollapsed] = useState(readCollapsed);
+
+  function toggle() {
+    setCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem(STORAGE_KEY, next ? '1' : '0');
+      } catch {
+        // not persisted, still works for this visit
+      }
+      return next;
+    });
+  }
+
+  const linkClass = ({ isActive }: { isActive: boolean }) => `nav-link${isActive ? ' active' : ''}`;
+  const visible = NAV.filter((item) => !item.roles || hasAnyRole(...item.roles));
+  // When the labels are hidden, the tooltip carries the name
+  const tip = (label: string) => (collapsed ? label : undefined);
+
+  return (
+    <div className={`shell${collapsed ? ' collapsed' : ''}`}>
+      <aside className="sidebar">
+        <SidebarBrand collapsed={collapsed} />
+
+        <nav className="nav" aria-label="Main">
+          {visible.map((item) => (
+            <NavLink key={item.to} to={item.to} end={item.end} className={linkClass} title={tip(item.label)} aria-label={item.label}>
+              <Icon name={item.icon} />
+              <span className="label">{item.label}</span>
+            </NavLink>
+          ))}
+        </nav>
+
+        <div className="sidebar-footer">
+          <div className="sidebar-user">
+            <div className="user-name">{user?.fullName}</div>
+            <div className="small muted">{user?.roles.join(', ')}</div>
+          </div>
+          <div className="user-initials" title={user?.fullName} aria-hidden="true">
+            {initials(user?.fullName ?? '')}
+          </div>
+
+          <NavLink to="/me" end className={linkClass} title={tip('My profile')} aria-label="My profile">
+            <Icon name="profile" />
+            <span className="label">My profile</span>
+          </NavLink>
+          <NavLink to="/settings" className={linkClass} title={tip('Settings')} aria-label="Settings">
+            <Icon name="settings" />
+            <span className="label">Settings</span>
+          </NavLink>
+          <button
+            type="button"
+            className="nav-link sidebar-btn collapse-toggle"
+            title={collapsed ? 'Expand sidebar' : undefined}
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            aria-expanded={!collapsed}
+            onClick={toggle}
+          >
+            <Icon name={collapsed ? 'expand' : 'collapse'} />
+            <span className="label">Collapse</span>
+          </button>
+        </div>
+      </aside>
+
+      <main className="content">
+        <Outlet />
+      </main>
+
+    </div>
+  );
+}

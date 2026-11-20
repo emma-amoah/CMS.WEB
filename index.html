@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#051227" />
+    <meta name="description" content="OVERSEER - church management made simple." />
+    <title>OVERSEER</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/icon-32.png" />
+    <link rel="apple-touch-icon" href="/icons/icon-180.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <style>
+      /* Intro screen. Plain CSS in the page itself so it paints before any JavaScript has loaded.
+         It stays hidden unless the script below decides to play it. */
+      #intro {
+        display: none;
+      }
+      html.intro-on #intro {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: grid;
+        place-items: center;
+        background: #051227; /* fixed brand colour: identical in every theme */
+        cursor: pointer;
+        opacity: 1;
+        transition: opacity 0.6s ease;
+      }
+      html.intro-on #intro.intro-out {
+        opacity: 0;
+        pointer-events: none;
+      }
+      #intro img {
+        width: min(340px, 70vw);
+        height: auto;
+        opacity: 0;
+        filter: brightness(0.25);
+        animation: intro-fade 2.5s cubic-bezier(0.4, 0, 0.2, 1) 0.15s forwards;
+      }
+      #intro .intro-hint {
+        position: absolute;
+        bottom: 1.5rem;
+        left: 0;
+        right: 0;
+        text-align: center;
+        font: 12px/1 system-ui, sans-serif;
+        color: #6f84a8;
+        opacity: 0;
+        animation: intro-hint 0.6s ease 1.5s forwards;
+      }
+      @keyframes intro-fade {
+        from { opacity: 0; filter: brightness(0.25); transform: scale(0.97); }
+        to { opacity: 1; filter: brightness(1); transform: scale(1); }
+      }
+      @keyframes intro-hint {
+        to { opacity: 1; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #intro img { animation: none; opacity: 1; filter: none; }
+        #intro .intro-hint { animation: none; }
+        html.intro-on #intro { transition: none; }
+      }
+    </style>
+    <script>
+      try {
+        var t = localStorage.getItem('cms.theme');
+        if (['light', 'dark', 'matte', 'summer', 'spring'].indexOf(t) !== -1) document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="intro" role="presentation" aria-hidden="true">
+      <img src="/brand/wordmark-light.png" width="365" height="104" alt="" decoding="async" />
+      <div class="intro-hint">Tap or press any key to continue</div>
+    </div>
+    <div id="root"></div>
+    <script>
+      /* Plays once per browser session, never for someone who is already signed in. */
+      (function () {
+        var el = document.getElementById('intro');
+        var root = document.getElementById('root');
+        var de = document.documentElement;
+        var play = true;
+        try {
+          if (sessionStorage.getItem('ov.intro') === '1') play = false;
+          if (localStorage.getItem('cms.refreshToken')) play = false;
+          // lets browser tests and kiosks turn it off: ?intro=off
+          if (/[?&]intro=off\b/.test(location.search)) play = false;
+        } catch (e) {}
+        if (!play) { el.parentNode.removeChild(el); return; }
+
+        var reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var done = false;
+        de.classList.add('intro-on');
+        root.setAttribute('inert', '');
+        try { sessionStorage.setItem('ov.intro', '1'); } catch (e) {}
+
+        function finish() {
+          if (done) return;
+          done = true;
+          el.classList.add('intro-out');
+          root.removeAttribute('inert');
+          setTimeout(function () {
+            de.classList.remove('intro-on');
+            if (el.parentNode) el.parentNode.removeChild(el);
+            window.removeEventListener('keydown', finish, true);
+          }, reduced ? 0 : 650);
+        }
+        // about 4 seconds in total: 2.5s fade, a pause, then a 0.6s crossfade into sign-in
+        setTimeout(finish, reduced ? 1000 : 3400);
+        el.addEventListener('click', finish);
+        el.addEventListener('touchstart', finish, { passive: true });
+        window.addEventListener('keydown', finish, true);
+      })();
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
