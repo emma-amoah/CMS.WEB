@@ -2547,10 +2547,58 @@ section.card + form.card {
 .dialog-wide { max-width: 640px; width: calc(100vw - 2rem); }
 .check-group { display: flex; flex-wrap: wrap; gap: 0.5rem 1.2rem; }
 .check-group input, .check input[type="checkbox"] { width: auto; }
-.form-actions.start { justify-content: flex-start; }
+.form-actions.start { justify-content: flex-start; flex-wrap: wrap; }
 .dash-card-gap { margin-top: 1rem; }
 @media (max-width: 700px) {
   .platform-user { width: 100%; justify-content: space-between; }
 }
 
 .form-section { font-size: 1rem; margin: 1.25rem 0 0.25rem; }
+
+/* ---------- back office: activity log ---------- */
+.nowrap { white-space: nowrap; }
+.row-click { cursor: pointer; }
+.link-button {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--primary);
+  text-align: left;
+  cursor: pointer;
+}
+.link-button:hover { text-decoration: underline; }
+.level-badge {
+  display: inline-block;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+.level-warning { color: var(--warning); background: var(--warning-bg); border-color: var(--warning); }
+.level-error { color: var(--danger); background: var(--danger-bg); border-color: var(--danger); }
+.activity-details {
+  max-height: 16rem;
+  overflow: auto;
+  margin: 0.5rem 0 1rem;
+  padding: 0.75rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 0.8rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.activity-related { margin: 0; padding-left: 1.1rem; }
+.activity-days {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-end;
+  height: 7rem;
+  margin: 1rem 0;
+}
+.activity-day { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; gap: 0.25rem; }
+.activity-bar-wrap { flex: 1; width: 100%; display: flex; align-items: flex-end; }
+.activity-bar { width: 100%; background: var(--primary); border-radius: 4px 4px 0 0; opacity: 0.75; }
+.activity-bar.has-errors { background: var(--danger); opacity: 1; }

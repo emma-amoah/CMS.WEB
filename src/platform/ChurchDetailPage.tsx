@@ -8,6 +8,7 @@ import { Modal } from '../components/Modal';
 import { useFeedback } from '../feedback/FeedbackProvider';
 import { formatDate, formatMoney, isoDate, nullIfEmpty } from '../format';
 import { useAsync } from '../hooks/useAsync';
+import { ActivitySummaryPanel } from './ActivitySummaryPanel';
 import { StatusBadge } from './StatusBadge';
 
 type Dialog = 'plan' | 'payment' | 'edit' | null;
@@ -162,6 +163,8 @@ export function ChurchDetailPage() {
           </dl>
         </section>
       </div>
+
+      <ActivitySummaryPanel tenantId={c.id} linkToLog />
 
       <section className="dash-card panel dash-card-gap">
         <div className="panel-head">
