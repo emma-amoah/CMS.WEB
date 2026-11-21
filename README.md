@@ -91,7 +91,7 @@ The reset email link is built by the API from `Email:FrontendBaseUrl`. Keep that
 The data comes from the API (`docs/ACTIVITY-LOG.md` in the API repo).
 
 ## Deploying to Azure App Service
-`.github/workflows/main_overseercmsweb.yml` builds the site and deploys **only** `dist/`, `server.mjs` and `package.json`. App Service runs `npm start`,
+`.github/workflows/main_overseercmsweb.yml` builds the site and deploys **only** the built site, `server.mjs` and a tiny `package.json`. App Service runs `npm start`,
 which serves `dist/` with a fallback to `index.html`, so refreshing a page like `/platform/activity` works. Test it locally with `npm run build && npm start`.
 
 - Add the repository secret `VITE_API_URL` (the API's address, no trailing slash and no `/api`). The workflow passes it to the build as `VITE_API_BASE_URL`; it is baked into the bundle, so change it and redeploy together.

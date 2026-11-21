@@ -7,7 +7,11 @@ import { createReadStream, existsSync, statSync } from 'node:fs';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = resolve(fileURLToPath(new URL('./dist', import.meta.url)));
+// Next to this file when deployed (the built site is copied beside it); in the repo the built site is in dist/
+const here = resolve(fileURLToPath(new URL('.', import.meta.url)));
+const root = existsSync(join(here, 'dist', 'index.html')) ? join(here, 'dist') : here;
+// Never hand out the server's own files
+const hidden = new Set(['server.mjs', 'package.json']);
 const port = Number(process.env.PORT || process.env.WEBSITES_PORT || 8080);
 
 const types = {
@@ -40,6 +44,7 @@ function fileFor(urlPath) {
   const full = normalize(join(root, decoded));
   // never leave the dist folder
   if (full !== root && !full.startsWith(root + sep)) return null;
+  if (hidden.has(full.slice(root.length + 1))) return null;
   return existsSync(full) && statSync(full).isFile() ? full : null;
 }
 
@@ -68,4 +73,4 @@ createServer((req, res) => {
   });
   if (req.method === 'HEAD') res.end();
   else createReadStream(file).pipe(res);
-}).listen(port, () => console.log(`Serving dist on port ${port}`));
+}).listen(port, () => console.log(`Serving ${root} on port ${port}`));
