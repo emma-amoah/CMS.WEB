@@ -7,7 +7,6 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "start": "node server.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
