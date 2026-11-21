@@ -90,10 +90,14 @@ The reset email link is built by the API from `Email:FrontendBaseUrl`. Keep that
 (the code a user sees on an error screen). Each church page also has a "Last 7 days" summary with the endpoints failing most.
 The data comes from the API (`docs/ACTIVITY-LOG.md` in the API repo).
 
-## Deploying to Azure App Service
-`.github/workflows/main_overseercmsweb.yml` builds the site and deploys **only** the built site, `server.mjs` and a tiny `package.json`. App Service runs `npm start`,
-which serves `dist/` with a fallback to `index.html`, so refreshing a page like `/platform/activity` works. Test it locally with `npm run build && npm start`.
+## Hosting (Cloudflare)
+The site is static, so it is hosted on Cloudflare (free, no CPU quota, unlimited static bandwidth). `.github/workflows/deploy-cloudflare.yml` builds it on every push to `main` and
+publishes `dist/` with `wrangler.jsonc`, which also makes unknown paths return `index.html` (so refreshing `/platform/activity` works). `public/_headers` sets caching and security headers.
 
-- Add the repository secret `VITE_API_URL` (the API's address, no trailing slash and no `/api`). The workflow passes it to the build as `VITE_API_BASE_URL`; it is baked into the bundle, so change it and redeploy together.
-- In the Web App settings use a Node 24 runtime and leave the startup command empty.
-- The API needs this site's address in `Cors__AllowedOrigins__0` and `Email__FrontendBaseUrl` (see `docs/DEPLOYMENT.md` in the API repo).
+One-time setup:
+1. Create a free Cloudflare account. Copy the **Account ID** (Workers & Pages overview page).
+2. My profile -> API Tokens -> Create Token -> template **Edit Cloudflare Workers**. Copy the token once.
+3. In this repo (Settings -> Secrets and variables -> Actions) add the secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` and `VITE_API_URL` (the API address: `https://...`, no trailing slash, no `/api`).
+   Optional repository variable `VITE_MULTI_TENANT=true` to show the church-code field at sign-in.
+4. Run the workflow. The site address is shown in its log: `https://overseer-web.<your-subdomain>.workers.dev`.
+5. On the API (Azure) set `Cors__AllowedOrigins__0` and `Email__FrontendBaseUrl` to that address (no trailing slash) and restart it.

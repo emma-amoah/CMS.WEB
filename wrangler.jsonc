@@ -1,0 +1,10 @@
+{
+  // Hosts the built site (dist/) on Cloudflare's network. Unknown paths return index.html so the router works on refresh.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "overseer-web",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  }
+}
