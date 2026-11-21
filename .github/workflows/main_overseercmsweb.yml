@@ -38,7 +38,9 @@ jobs:
       - name: Stage the deployment package
         run: |
           mkdir deploy
-          cp -r dist server.mjs deploy/
+          # The built site goes at the top of the package, so it also works if App Service is set to serve the folder directly
+          cp -r dist/. deploy/
+          cp server.mjs deploy/
           echo '{"name":"overseercmsweb","private":true,"version":"1.0.0","scripts":{"start":"node server.mjs"},"engines":{"node":">=20"}}' > deploy/package.json
 
       - name: Upload artifact for deployment job
