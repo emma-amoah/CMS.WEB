@@ -101,3 +101,7 @@ One-time setup:
    Optional repository variable `VITE_MULTI_TENANT=true` to show the church-code field at sign-in.
 4. Run the workflow. The site address is shown in its log: `https://overseer-web.<your-subdomain>.workers.dev`.
 5. On the API (Azure) set `Cors__AllowedOrigins__0` and `Email__FrontendBaseUrl` to that address (no trailing slash) and restart it.
+
+## Security headers
+
+`public/_headers` sets a Content-Security-Policy and other headers on the deployed site. The two inline scripts in `index.html` are allowed by their SHA-256 hash, and `npm run build` fails (`scripts/check-csp.mjs`) if you change one without updating the hash. The policy allows API calls to `https://*.azurewebsites.net`: if the API moves to another domain (for example a custom domain), add it to `connect-src`.
