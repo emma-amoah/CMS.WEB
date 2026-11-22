@@ -6,7 +6,33 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
+    groups:
+      # Released together and checked together: bumping one alone (for example vite without its React plugin) breaks the build
+      react:
+        patterns:
+          - "react"
+          - "react-dom"
+          - "react-router*"
+          - "@types/react*"
+      build-tools:
+        patterns:
+          - "vite"
+          - "@vitejs/*"
+          - "typescript"
+    # Only minor and patch updates arrive. A new major version (React 19, TypeScript 7, Vite 9...) can break the build
+    # or the code: upgrade those by hand, when you choose. Security fixes still come through.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "weekly"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+    # A new major version of an action can change how the deploy works: update those by hand, after reading the release notes
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
