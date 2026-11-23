@@ -31,6 +31,10 @@ export interface Plan {
   maxUsers: number | null;
   allowMessaging: boolean;
   allowCustomBranding: boolean;
+  /** Churches on this plan can have their own text-message sender ID. */
+  allowCustomSenderId: boolean;
+  /** Text messages a month (a long message counts as several). null = no limit. */
+  monthlySmsLimit: number | null;
   isActive: boolean;
   sortOrder: number;
   churchCount: number;
@@ -71,6 +75,12 @@ export interface ChurchDetail extends ChurchRow {
   contactPhone: string | null;
   notes: string | null;
   suspendedReason: string | null;
+  /** The church's own sender ID, used only once approved and while the plan includes it. */
+  smsSenderId: string | null;
+  smsSenderApproved: boolean;
+  planAllowsCustomSenderId: boolean;
+  planMonthlySmsLimit: number | null;
+  smsUsedThisMonth: number;
   payments: Payment[];
 }
 

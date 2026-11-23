@@ -44,7 +44,10 @@ export function PlansPage() {
             <ul className="plan-includes">
               <li>{p.maxMembers === null ? 'Unlimited members' : `Up to ${p.maxMembers} members`}</li>
               <li>{p.maxUsers === null ? 'Unlimited user accounts' : `Up to ${p.maxUsers} user accounts`}</li>
-              <li className={p.allowMessaging ? '' : 'off'}>Text messaging</li>
+              <li className={p.allowMessaging ? '' : 'off'}>
+                Text messaging{p.allowMessaging && (p.monthlySmsLimit === null ? ' (no monthly limit)' : ` (${p.monthlySmsLimit} a month)`)}
+              </li>
+              <li className={p.allowCustomSenderId ? '' : 'off'}>Own text-message sender ID</li>
               <li className={p.allowCustomBranding ? '' : 'off'}>Own church name and logo</li>
             </ul>
             <div className="plan-foot">
@@ -85,6 +88,8 @@ function PlanDialog({ plan, onClose, onDone }: { plan: Plan | null; onClose: () 
   const [maxUsers, setMaxUsers] = useState(plan?.maxUsers?.toString() ?? '');
   const [messaging, setMessaging] = useState(plan?.allowMessaging ?? true);
   const [branding, setBranding] = useState(plan?.allowCustomBranding ?? false);
+  const [ownSender, setOwnSender] = useState(plan?.allowCustomSenderId ?? false);
+  const [smsLimit, setSmsLimit] = useState(plan?.monthlySmsLimit?.toString() ?? '');
   const [isActive, setIsActive] = useState(plan?.isActive ?? true);
   const [sortOrder, setSortOrder] = useState(String(plan?.sortOrder ?? 0));
   const [error, setError] = useState<Error | null>(null);
@@ -105,6 +110,8 @@ function PlanDialog({ plan, onClose, onDone }: { plan: Plan | null; onClose: () 
       maxUsers: maxUsers.trim() === '' ? null : Number(maxUsers),
       allowMessaging: messaging,
       allowCustomBranding: branding,
+      allowCustomSenderId: ownSender,
+      monthlySmsLimit: smsLimit.trim() === '' ? null : Number(smsLimit),
       isActive,
       sortOrder: Number(sortOrder) || 0
     };
@@ -150,12 +157,20 @@ function PlanDialog({ plan, onClose, onDone }: { plan: Plan | null; onClose: () 
             <input id="pl-mu" type="number" min={1} value={maxUsers} onChange={(e) => setMaxUsers(e.target.value)} />
           </Field>
         </div>
+        <div className="form-row">
+          <Field label="Text messages a month" htmlFor="pl-sms" hint="Empty = no limit. A long message counts as several." errors={fieldErrors.monthlySmsLimit}>
+            <input id="pl-sms" type="number" min={1} value={smsLimit} disabled={!messaging} onChange={(e) => setSmsLimit(e.target.value)} />
+          </Field>
+        </div>
         <div className="check-group">
           <label className="check">
             <input type="checkbox" checked={messaging} onChange={(e) => setMessaging(e.target.checked)} /> Text messaging
           </label>
           <label className="check">
             <input type="checkbox" checked={branding} onChange={(e) => setBranding(e.target.checked)} /> Own church name and logo
+          </label>
+          <label className="check">
+            <input type="checkbox" checked={ownSender} disabled={!messaging} onChange={(e) => setOwnSender(e.target.checked)} /> Own text-message sender ID
           </label>
           <label className="check">
             <input type="checkbox" checked={isActive} onChange={(e) => setIsActive(e.target.checked)} /> Available for new churches
