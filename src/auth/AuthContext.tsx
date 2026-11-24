@@ -1,11 +1,15 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   api,
   applyAuth,
+  clearPinRequired,
   clearSession,
+  dropAccessToken,
   getRefreshToken,
   hasStoredSession,
+  isPinRequired,
   refreshSession,
+  setLockedHandler,
   setSessionExpiredHandler
 } from '../api/client';
 import type { AuthResponse, RoleName, User } from '../api/types';
@@ -17,13 +21,30 @@ interface AuthContextValue {
   login: (email: string, password: string, churchCode?: string) => Promise<void>;
   logout: () => Promise<void>;
   hasAnyRole: (...roles: RoleName[]) => boolean;
+  /** true when the person was away and must enter their PIN to continue */
+  locked: boolean;
+  /** Continues the same session with the PIN. Throws ApiError when the PIN is wrong. */
+  unlock: (pin: string) => Promise<void>;
+  /** Drops the locked session so the person can sign in with their password instead. */
+  leaveLock: (notice?: string) => void;
+  /** A message for the sign-in page, for example why the PIN session ended. */
+  notice: string | null;
+  /** Replaces the signed-in user, for example after the PIN was set. */
+  updateUser: (user: User) => void;
 }
+
+/** Idle time before the screen locks. The API uses the same figure (Pin:IdleMinutes) when the person is away. */
+export const IDLE_LOCK_MINUTES = 30;
+const ACTIVITY_EVENTS = ['pointerdown', 'keydown', 'wheel', 'touchstart'] as const;
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState<boolean>(hasStoredSession());
+  const [locked, setLocked] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const lastActivity = useRef(Date.now());
 
   // Restore the session after a reload
   useEffect(() => {
@@ -33,6 +54,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     refreshSession().then((auth) => {
       if (cancelled) return;
       setUser(auth?.user ?? null);
+      // Away for a while: the API kept the session and wants the PIN
+      setLocked(!auth && isPinRequired());
       setLoading(false);
     });
 
@@ -44,12 +67,69 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // A request failed with 401 and the tokens could not be renewed: back to the login page
   useEffect(() => {
     setSessionExpiredHandler(() => setUser(null));
-    return () => setSessionExpiredHandler(null);
+    setLockedHandler(() => setLocked(true));
+    return () => {
+      setSessionExpiredHandler(null);
+      setLockedHandler(null);
+    };
   }, []);
+
+  // Lock after a stretch of no activity. Compares timestamps (not a long timer), so it also fires
+  // when the computer slept or the tab was in the background for hours.
+  const hasPin = !!user?.hasPin;
+  useEffect(() => {
+    if (!hasPin || locked) return;
+    lastActivity.current = Date.now();
+
+    const touch = () => {
+      lastActivity.current = Date.now();
+    };
+    const check = () => {
+      if (Date.now() - lastActivity.current < IDLE_LOCK_MINUTES * 60_000) return;
+      const refreshToken = getRefreshToken();
+      dropAccessToken();
+      setLocked(true);
+      if (refreshToken) api.post('/auth/lock', { refreshToken }, false).catch(() => undefined);
+    };
+
+    ACTIVITY_EVENTS.forEach((ev) => window.addEventListener(ev, touch, { passive: true }));
+    const timer = window.setInterval(check, 15_000);
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') check();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+
+    return () => {
+      ACTIVITY_EVENTS.forEach((ev) => window.removeEventListener(ev, touch));
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [hasPin, locked]);
+
+  const unlock = useCallback(async (pin: string) => {
+    const refreshToken = getRefreshToken();
+    if (!refreshToken) throw new Error('Your session has ended. Please sign in again.');
+    const auth = await api.post<AuthResponse>('/auth/unlock', { refreshToken, pin }, false);
+    applyAuth(auth);
+    clearPinRequired();
+    lastActivity.current = Date.now();
+    setUser(auth.user);
+    setLocked(false);
+  }, []);
+
+  const leaveLock = useCallback((message?: string) => {
+    clearSession();
+    setNotice(message ?? null);
+    setLocked(false);
+    setUser(null);
+  }, []);
+
+  const updateUser = useCallback((next: User) => setUser(next), []);
 
   const login = useCallback(async (email: string, password: string, churchCode?: string) => {
     const auth = await api.post<AuthResponse>('/auth/login', churchCode ? { email, password, churchCode } : { email, password }, false);
     applyAuth(auth);
+    setNotice(null);
     setUser(auth.user);
   }, []);
 
@@ -61,6 +141,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // the token may already be invalid; signing out locally is enough
     }
     clearSession();
+    setLocked(false);
     setUser(null);
   }, []);
 
@@ -70,8 +151,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo(
-    () => ({ user, loading, login, logout, hasAnyRole }),
-    [user, loading, login, logout, hasAnyRole]
+    () => ({ user, loading, login, logout, hasAnyRole, locked, unlock, leaveLock, updateUser, notice }),
+    [user, loading, login, logout, hasAnyRole, locked, unlock, leaveLock, updateUser, notice]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

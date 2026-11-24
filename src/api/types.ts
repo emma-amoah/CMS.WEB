@@ -28,6 +28,9 @@ export interface User {
   isActive: boolean;
   roles: RoleName[];
   createdAt: string;
+  /** quick-unlock PIN: whether one is set, and whether this role must set one */
+  hasPin: boolean;
+  mustSetPin: boolean;
 }
 
 export interface AuthResponse {

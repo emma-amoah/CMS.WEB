@@ -83,6 +83,9 @@ async function toApiError(res: Response): Promise<ApiError> {
 let accessToken: string | null = null;
 let sessionExpiredHandler: (() => void) | null = null;
 let refreshing: Promise<AuthResponse | null> | null = null;
+// Set when the API answered 403 pin_required: the session is alive but needs the PIN
+let pinRequired = false;
+let lockedHandler: (() => void) | null = null;
 
 function readRefreshToken(): string | null {
   try {
@@ -116,7 +119,27 @@ export function applyAuth(auth: AuthResponse) {
 
 export function clearSession() {
   accessToken = null;
+  pinRequired = false;
   writeRefreshToken(null);
+}
+
+/** Forgets the in-memory access token but keeps the refresh token, so the PIN can continue the session. */
+export function dropAccessToken() {
+  accessToken = null;
+}
+
+/** true when the last renewal was refused because the PIN is needed */
+export function isPinRequired(): boolean {
+  return pinRequired;
+}
+
+export function clearPinRequired() {
+  pinRequired = false;
+}
+
+/** Called when a request fails because the session needs the PIN. */
+export function setLockedHandler(handler: (() => void) | null) {
+  lockedHandler = handler;
 }
 
 /** Called when a request fails with 401 and the session could not be renewed. */
@@ -134,6 +157,15 @@ export function refreshSession(): Promise<AuthResponse | null> {
   return refreshing;
 }
 
+async function readCode(res: Response): Promise<string | null> {
+  try {
+    const body = await res.json();
+    return typeof body.code === 'string' ? body.code : null;
+  } catch {
+    return null;
+  }
+}
+
 async function doRefresh(): Promise<AuthResponse | null> {
   const refreshToken = readRefreshToken();
   if (!refreshToken) return null;
@@ -146,10 +178,17 @@ async function doRefresh(): Promise<AuthResponse | null> {
     });
 
     if (!res.ok) {
+      if (res.status === 403 && (await readCode(res)) === 'pin_required') {
+        // keep the refresh token: unlocking with the PIN continues this same session
+        pinRequired = true;
+        accessToken = null;
+        return null;
+      }
       clearSession();
       return null;
     }
 
+    pinRequired = false;
     const auth = (await res.json()) as AuthResponse;
     applyAuth(auth);
     return auth;
@@ -210,6 +249,8 @@ async function request(path: string, options: RequestOptions = {}): Promise<Resp
     const renewed = await refreshSession();
     if (renewed) {
       res = await send(path, options);
+    } else if (pinRequired) {
+      lockedHandler?.();
     } else {
       sessionExpiredHandler?.();
     }
