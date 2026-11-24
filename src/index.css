@@ -2831,9 +2831,13 @@ section.card + form.card {
   .shell.collapsed {
     padding: 8px;
     gap: 8px;
+    /* the menu bar keeps its own height; without this a short page stretched it to fill the screen */
+    grid-template-rows: auto 1fr;
   }
   .sidebar,
   .shell.collapsed .sidebar {
+    position: static;
+    height: auto;
     border-radius: 12px;
   }
   .topbar {
