@@ -11,7 +11,7 @@ import { useAsync } from '../hooks/useAsync';
 import { ActivitySummaryPanel } from './ActivitySummaryPanel';
 import { StatusBadge } from './StatusBadge';
 
-type Dialog = 'plan' | 'payment' | 'edit' | null;
+type Dialog = 'plan' | 'payment' | 'edit' | 'sms' | null;
 
 export function ChurchDetailPage() {
   const { id } = useParams();
@@ -162,6 +162,44 @@ export function ChurchDetailPage() {
             )}
           </dl>
         </section>
+
+        <section className="dash-card panel">
+          <div className="panel-head">
+            <h2>Text messages</h2>
+          </div>
+          <dl className="plan-facts">
+            <div>
+              <dt>Sends as</dt>
+              <dd>
+                {c.smsSenderId && c.smsSenderApproved && c.planAllowsCustomSenderId ? (
+                  <strong>{c.smsSenderId}</strong>
+                ) : (
+                  <>
+                    Default sender
+                    {c.smsSenderId && (
+                      <span className="muted small">
+                        {' '}
+                        ({c.smsSenderId} is {c.planAllowsCustomSenderId ? 'waiting for approval' : 'not included in this plan'})
+                      </span>
+                    )}
+                  </>
+                )}
+              </dd>
+            </div>
+            <div>
+              <dt>Used this month</dt>
+              <dd>
+                {c.smsUsedThisMonth}
+                {c.planMonthlySmsLimit === null ? ' (no limit)' : ` of ${c.planMonthlySmsLimit}`}
+              </dd>
+            </div>
+          </dl>
+          <div className="plan-foot">
+            <button type="button" className="btn btn-small" onClick={() => setDialog('sms')}>
+              {c.smsSenderId ? 'Change sender ID' : 'Set sender ID'}
+            </button>
+          </div>
+        </section>
       </div>
 
       <ActivitySummaryPanel tenantId={c.id} linkToLog />
@@ -204,6 +242,7 @@ export function ChurchDetailPage() {
 
       <PaymentDialog open={dialog === 'payment'} church={c} plan={plan} onClose={() => setDialog(null)} onDone={() => { setDialog(null); church.reload(); }} />
       <PlanDialog open={dialog === 'plan'} church={c} plans={plans.data ?? []} onClose={() => setDialog(null)} onDone={() => { setDialog(null); church.reload(); }} />
+      <SmsSenderDialog open={dialog === 'sms'} church={c} onClose={() => setDialog(null)} onDone={() => { setDialog(null); church.reload(); }} />
       <EditDialog open={dialog === 'edit'} church={c} onClose={() => setDialog(null)} onDone={() => { setDialog(null); church.reload(); }} />
     </>
   );
@@ -346,6 +385,67 @@ function PlanDialog({ open, church, plans, onClose, onDone }: { open: boolean; c
           </button>
           <button type="submit" className="btn btn-primary" disabled={busy || (planId === church.planId && cycle === church.billingCycle)}>
             {busy ? 'Saving...' : 'Change plan'}
+          </button>
+        </div>
+      </form>
+    </Modal>
+  );
+}
+
+function SmsSenderDialog({ open, church, onClose, onDone }: { open: boolean; church: ChurchDetail; onClose: () => void; onDone: () => void }) {
+  const { toast } = useFeedback();
+  const [senderId, setSenderId] = useState(church.smsSenderId ?? '');
+  const [approved, setApproved] = useState(church.smsSenderApproved);
+  const [error, setError] = useState<Error | null>(null);
+  const [busy, setBusy] = useState(false);
+  const fieldErrors = error instanceof ApiError ? error.fieldErrors : {};
+  const allowed = church.planAllowsCustomSenderId;
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setBusy(true);
+    try {
+      await api.put(`/platform/churches/${church.id}/sms-sender`, { senderId: nullIfEmpty(senderId), approved });
+      toast.success(senderId.trim() ? 'Sender ID saved.' : 'Sender ID removed.');
+      onDone();
+    } catch (err) {
+      setError(err as Error);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Modal open={open} title="Text-message sender ID" onClose={onClose}>
+      <form onSubmit={submit} noValidate>
+        {!allowed && (
+          <div className="banner banner-warning">
+            <div>
+              The {church.planName} plan does not include its own sender ID, so this church sends as the default sender. Move the church to a plan that includes
+              it (or switch it on for this plan under Plans) to set one.
+            </div>
+          </div>
+        )}
+        <p className="muted small">
+          The name the church&apos;s members see on a text. Register it with the SMS provider first: until you tick &quot;Approved&quot;, the church keeps sending
+          as the default sender. Clear the box to go back to the default sender.
+        </p>
+        <ErrorBanner error={error} />
+        <Field label="Sender ID" htmlFor="sms-sender" hint="3 to 11 letters and digits, no spaces" errors={fieldErrors.senderId}>
+          <input id="sms-sender" value={senderId} disabled={!allowed && !church.smsSenderId} autoCapitalize="characters" onChange={(e) => setSenderId(e.target.value.replace(/[^A-Za-z0-9]/g, '').slice(0, 11))} autoFocus />
+        </Field>
+        <div className="check-group">
+          <label className="check">
+            <input type="checkbox" checked={approved} disabled={!senderId.trim()} onChange={(e) => setApproved(e.target.checked)} /> Approved by the SMS provider
+          </label>
+        </div>
+        <div className="form-actions dialog-actions">
+          <button type="button" className="btn" onClick={onClose}>
+            Cancel
+          </button>
+          <button type="submit" className="btn btn-primary" disabled={busy || (!allowed && senderId.trim() !== '')}>
+            {busy ? 'Saving...' : 'Save'}
           </button>
         </div>
       </form>

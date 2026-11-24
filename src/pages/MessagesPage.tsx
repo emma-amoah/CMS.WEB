@@ -184,6 +184,21 @@ function MessagesInner() {
       )}
       <ErrorBanner error={status.error} onRetry={status.reload} />
 
+      {status.data && status.data.configured && (
+        <p className="muted small sms-allowance">
+          Texts go out as <strong>{status.data.senderId}</strong>
+          {status.data.usingDefaultSender ? ' (the shared default sender)' : ''}.{' '}
+          {status.data.monthlyLimit === null
+            ? `${status.data.usedThisMonth} sent this month, no monthly limit.`
+            : `${status.data.usedThisMonth} of ${status.data.monthlyLimit} texts used this month (${status.data.remainingThisMonth} left). A long message counts as more than one.`}
+        </p>
+      )}
+      {status.data && status.data.remainingThisMonth !== null && status.data.remainingThisMonth === 0 && (
+        <div className="banner banner-warning">
+          <div>This month&apos;s text limit is used up. It resets at the start of next month. Ask your administrator about a bigger plan.</div>
+        </div>
+      )}
+
       <section className="card form sms-composer">
         <h2>New message</h2>
 

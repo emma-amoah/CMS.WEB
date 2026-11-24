@@ -349,8 +349,15 @@ export type SmsAudienceKind = (typeof SMS_AUDIENCE_KINDS)[number];
 
 export interface SmsStatus {
   configured: boolean;
+  /** The sender ID this church's texts go out under right now. */
   senderId: string | null;
+  /** True when that is the platform's default sender, not the church's own. */
+  usingDefaultSender: boolean;
   maxRecipientsPerBroadcast: number;
+  usedThisMonth: number;
+  /** The plan's text messages a month; null = no limit. */
+  monthlyLimit: number | null;
+  remainingThisMonth: number | null;
 }
 
 export interface SmsAudience {
