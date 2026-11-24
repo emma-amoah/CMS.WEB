@@ -22,7 +22,7 @@ function signInMessage(err: unknown): string {
 }
 
 export function LoginPage() {
-  const { user, loading, login } = useAuth();
+  const { user, loading, login, hasAnyRole } = useAuth();
   const location = useLocation();
   const state = location.state as { from?: string; notice?: string } | null;
   const from = state?.from ?? '/';
@@ -35,7 +35,8 @@ export function LoginPage() {
   const [busy, setBusy] = useState(false);
 
   if (loading) return <Spinner label="Restoring your session..." />;
-  if (user) return <Navigate to={from} replace />;
+  // The platform owner belongs in the back office, even if the last page was a church page.
+  if (user) return <Navigate to={hasAnyRole('SuperAdmin') && !from.startsWith('/platform') ? '/platform' : from} replace />;
 
   async function submit(e: FormEvent) {
     e.preventDefault();
