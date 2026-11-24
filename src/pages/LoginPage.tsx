@@ -69,12 +69,12 @@ export function LoginPage() {
               autoCapitalize="none"
               autoCorrect="off"
               spellCheck={false}
-              required
               autoFocus
               placeholder="e.g. gracechapel"
               value={code}
               onChange={(e) => setCode(e.target.value)}
             />
+            <div className="hint">Leave empty if you sign in to the OVERSEER back office.</div>
           </div>
         )}
 
