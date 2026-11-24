@@ -2020,10 +2020,12 @@ section.card + form.card {
   --c-rose: #a8505f;
   --c-green: #5f8a55;
   --shadow-card: 0 1px 2px rgb(43 41 38 / 10%);
+  --texture: none;
+  --sidebar-texture: none;
   color-scheme: light;
 }
 
-/* Summer Linen: sun-washed linen weave, terracotta and Mediterranean blue */
+/* Summer Linen: sun-washed cream, terracotta and Mediterranean blue, smooth */
 :root[data-theme='summer'],
 [data-theme-preview='summer'] {
   --tab-active: var(--primary);
@@ -2052,10 +2054,42 @@ section.card + form.card {
   --c-rose: #c8475b;
   --c-green: #6b8f2a;
   --shadow-card: 0 1px 3px rgb(120 80 20 / 12%);
-  --texture: repeating-linear-gradient(0deg, rgb(150 110 50 / 6%) 0 1px, transparent 1px 3px),
-    repeating-linear-gradient(90deg, rgb(150 110 50 / 6%) 0 1px, transparent 1px 3px), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23n%29'/%3E%3C/svg%3E");
-  --sidebar-texture: repeating-linear-gradient(0deg, rgb(255 255 255 / 4%) 0 1px, transparent 1px 3px),
-    repeating-linear-gradient(90deg, rgb(255 255 255 / 4%) 0 1px, transparent 1px 3px);
+  --texture: none;
+  --sidebar-texture: none;
+  color-scheme: light;
+}
+
+/* Crimson Velvet: rosy blush paper, deep burgundy sidebar and a rich red accent, smooth and soft */
+:root[data-theme='crimson'],
+[data-theme-preview='crimson'] {
+  --tab-active: var(--primary);
+  --tab-active-text: var(--primary-text);
+  --bg: #f7ecec;
+  --surface: #fffafa;
+  --text: #33141b;
+  --muted: #7a5a60;
+  --border: #ebd3d5;
+  --primary: #9b1c31;
+  --primary-hover: #7d1527;
+  --primary-text: #ffffff;
+  --danger: #a61b1b;
+  --danger-bg: #fbe4e4;
+  --success: #2f6b3a;
+  --success-bg: #e3f0e4;
+  --warning: #8a5a0a;
+  --warning-bg: #f6e9c9;
+  --sidebar: #4a0f1c;
+  --sidebar-text: #f6dfe2;
+  --sidebar-muted: #d3a5ac;
+  --c-teal: #2f8077;
+  --c-blue: #5370a8;
+  --c-orange: #cf6a2c;
+  --c-purple: #8a5a9c;
+  --c-rose: #c2415f;
+  --c-green: #4f8f50;
+  --shadow-card: 0 1px 3px rgb(74 15 28 / 10%);
+  --texture: none;
+  --sidebar-texture: none;
   color-scheme: light;
 }
 

@@ -1,9 +1,9 @@
-import { useEffect, useId, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { api } from "../api/client";
-import type { Member, Ministry, Paged } from "../api/types";
-import { useAuth } from "../auth/AuthContext";
-import { Icon } from "./Icons";
+import { useEffect, useId, useRef, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { api } from '../api/client';
+import type { Member, Ministry, Paged } from '../api/types';
+import { useAuth } from '../auth/AuthContext';
+import { Icon } from './Icons';
 
 interface PageLink {
   to: string;
@@ -28,9 +28,9 @@ export function GlobalSearch({ pages }: { pages: PageLink[] }) {
   const listId = useId();
   const box = useRef<HTMLDivElement>(null);
   const latest = useRef(0);
-  const canSeeMembers = hasAnyRole("Admin", "Pastor");
+  const canSeeMembers = hasAnyRole('Admin', 'Pastor');
 
-  const [text, setText] = useState("");
+  const [text, setText] = useState('');
   const [open, setOpen] = useState(false);
   const [found, setFound] = useState<Found>(EMPTY);
   const [loading, setLoading] = useState(false);
@@ -48,26 +48,20 @@ export function GlobalSearch({ pages }: { pages: PageLink[] }) {
       setFailed(false);
       const [members, ministries] = await Promise.allSettled([
         canSeeMembers
-          ? api.get<Paged<Member>>("/members", {
+          ? api.get<Paged<Member>>('/members', {
               search: query,
               pageSize: 5,
-              archived: false,
+              archived: false
             })
           : Promise.resolve(null),
-        api.get<Paged<Ministry>>("/ministries", { search: query, pageSize: 5 }),
+        api.get<Paged<Ministry>>('/ministries', { search: query, pageSize: 5 })
       ]);
       if (ticket !== latest.current) return;
       setFound({
-        members:
-          members.status === "fulfilled" && members.value
-            ? members.value.items
-            : [],
-        ministries:
-          ministries.status === "fulfilled" ? ministries.value.items : [],
+        members: members.status === 'fulfilled' && members.value ? members.value.items : [],
+        ministries: ministries.status === 'fulfilled' ? ministries.value.items : []
       });
-      setFailed(
-        members.status === "rejected" && ministries.status === "rejected",
-      );
+      setFailed(members.status === 'rejected' && ministries.status === 'rejected');
       setLoading(false);
     }, 300);
     return () => window.clearTimeout(timer);
@@ -76,30 +70,26 @@ export function GlobalSearch({ pages }: { pages: PageLink[] }) {
   // Close when clicking elsewhere
   useEffect(() => {
     function onDown(e: MouseEvent) {
-      if (box.current && !box.current.contains(e.target as Node))
-        setOpen(false);
+      if (box.current && !box.current.contains(e.target as Node)) setOpen(false);
     }
-    document.addEventListener("mousedown", onDown);
-    return () => document.removeEventListener("mousedown", onDown);
+    document.addEventListener('mousedown', onDown);
+    return () => document.removeEventListener('mousedown', onDown);
   }, []);
 
   const lower = query.toLowerCase();
-  const pageHits = ready
-    ? pages.filter((p) => p.label.toLowerCase().includes(lower)).slice(0, 4)
-    : [];
-  const total =
-    pageHits.length + found.members.length + found.ministries.length;
+  const pageHits = ready ? pages.filter((p) => p.label.toLowerCase().includes(lower)).slice(0, 4) : [];
+  const total = pageHits.length + found.members.length + found.ministries.length;
 
   function done() {
     setOpen(false);
-    setText("");
+    setText('');
     setFound(EMPTY);
   }
 
   function onKeyDown(e: React.KeyboardEvent) {
-    if (e.key === "Escape") {
+    if (e.key === 'Escape') {
       setOpen(false);
-    } else if (e.key === "Enter" && ready) {
+    } else if (e.key === 'Enter' && ready) {
       const first =
         pageHits[0]?.to ??
         (found.members[0] && `/members/${found.members[0].id}`) ??
@@ -117,11 +107,7 @@ export function GlobalSearch({ pages }: { pages: PageLink[] }) {
       <input
         type="search"
         value={text}
-        placeholder={
-          canSeeMembers
-            ? "Search members, ministries, pages"
-            : "Search ministries, pages"
-        }
+        placeholder={canSeeMembers ? 'Search members, ministries, pages' : 'Search ministries, pages'}
         aria-label="Search"
         aria-controls={listId}
         aria-expanded={open && ready}
@@ -141,45 +127,23 @@ export function GlobalSearch({ pages }: { pages: PageLink[] }) {
               {p.label}
             </Link>
           ))}
-          {found.members.length > 0 && (
-            <div className="search-group">Members</div>
-          )}
+          {found.members.length > 0 && <div className="search-group">Members</div>}
           {found.members.map((m) => (
-            <Link
-              key={m.id}
-              to={`/members/${m.id}`}
-              className="search-item"
-              onClick={done}
-            >
+            <Link key={m.id} to={`/members/${m.id}`} className="search-item" onClick={done}>
               {m.fullName}
-              {(m.phone || m.email) && (
-                <span className="small muted">{m.phone ?? m.email}</span>
-              )}
+              {(m.phone || m.email) && <span className="small muted">{m.phone ?? m.email}</span>}
             </Link>
           ))}
-          {found.ministries.length > 0 && (
-            <div className="search-group">Ministries</div>
-          )}
+          {found.ministries.length > 0 && <div className="search-group">Ministries</div>}
           {found.ministries.map((m) => (
-            <Link
-              key={m.id}
-              to={`/ministries/${m.id}`}
-              className="search-item"
-              onClick={done}
-            >
+            <Link key={m.id} to={`/ministries/${m.id}`} className="search-item" onClick={done}>
               {m.name}
               <span className="small muted">{m.activeMemberCount} members</span>
             </Link>
           ))}
-          {loading && total === 0 && (
-            <p className="search-empty">Searching...</p>
-          )}
-          {!loading && failed && (
-            <p className="search-empty">Could not search right now.</p>
-          )}
-          {!loading && !failed && total === 0 && (
-            <p className="search-empty">Nothing found for "{query}".</p>
-          )}
+          {loading && total === 0 && <p className="search-empty">Searching...</p>}
+          {!loading && failed && <p className="search-empty">Could not search right now.</p>}
+          {!loading && !failed && total === 0 && <p className="search-empty">Nothing found for "{query}".</p>}
         </div>
       )}
     </div>

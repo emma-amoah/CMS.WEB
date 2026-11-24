@@ -20,7 +20,8 @@ const CLASSIC: Option[] = [
 const CHURCH: Option[] = [
   { value: 'matte', label: 'Matte Stone', note: 'Flat chapel-stone greys with altar-cloth wine' },
   { value: 'summer', label: 'Summer Linen', note: 'Sun-washed linen, terracotta and sea blue' },
-  { value: 'spring', label: 'Spring Garden', note: 'Fresh greens with a touch of blossom pink' }
+  { value: 'spring', label: 'Spring Garden', note: 'Fresh greens with a touch of blossom pink' },
+  { value: 'crimson', label: 'Crimson Velvet', note: 'Deep burgundy and rich red on soft blush' }
 ];
 
 export function SettingsPage() {

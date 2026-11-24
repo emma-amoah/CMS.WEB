@@ -1,5 +1,5 @@
 /** A tiny mock-up of the app (sidebar, card, button, chart colours) drawn with the theme's own colours. */
-export function ThemePreview({ name }: { name: 'light' | 'dark' | 'matte' | 'summer' | 'spring' }) {
+export function ThemePreview({ name }: { name: 'light' | 'dark' | 'matte' | 'summer' | 'spring' | 'crimson' }) {
   return (
     <div className="theme-preview" data-theme-preview={name} aria-hidden="true">
       <div className="tp-side">

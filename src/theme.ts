@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 
 /** "system" follows the device; the rest are fixed palettes (the church themes are light palettes with a dark sidebar). */
-export type ThemePreference = 'system' | 'light' | 'dark' | 'matte' | 'summer' | 'spring';
+export type ThemePreference = 'system' | 'light' | 'dark' | 'matte' | 'summer' | 'spring' | 'crimson';
 const KEY = 'cms.theme';
 
 /** Every value that can be applied as data-theme. Keep in step with the inline script in index.html. */
-export const FIXED_THEMES = ['light', 'dark', 'matte', 'summer', 'spring'] as const;
+export const FIXED_THEMES = ['light', 'dark', 'matte', 'summer', 'spring', 'crimson'] as const;
 
 function stored(): ThemePreference {
   try {
