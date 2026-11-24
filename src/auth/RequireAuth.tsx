@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import type { RoleName } from '../api/types';
 import { Spinner } from '../components/Feedback';
+import { LockScreen, SetPinScreen } from './PinScreens';
 import { useAuth } from './AuthContext';
 
 interface Props {
@@ -16,11 +17,16 @@ interface Props {
  * This only improves the experience: the API enforces the same rules on every request.
  */
 export function RequireAuth({ roles, children }: Props) {
-  const { user, loading, hasAnyRole } = useAuth();
+  const { user, loading, hasAnyRole, locked } = useAuth();
   const location = useLocation();
 
   if (loading) return <Spinner label="Restoring your session..." />;
+  // Away for a while: nothing else is shown until the PIN is entered
+  if (locked) return <LockScreen />;
   if (!user) return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
+
+  // Roles that handle money or pastoral records must have a PIN before they carry on
+  if (user.mustSetPin && !user.hasPin) return <SetPinScreen />;
 
   if (roles && !hasAnyRole(...roles)) {
     return (

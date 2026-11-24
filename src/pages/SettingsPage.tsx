@@ -2,6 +2,7 @@ import { useAuth } from '../auth/AuthContext';
 import { PlanCard } from '../components/PlanCard';
 import { ChurchProfileForm } from '../components/ChurchProfileForm';
 import { ChangePasswordForm } from '../components/ChangePasswordForm';
+import { PinForm } from '../components/PinForm';
 import { ThemePreview } from '../components/ThemePreview';
 import { useTheme, type ThemePreference } from '../theme';
 
@@ -73,6 +74,7 @@ export function SettingsPage() {
         </div>
       </section>
 
+      <PinForm />
       <ChangePasswordForm />
     </>
   );

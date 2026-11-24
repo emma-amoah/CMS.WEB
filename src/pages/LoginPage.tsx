@@ -20,11 +20,11 @@ function signInMessage(err: unknown): string {
 }
 
 export function LoginPage() {
-  const { user, loading, login, hasAnyRole } = useAuth();
+  const { user, loading, login, hasAnyRole, notice: authNotice } = useAuth();
   const location = useLocation();
   const state = location.state as { from?: string; notice?: string } | null;
   const from = state?.from ?? '/';
-  const notice = state?.notice ?? null;
+  const notice = state?.notice ?? authNotice;
 
   const [code, setCode] = useState(getStoredChurchCode);
   const [email, setEmail] = useState('');
