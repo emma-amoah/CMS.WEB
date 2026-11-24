@@ -310,6 +310,13 @@ export interface GivingSummary {
   currency: string;
 }
 
+/** Giving per day, or per week for long ranges (GET /reports/giving-timeline). */
+export interface GivingTimeline {
+  bucket: 'day' | 'week';
+  currency: string;
+  points: { date: string; total: number }[]; // date = first day of the bucket, yyyy-MM-dd
+}
+
 export interface MonthlyTrendPoint {
   month: string; // first day of the month, yyyy-MM-dd
   // counts at the end of the month (today for the current month)

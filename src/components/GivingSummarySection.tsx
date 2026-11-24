@@ -1,9 +1,9 @@
 import { api } from '../api/client';
-import type { GivingSummary } from '../api/types';
+import type { GivingSummary, GivingTimeline } from '../api/types';
 import { useAsync } from '../hooks/useAsync';
 import { downloadCsv, formatMoney } from '../format';
 import { daysInRange, periodDelta, previousRange } from '../pages/dashboard/dashboardUtils';
-import { Donut } from './charts';
+import { TimelineChart } from './charts';
 import { ErrorBanner, Spinner } from './Feedback';
 import { Panel, StatCard } from './StatCard';
 
@@ -26,6 +26,18 @@ export function GivingSummarySection({ from, to, disabled = false }: Props) {
     const p = previousRange(from, to);
     return api.get<GivingSummary>('/reports/giving-summary', p).catch(() => null);
   }, [from, to, disabled]);
+
+  const timeline = useAsync<GivingTimeline | null>(
+    () => (disabled ? Promise.resolve(null) : api.get<GivingTimeline>('/reports/giving-timeline', { from, to }).catch(() => null)),
+    [from, to, disabled]
+  );
+  const chartPoints = (timeline.data?.points ?? []).map((p) => {
+    const [y, m, d] = p.date.split('-').map(Number);
+    const date = new Date(y, m - 1, d);
+    const short = date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+    const long = date.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+    return { label: short, tip: timeline.data?.bucket === 'week' ? `Week of ${short}` : long, value: p.total };
+  });
 
   function exportCsv(data: GivingSummary) {
     downloadCsv(`giving-${from}-to-${to}.csv`, [
@@ -86,7 +98,22 @@ export function GivingSummarySection({ from, to, disabled = false }: Props) {
               />
             </div>
 
-            <div className="dash-grid wide">
+            <Panel title={timeline.data?.bucket === 'week' ? 'Giving each week' : 'Giving each day'} className="dash-card-gap">
+              {timeline.loading && !timeline.data ? (
+                <Spinner />
+              ) : chartPoints.length === 0 ? (
+                <p className="muted">{timeline.data ? 'Nothing to show yet.' : 'The chart is not available right now.'}</p>
+              ) : (
+                <TimelineChart
+                  label="Giving over the chosen period"
+                  points={chartPoints}
+                  format={money}
+                  formatAxis={(n) => new Intl.NumberFormat('en-GH', { notation: 'compact', maximumFractionDigits: 1 }).format(n)}
+                />
+              )}
+            </Panel>
+
+            <div className="dash-grid">
               <section className="dash-card panel table-panel flush-top">
                 <div className="panel-head">
                   <h2>By giving type</h2>
@@ -141,18 +168,6 @@ export function GivingSummarySection({ from, to, disabled = false }: Props) {
                 </div>
               </section>
 
-              <Panel title="Split of the total">
-                {withMoney.length === 0 ? (
-                  <p className="muted">Nothing to show yet.</p>
-                ) : (
-                  <Donut
-                    label="Giving by type for the chosen period"
-                    centerValue={new Intl.NumberFormat('en-GH', { notation: 'compact', maximumFractionDigits: 1 }).format(data.grandTotal)}
-                    centerLabel={data.currency}
-                    slices={withMoney.map((t) => ({ label: t.givingType, value: t.totalAmount, display: money(t.totalAmount) }))}
-                  />
-                )}
-              </Panel>
             </div>
             <p className="small muted">
               Totals only: individual contributions are visible to the Treasurer and Admin. For month-by-month giving, pick{' '}

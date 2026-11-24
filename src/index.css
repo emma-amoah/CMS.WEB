@@ -2847,3 +2847,54 @@ section.card + form.card {
     display: none;
   }
 }
+
+/* ---------- giving over time (area chart with hover box) ---------- */
+.tl {
+  position: relative;
+  outline-offset: 4px;
+  touch-action: pan-y;
+}
+.tl svg {
+  display: block;
+}
+.tl-grid {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+.tl-axis {
+  fill: var(--muted);
+  font-size: 11px;
+}
+.tl-line {
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.tl-guide {
+  stroke: var(--muted);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+.tl-dot {
+  stroke: var(--surface);
+  stroke-width: 2.5;
+}
+.tl-tip {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 0.45rem 0.7rem;
+  border-radius: 10px;
+  background: var(--text);
+  color: var(--surface);
+  font-size: 0.8rem;
+  line-height: 1.25;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 6px 18px rgb(16 24 40 / 22%);
+}
+.tl-tip strong {
+  font-size: 0.95rem;
+}
