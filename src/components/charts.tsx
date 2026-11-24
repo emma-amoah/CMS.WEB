@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 
 /** Series colours (CSS variables, so they follow the light/dark theme). */
 export const PALETTE = ['var(--c-teal)', 'var(--c-blue)', 'var(--c-orange)', 'var(--c-purple)', 'var(--c-rose)', 'var(--c-green)'];
@@ -412,6 +412,122 @@ export function ColumnChart({ labels, tipTitles, series, format = (n) => String(
             </li>
           ))}
         </ul>
+      )}
+    </div>
+  );
+}
+
+export interface TimelinePoint {
+  /** short text under the axis, for example "31 Oct" */
+  label: string;
+  /** title in the hover box, for example "Tue 24 Nov" */
+  tip: string;
+  value: number;
+}
+
+interface TimelineChartProps {
+  points: TimelinePoint[];
+  /** full figure for the hover box */
+  format: (n: number) => string;
+  /** short figure for the left axis */
+  formatAxis: (n: number) => string;
+  label: string;
+  color?: string;
+}
+
+/** Top of the axis for four even gridlines: 1, 2, 4, 6, 8 or 10 times a power of ten. */
+function niceTop(v: number): number {
+  if (v <= 0) return 4;
+  const pow = 10 ** Math.floor(Math.log10(v));
+  const f = v / pow;
+  return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 4 ? 4 : f <= 6 ? 6 : f <= 8 ? 8 : 10) * pow;
+}
+
+/**
+ * Area chart over time: soft line, faded fill, grid lines, a dot on the chosen point and a hover box.
+ * The last point is chosen at first; move the pointer (or use the arrow keys) to look at another.
+ */
+export function TimelineChart({ points, format, formatAxis, label, color = 'var(--primary)' }: TimelineChartProps) {
+  const [ref, width] = useWidth<HTMLDivElement>();
+  const [picked, setPicked] = useState<number | null>(null);
+  const id = useId();
+
+  const H = 280;
+  const M = { l: 46, r: 18, t: 16, b: 30 };
+  const n = points.length;
+  if (n === 0) return <div ref={ref} className="tl" />;
+
+  const active = Math.min(picked ?? n - 1, n - 1);
+  const innerW = Math.max(width - M.l - M.r, 1);
+  const innerH = H - M.t - M.b;
+  const top = niceTop(Math.max(...points.map((p) => p.value)));
+  const ticks = [0, 1, 2, 3, 4].map((i) => (top / 4) * i);
+  const x = (i: number) => M.l + (n === 1 ? innerW / 2 : (i * innerW) / (n - 1));
+  const y = (v: number) => M.t + innerH - (v / top) * innerH;
+  const pts = points.map((p, i) => ({ x: x(i), y: y(p.value) }));
+  const line = smoothPath(pts);
+  const area = `${line} L${pts[n - 1].x},${M.t + innerH} L${pts[0].x},${M.t + innerH} Z`;
+
+  // about five labels under the axis, always including the last
+  const every = Math.max(1, Math.round(n / 5));
+  const labelled = points.map((_, i) => i).filter((i) => (n - 1 - i) % every === 0);
+
+  function move(e: React.PointerEvent<SVGSVGElement>) {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const px = e.clientX - rect.left - M.l;
+    setPicked(Math.max(0, Math.min(n - 1, Math.round((px / innerW) * (n - 1)))));
+  }
+
+  function keys(e: React.KeyboardEvent) {
+    if (e.key === 'ArrowLeft') setPicked(Math.max(0, active - 1));
+    else if (e.key === 'ArrowRight') setPicked(Math.min(n - 1, active + 1));
+    else if (e.key === 'Home') setPicked(0);
+    else if (e.key === 'End') setPicked(n - 1);
+    else return;
+    e.preventDefault();
+  }
+
+  const ax = pts[active].x;
+  const ay = pts[active].y;
+  const boxOnLeft = ax > width / 2;
+
+  return (
+    <div ref={ref} className="tl" tabIndex={0} onKeyDown={keys} onPointerLeave={() => setPicked(null)} role="group" aria-label={label}>
+      {width > 0 && (
+        <>
+          <svg width={width} height={H} onPointerMove={move} onPointerDown={move} aria-hidden="true">
+            <defs>
+              <linearGradient id={`${id}-fill`} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" style={{ stopColor: color }} stopOpacity="0.38" />
+                <stop offset="100%" style={{ stopColor: color }} stopOpacity="0.02" />
+              </linearGradient>
+            </defs>
+            {ticks.map((t) => (
+              <g key={t}>
+                <line x1={M.l} x2={width - M.r} y1={y(t)} y2={y(t)} className="tl-grid" />
+                <text x={M.l - 8} y={y(t) + 4} textAnchor="end" className="tl-axis">
+                  {formatAxis(t)}
+                </text>
+              </g>
+            ))}
+            {labelled.map((i) => (
+              <text key={i} x={pts[i].x} y={H - 8} textAnchor={i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'} className="tl-axis">
+                {points[i].label}
+              </text>
+            ))}
+            <path d={area} fill={`url(#${id}-fill)`} />
+            <path d={line} className="tl-line" style={{ stroke: color }} />
+            <line x1={ax} x2={ax} y1={M.t} y2={M.t + innerH} className="tl-guide" />
+            <circle cx={ax} cy={ay} r="6" className="tl-dot" style={{ fill: color }} />
+          </svg>
+          <div className="tl-tip" style={{ left: ax, top: ay, transform: `translate(${boxOnLeft ? 'calc(-100% - 14px)' : '14px'}, -50%)` }}>
+            <strong>{format(points[active].value)}</strong>
+            <span>{points[active].tip}</span>
+          </div>
+          <span className="sr-only" aria-live="polite">
+            {points[active].tip}: {format(points[active].value)}
+          </span>
+        </>
       )}
     </div>
   );
