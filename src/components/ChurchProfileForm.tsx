@@ -51,7 +51,7 @@ async function prepare(file: File): Promise<Blob> {
   return blob;
 }
 
-const PREVIEWS = ['light', 'dark', 'matte', 'summer', 'spring'] as const;
+const PREVIEWS = ['light', 'dark', 'matte', 'summer', 'spring', 'crimson'] as const;
 
 /** Settings > Church profile (Admin and Pastor). */
 export function ChurchProfileForm() {

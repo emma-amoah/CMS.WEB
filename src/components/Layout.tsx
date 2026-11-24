@@ -1,19 +1,19 @@
-import { useState } from "react";
-import { NavLink, Outlet, useLocation } from "react-router-dom";
-import type { RoleName } from "../api/types";
-import { useAuth } from "../auth/AuthContext";
-import { ErrorBoundary } from "./ErrorBoundary";
-import { SubscriptionBanner } from "./SubscriptionBanner";
-import { SidebarBrand } from "../branding/BrandLogo";
-import { GlobalSearch } from "./GlobalSearch";
-import { Icon, type IconName } from "./Icons";
-import { ThemeToggle } from "./ThemeToggle";
+import { useState } from 'react';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import type { RoleName } from '../api/types';
+import { useAuth } from '../auth/AuthContext';
+import { ErrorBoundary } from './ErrorBoundary';
+import { SubscriptionBanner } from './SubscriptionBanner';
+import { SidebarBrand } from '../branding/BrandLogo';
+import { GlobalSearch } from './GlobalSearch';
+import { Icon, type IconName } from './Icons';
+import { ThemeToggle } from './ThemeToggle';
 
-const STORAGE_KEY = "cms.sidebarCollapsed";
+const STORAGE_KEY = 'cms.sidebarCollapsed';
 
 function readCollapsed(): boolean {
   try {
-    return localStorage.getItem(STORAGE_KEY) === "1";
+    return localStorage.getItem(STORAGE_KEY) === '1';
   } catch {
     return false; // storage can be blocked; the sidebar just starts expanded
   }
@@ -31,40 +31,40 @@ interface NavEntry {
 // The API enforces the same rules; this only decides what to show
 const NAV: NavEntry[] = [
   {
-    to: "/",
-    label: "Dashboard",
-    icon: "dashboard",
+    to: '/',
+    label: 'Dashboard',
+    icon: 'dashboard',
     end: true,
-    roles: ["Admin", "Pastor", "Treasurer"],
+    roles: ['Admin', 'Pastor', 'Treasurer']
   },
   {
-    to: "/members",
-    label: "Members",
-    icon: "members",
-    roles: ["Admin", "Pastor"],
+    to: '/members',
+    label: 'Members',
+    icon: 'members',
+    roles: ['Admin', 'Pastor']
   },
   {
-    to: "/gatherings",
-    label: "Attendance",
-    icon: "attendance",
-    roles: ["Admin", "Pastor"],
+    to: '/gatherings',
+    label: 'Attendance',
+    icon: 'attendance',
+    roles: ['Admin', 'Pastor']
   },
   {
-    to: "/giving",
-    label: "Giving",
-    icon: "giving",
-    roles: ["Admin", "Pastor", "Treasurer"],
+    to: '/giving',
+    label: 'Giving',
+    icon: 'giving',
+    roles: ['Admin', 'Pastor', 'Treasurer']
   },
   {
-    to: "/reports",
-    label: "Reports",
-    icon: "reports",
-    roles: ["Admin", "Pastor", "Treasurer"],
+    to: '/reports',
+    label: 'Reports',
+    icon: 'reports',
+    roles: ['Admin', 'Pastor', 'Treasurer']
   },
-  { to: "/calendar", label: "Calendar", icon: "calendar" },
-  { to: "/ministries", label: "Ministries", icon: "ministries" },
-  { to: "/messages", label: "Messages", icon: "message", roles: ["Admin"] },
-  { to: "/users", label: "Users", icon: "users", roles: ["Admin"] },
+  { to: '/calendar', label: 'Calendar', icon: 'calendar' },
+  { to: '/ministries', label: 'Ministries', icon: 'ministries' },
+  { to: '/messages', label: 'Messages', icon: 'message', roles: ['Admin'] },
+  { to: '/users', label: 'Users', icon: 'users', roles: ['Admin'] }
 ];
 
 function initials(name: string): string {
@@ -74,7 +74,7 @@ function initials(name: string): string {
       .filter(Boolean)
       .slice(0, 2)
       .map((part) => part[0].toUpperCase())
-      .join("") || "?"
+      .join('') || '?'
   );
 }
 
@@ -88,7 +88,7 @@ export function Layout() {
     setCollapsed((prev) => {
       const next = !prev;
       try {
-        localStorage.setItem(STORAGE_KEY, next ? "1" : "0");
+        localStorage.setItem(STORAGE_KEY, next ? '1' : '0');
       } catch {
         // not persisted, still works for this visit
       }
@@ -96,29 +96,19 @@ export function Layout() {
     });
   }
 
-  const linkClass = ({ isActive }: { isActive: boolean }) =>
-    `nav-link${isActive ? " active" : ""}`;
-  const visible = NAV.filter(
-    (item) => !item.roles || hasAnyRole(...item.roles),
-  );
+  const linkClass = ({ isActive }: { isActive: boolean }) => `nav-link${isActive ? ' active' : ''}`;
+  const visible = NAV.filter((item) => !item.roles || hasAnyRole(...item.roles));
   // When the labels are hidden, the tooltip carries the name
   const tip = (label: string) => (collapsed ? label : undefined);
 
   return (
-    <div className={`shell${collapsed ? " collapsed" : ""}`}>
+    <div className={`shell${collapsed ? ' collapsed' : ''}`}>
       <aside className="sidebar">
         <SidebarBrand collapsed={collapsed} />
 
         <nav className="nav" aria-label="Main">
           {visible.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.end}
-              className={linkClass}
-              title={tip(item.label)}
-              aria-label={item.label}
-            >
+            <NavLink key={item.to} to={item.to} end={item.end} className={linkClass} title={tip(item.label)} aria-label={item.label}>
               <Icon name={item.icon} />
               <span className="label">{item.label}</span>
             </NavLink>
@@ -128,44 +118,29 @@ export function Layout() {
         <div className="sidebar-footer">
           <div className="sidebar-user">
             <div className="user-name">{user?.fullName}</div>
-            <div className="small muted">{user?.roles.join(", ")}</div>
+            <div className="small muted">{user?.roles.join(', ')}</div>
           </div>
-          <div
-            className="user-initials"
-            title={user?.fullName}
-            aria-hidden="true"
-          >
-            {initials(user?.fullName ?? "")}
+          <div className="user-initials" title={user?.fullName} aria-hidden="true">
+            {initials(user?.fullName ?? '')}
           </div>
 
-          <NavLink
-            to="/me"
-            end
-            className={linkClass}
-            title={tip("My profile")}
-            aria-label="My profile"
-          >
+          <NavLink to="/me" end className={linkClass} title={tip('My profile')} aria-label="My profile">
             <Icon name="profile" />
             <span className="label">My profile</span>
           </NavLink>
-          <NavLink
-            to="/settings"
-            className={linkClass}
-            title={tip("Settings")}
-            aria-label="Settings"
-          >
+          <NavLink to="/settings" className={linkClass} title={tip('Settings')} aria-label="Settings">
             <Icon name="settings" />
             <span className="label">Settings</span>
           </NavLink>
           <button
             type="button"
             className="nav-link sidebar-btn collapse-toggle"
-            title={collapsed ? "Expand sidebar" : undefined}
-            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            title={collapsed ? 'Expand sidebar' : undefined}
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             aria-expanded={!collapsed}
             onClick={toggle}
           >
-            <Icon name={collapsed ? "expand" : "collapse"} />
+            <Icon name={collapsed ? 'expand' : 'collapse'} />
             <span className="label">Collapse</span>
           </button>
         </div>
@@ -173,16 +148,14 @@ export function Layout() {
 
       <main className="content">
         <header className="topbar">
-          <GlobalSearch
-            pages={visible.map((item) => ({ to: item.to, label: item.label }))}
-          />
+          <GlobalSearch pages={visible.map((item) => ({ to: item.to, label: item.label }))} />
           <div className="topbar-right">
             <span className="topbar-date">
-              {new Date().toLocaleDateString("en-GB", {
-                weekday: "long",
-                day: "numeric",
-                month: "long",
-                year: "numeric",
+              {new Date().toLocaleDateString('en-GB', {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric'
               })}
             </span>
             <ThemeToggle />
