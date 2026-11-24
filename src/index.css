@@ -1,12 +1,12 @@
 :root,
 [data-theme-preview='light'] {
-  --bg: #f5f6f8;
+  --bg: #f3f4f7;
   --surface: #ffffff;
-  --text: #1c2430;
-  --muted: #667085;
-  --border: #dfe3ea;
-  --primary: #2f4f8f;
-  --primary-hover: #243e72;
+  --text: #1f2430;
+  --muted: #6b7280;
+  --border: #e6e8ec;
+  --primary: #1f2430;
+  --primary-hover: #343b4a;
   --primary-text: #ffffff;
   --danger: #b42318;
   --danger-bg: #fef3f2;
@@ -14,11 +14,11 @@
   --success-bg: #ecfdf3;
   --warning: #93370d;
   --warning-bg: #fffaeb;
-  --radius: 10px;
+  --radius: 12px;
   --sidebar: #1b2a49;
   --sidebar-text: #d6deee;
   --sidebar-muted: #9fb0d0;
-  --shadow-card: 0 1px 2px rgb(16 24 40 / 6%);
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 5%);
   --texture: none;
   --sidebar-texture: none;
   --bg-attach: scroll;
@@ -34,13 +34,13 @@
 /* Dark palette: when the system prefers dark (unless light was chosen), or when dark was chosen explicitly */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
-    --bg: #11151c;
-    --surface: #1a2029;
-    --text: #e8ecf3;
-    --muted: #98a2b3;
-    --border: #2c3542;
-    --primary: #6f93e0;
-    --primary-hover: #8aa9ea;
+    --bg: #0d121b;
+    --surface: #151b26;
+    --text: #e8ecf4;
+    --muted: #9aa4b8;
+    --border: #232b3a;
+    --primary: #60a5fa;
+    --primary-hover: #93c5fd;
     --primary-text: #0c111a;
     --danger: #f97066;
     --danger-bg: #2a1614;
@@ -48,7 +48,7 @@
     --success-bg: #11261c;
     --warning: #fdb022;
     --warning-bg: #2b2111;
-    --sidebar: #0d1119;
+    --sidebar: #151b26;
   --c-teal: #2dd4bf;
   --c-blue: #60a5fa;
   --c-orange: #fb923c;
@@ -64,14 +64,14 @@
   /* reset what a church theme on the page would otherwise hand down to this preview */
   --texture: none;
   --sidebar-texture: none;
-  --shadow-card: 0 1px 2px rgb(16 24 40 / 6%);
-  --bg: #11151c;
-  --surface: #1a2029;
-  --text: #e8ecf3;
-  --muted: #98a2b3;
-  --border: #2c3542;
-  --primary: #6f93e0;
-  --primary-hover: #8aa9ea;
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 5%);
+  --bg: #0d121b;
+  --surface: #151b26;
+  --text: #e8ecf4;
+  --muted: #9aa4b8;
+  --border: #232b3a;
+  --primary: #60a5fa;
+  --primary-hover: #93c5fd;
   --primary-text: #0c111a;
   --danger: #f97066;
   --danger-bg: #2a1614;
@@ -79,7 +79,7 @@
   --success-bg: #11261c;
   --warning: #fdb022;
   --warning-bg: #2b2111;
-  --sidebar: #0d1119;
+  --sidebar: #151b26;
   --c-teal: #2dd4bf;
   --c-blue: #60a5fa;
   --c-orange: #fb923c;
@@ -1991,7 +1991,7 @@ section.card + form.card {
    Each is a full palette. The selector list also matches the small preview cards in Settings,
    so a preview always shows the real colours. All three are light palettes with a dark sidebar. */
 
-/* Matte Stone: flat greige stone and wine-red altar cloth, a fine grain and no shadows */
+/* Matte Stone: flat greige stone and wine-red altar cloth, soft and smooth */
 :root[data-theme='matte'],
 [data-theme-preview='matte'] {
   --tab-active: var(--primary);
@@ -2019,9 +2019,7 @@ section.card + form.card {
   --c-purple: #7c6a96;
   --c-rose: #a8505f;
   --c-green: #5f8a55;
-  --shadow-card: none;
-  --texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23n%29'/%3E%3C/svg%3E");
-  --sidebar-texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23n%29'/%3E%3C/svg%3E");
+  --shadow-card: 0 1px 2px rgb(43 41 38 / 10%);
   color-scheme: light;
 }
 
@@ -2096,14 +2094,6 @@ section.card + form.card {
   color-scheme: light;
 }
 
-/* the matte look is flat: no shadows, slightly squarer corners */
-:root[data-theme='matte'] {
-  --radius: 8px;
-}
-:root[data-theme='matte'] .dash-card,
-:root[data-theme='matte'] .card {
-  border-radius: 10px;
-}
 
 /* ---------- appearance picker (Settings) ---------- */
 .theme-group {
@@ -2602,3 +2592,220 @@ section.card + form.card {
 .activity-bar-wrap { flex: 1; width: 100%; display: flex; align-items: flex-end; }
 .activity-bar { width: 100%; background: var(--primary); border-radius: 4px 4px 0 0; opacity: 0.75; }
 .activity-bar.has-errors { background: var(--danger); opacity: 1; }
+
+/* ---------- classic layout: floating sidebar and top bar ----------
+   Light and Night are the two main modes. The church themes keep their own colours; they only take the new shape. */
+:root {
+  /* defaults suit a dark sidebar (Night and the church themes) */
+  --nav-bg: var(--sidebar);
+  --nav-text: var(--sidebar-text);
+  --nav-muted: var(--sidebar-muted);
+  --nav-strong: #ffffff;
+  --nav-hover: rgb(255 255 255 / 8%);
+  --nav-active-bg: rgb(255 255 255 / 16%);
+  --nav-active-text: #ffffff;
+  --nav-line: rgb(255 255 255 / 15%);
+  --nav-edge: transparent;
+}
+:root:not([data-theme]),
+:root[data-theme='light'] {
+  --nav-bg: #ffffff;
+  --nav-text: #3b4350;
+  --nav-muted: #8b93a1;
+  --nav-strong: #1f2430;
+  --nav-hover: rgb(31 36 48 / 6%);
+  --nav-active-bg: #1f2430;
+  --nav-active-text: #ffffff;
+  --nav-line: #e6e8ec;
+  --nav-edge: #e6e8ec;
+}
+:root[data-theme='dark'] {
+  --nav-text: #aab3c5;
+  --nav-muted: #7d879b;
+  --nav-hover: rgb(255 255 255 / 6%);
+  --nav-active-bg: #2a3347;
+  --nav-line: #232b3a;
+  --nav-edge: #232b3a;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --nav-bg: var(--sidebar);
+    --nav-text: #aab3c5;
+    --nav-muted: #7d879b;
+    --nav-strong: #ffffff;
+    --nav-hover: rgb(255 255 255 / 6%);
+    --nav-active-bg: #2a3347;
+    --nav-active-text: #ffffff;
+    --nav-line: #232b3a;
+    --nav-edge: #232b3a;
+  }
+}
+
+.shell {
+  padding: 16px;
+  gap: 16px;
+}
+.sidebar {
+  top: 16px;
+  height: calc(100vh - 32px);
+  background-color: var(--nav-bg);
+  color: var(--nav-text);
+  border: 1px solid var(--nav-edge);
+  border-radius: 14px;
+  box-shadow: var(--shadow-card);
+}
+.brand,
+.user-name {
+  color: var(--nav-strong);
+}
+.nav-link {
+  color: var(--nav-text);
+  font-weight: 500;
+  padding: 0.6rem 0.75rem;
+  border-radius: 10px;
+}
+.nav-link:hover {
+  background: var(--nav-hover);
+  color: var(--nav-strong);
+}
+.nav-link.active {
+  background: var(--nav-active-bg);
+  color: var(--nav-active-text);
+}
+.sidebar-footer {
+  border-top-color: var(--nav-line);
+}
+.sidebar-footer .muted {
+  color: var(--nav-muted);
+}
+.user-initials {
+  background: var(--nav-hover);
+  color: var(--nav-strong);
+}
+.content {
+  padding: 0 0 3rem;
+}
+.card,
+.dash-card {
+  border-radius: 14px;
+  box-shadow: var(--shadow-card);
+}
+
+.topbar {
+  position: sticky;
+  top: 16px;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+  padding: 0.55rem 0.8rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow-card);
+}
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.search {
+  position: relative;
+  flex: 1 1 260px;
+  max-width: 460px;
+}
+.search input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 0.8rem 0 2.5rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+.search .icon {
+  position: absolute;
+  left: 0.85rem;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+}
+.search-results {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 30;
+  max-height: 70vh;
+  overflow: auto;
+  padding: 0.4rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgb(16 24 40 / 18%);
+}
+.search-group {
+  padding: 0.5rem 0.6rem 0.2rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.search-item {
+  display: flex;
+  flex-direction: column;
+  padding: 0.55rem 0.6rem;
+  border-radius: 8px;
+  color: var(--text);
+  text-decoration: none;
+}
+.search-item:hover,
+.search-item:focus-visible {
+  background: var(--bg);
+  text-decoration: none;
+}
+.search-empty {
+  margin: 0;
+  padding: 0.7rem 0.6rem;
+  color: var(--muted);
+}
+.topbar .theme-toggle {
+  position: static;
+}
+
+/* the light preview card in Settings shows the white sidebar */
+[data-theme-preview='light'] .tp-side {
+  background-color: #ffffff;
+  border-right: 1px solid var(--border);
+}
+[data-theme-preview='light'] .tp-side i {
+  background: #3b4350;
+}
+
+@media (max-width: 760px) {
+  .shell,
+  .shell.collapsed {
+    padding: 8px;
+    gap: 8px;
+  }
+  .sidebar,
+  .shell.collapsed .sidebar {
+    border-radius: 12px;
+  }
+  .topbar {
+    position: static;
+  }
+  .topbar-date {
+    display: none;
+  }
+}
