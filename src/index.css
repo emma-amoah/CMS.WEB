@@ -2923,3 +2923,43 @@ input.pin-input {
   text-align: left;
   padding-left: 0.75rem;
 }
+
+/* ---------- Settings tabs: text tabs with an underline on the active one ---------- */
+.set-tabs {
+  display: flex;
+  gap: 1.75rem;
+  margin: 0 0 1.25rem;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+}
+.set-tabs button {
+  position: relative;
+  padding: 0.6rem 0.1rem 0.75rem;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.set-tabs button:hover {
+  color: var(--text);
+}
+.set-tabs button.active {
+  color: var(--text);
+}
+.set-tabs button.active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--primary);
+}
+.set-tabs button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
