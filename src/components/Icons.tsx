@@ -25,7 +25,9 @@ export type IconName =
   | 'chevronRight'
   | 'clock'
   | 'plus'
-  | 'search';
+  | 'search'
+  | 'more'
+  | 'close';
 
 // 24x24 outline icons, drawn with the current text colour
 const PATHS: Record<IconName, ReactNode> = {
@@ -140,7 +142,15 @@ const PATHS: Record<IconName, ReactNode> = {
       <circle cx="11" cy="11" r="7" />
       <path d="m20 20-4-4" />
     </>
-  )
+  ),
+  more: (
+    <>
+      <circle cx="5" cy="12" r="1.2" />
+      <circle cx="12" cy="12" r="1.2" />
+      <circle cx="19" cy="12" r="1.2" />
+    </>
+  ),
+  close: <path d="M6 6l12 12M18 6 6 18" />
 };
 
 export function Icon({ name }: { name: IconName }) {
