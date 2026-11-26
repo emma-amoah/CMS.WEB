@@ -1455,20 +1455,13 @@ section.card + form.card {
 .spark {
   display: block;
   width: calc(100% + 2.4rem);
-  height: 56px;
+  height: 84px;
   margin: auto -1.2rem 0;
-}
-.spark-area {
-  fill-opacity: 0.14;
 }
 .spark-line {
   fill: none;
-  stroke-width: 2;
+  stroke-width: 2.4;
   stroke-linejoin: round;
-}
-.spark-dots {
-  fill: none;
-  stroke-width: 7;
   stroke-linecap: round;
 }
 
