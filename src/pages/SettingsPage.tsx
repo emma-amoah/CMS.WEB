@@ -1,3 +1,4 @@
+import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { PlanCard } from '../components/PlanCard';
 import { ChurchProfileForm } from '../components/ChurchProfileForm';
@@ -25,9 +26,25 @@ const CHURCH: Option[] = [
   { value: 'crimson', label: 'Crimson Velvet', note: 'Deep burgundy and rich red on soft blush' }
 ];
 
+type TabId = 'customization' | 'security' | 'plans';
+
 export function SettingsPage() {
   const { pref, choose } = useTheme();
   const { hasAnyRole } = useAuth();
+  const [params, setParams] = useSearchParams();
+
+  const canManageChurch = hasAnyRole('Admin', 'Pastor');
+  const tabs: { id: TabId; label: string }[] = [
+    { id: 'customization', label: 'Customization' },
+    { id: 'security', label: 'Security' },
+    ...(canManageChurch ? [{ id: 'plans' as const, label: 'Plans' }] : [])
+  ];
+  const wanted = params.get('tab');
+  const tab: TabId = tabs.some((t) => t.id === wanted) ? (wanted as TabId) : 'customization';
+
+  function pick(id: TabId) {
+    setParams(id === 'customization' ? {} : { tab: id }, { replace: true });
+  }
 
   function card(o: Option) {
     const selected = pref === o.value;
@@ -56,26 +73,54 @@ export function SettingsPage() {
         <h1>Settings</h1>
       </header>
 
-      {hasAnyRole('Admin', 'Pastor') && <ChurchProfileForm />}
-      {hasAnyRole('Admin', 'Pastor') && <PlanCard />}
+      <div className="set-tabs" role="tablist" aria-label="Settings sections">
+        {tabs.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            role="tab"
+            id={`set-tab-${t.id}`}
+            aria-selected={tab === t.id}
+            aria-controls="set-panel"
+            className={tab === t.id ? 'active' : ''}
+            onClick={() => pick(t.id)}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
 
-      <section className="card form">
-        <h2>Appearance</h2>
-        <p className="muted small">Choose how the app looks. It is remembered on this device.</p>
+      <div id="set-panel" role="tabpanel" aria-labelledby={`set-tab-${tab}`}>
+        {tab === 'customization' && (
+          <>
+            {canManageChurch && <ChurchProfileForm />}
 
-        <h3 className="theme-group">Classic</h3>
-        <div className="theme-grid" role="group" aria-label="Classic themes">
-          {CLASSIC.map(card)}
-        </div>
+            <section className="card form">
+              <h2>Appearance</h2>
+              <p className="muted small">Choose how the app looks. It is remembered on this device.</p>
 
-        <h3 className="theme-group">Church themes</h3>
-        <div className="theme-grid" role="group" aria-label="Church themes">
-          {CHURCH.map(card)}
-        </div>
-      </section>
+              <h3 className="theme-group">Classic</h3>
+              <div className="theme-grid" role="group" aria-label="Classic themes">
+                {CLASSIC.map(card)}
+              </div>
 
-      <PinForm />
-      <ChangePasswordForm />
+              <h3 className="theme-group">Church themes</h3>
+              <div className="theme-grid" role="group" aria-label="Church themes">
+                {CHURCH.map(card)}
+              </div>
+            </section>
+          </>
+        )}
+
+        {tab === 'security' && (
+          <>
+            <PinForm />
+            <ChangePasswordForm />
+          </>
+        )}
+
+        {tab === 'plans' && canManageChurch && <PlanCard />}
+      </div>
     </>
   );
 }

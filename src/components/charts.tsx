@@ -59,11 +59,6 @@ function smoothPath(pts: { x: number; y: number }[]): string {
   return d;
 }
 
-/** A round-ended zero-length stroke draws a dot that stays round even when the SVG is stretched. */
-function dot(x: number, y: number) {
-  return `M${x},${y}h0`;
-}
-
 interface SparklineProps {
   values: number[];
   color: string;
@@ -72,10 +67,11 @@ interface SparklineProps {
 
 /** Small trend line for a stat card. Needs at least two values. */
 export function Sparkline({ values, color, label }: SparklineProps) {
+  const gradId = `spark-${useId().replace(/:/g, '')}`;
   const W = 200;
-  const H = 56;
-  const padX = 10;
-  const padY = 12;
+  const H = 84;
+  const padX = 0; // runs edge to edge, like a fill that rises out of the card's bottom
+  const padY = 16;
   if (values.length < 2) {
     return <div className="spark spark-empty" aria-hidden="true" />;
   }
@@ -90,14 +86,14 @@ export function Sparkline({ values, color, label }: SparklineProps) {
   const area = `${line} L${pts[pts.length - 1].x},${H} L${pts[0].x},${H} Z`;
   return (
     <svg className="spark" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={label}>
-      <path d={area} className="spark-area" style={{ fill: color }} />
+      <defs>
+        <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={color} stopOpacity="0.5" />
+          <stop offset="1" stopColor={color} stopOpacity="0.04" />
+        </linearGradient>
+      </defs>
+      <path d={area} fill={`url(#${gradId})`} />
       <path d={line} className="spark-line" style={{ stroke: color }} vectorEffect="non-scaling-stroke" />
-      <path
-        d={pts.map((p) => dot(p.x, p.y)).join(' ')}
-        className="spark-dots"
-        style={{ stroke: color }}
-        vectorEffect="non-scaling-stroke"
-      />
     </svg>
   );
 }

@@ -30,7 +30,11 @@ export function StatCard({ icon, tone, label, value, delta, note, spark }: Props
       </div>
       <div className="stat-card-value">{value}</div>
       {delta ? (
-        <div className={`delta delta-${delta.dir}`}>
+        <div
+          className={`delta delta-${delta.dir}`}
+          // a rise takes the card's own colour, darkened a little so the small text stays readable
+          style={delta.dir === 'up' ? { color: `color-mix(in srgb, var(--c-${tone}) 72%, var(--text))` } : undefined}
+        >
           {delta.dir !== 'flat' && <Icon name={delta.dir === 'up' ? 'trendUp' : 'trendDown'} />}
           <span>{delta.text}</span>
         </div>
