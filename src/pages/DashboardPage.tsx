@@ -3,6 +3,7 @@ import { api } from '../api/client';
 import type { Dashboard } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
 import { ErrorBanner, Spinner } from '../components/Feedback';
+import { firstName, greetingFor } from '../utils/greeting';
 import { useAsync } from '../hooks/useAsync';
 import { AttendanceTab } from './dashboard/AttendanceTab';
 import { CongregationTab } from './dashboard/CongregationTab';
@@ -11,7 +12,7 @@ import { GivingTab } from './dashboard/GivingTab';
 type TabId = 'congregation' | 'attendance' | 'giving';
 
 export function DashboardPage() {
-  const { hasAnyRole } = useAuth();
+  const { user, hasAnyRole } = useAuth();
   const { data, error, loading, reload } = useAsync(() => api.get<Dashboard>('/reports/dashboard'), []);
   const [tab, setTab] = useState<TabId>('congregation');
   const [refresh, setRefresh] = useState(0);
@@ -31,6 +32,10 @@ export function DashboardPage() {
       <header className="page-header">
         <div>
           <h1>Dashboard</h1>
+          <p className="greeting">
+            {greetingFor()}
+            {firstName(user?.fullName) && `, ${firstName(user?.fullName)}`}
+          </p>
         </div>
         <button
           type="button"

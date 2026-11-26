@@ -3139,3 +3139,9 @@ html.theme-fade *::after {
     transform: none;
   }
 }
+
+.greeting {
+  margin: 0.2rem 0 0;
+  color: var(--muted);
+  font-size: 1rem;
+}
