@@ -31,11 +31,11 @@ export function DashboardPage() {
     <>
       <header className="page-header">
         <div>
-          <h1>Dashboard</h1>
           <p className="greeting">
             {greetingFor()}
             {firstName(user?.fullName) && `, ${firstName(user?.fullName)}`}
           </p>
+          <h1>Dashboard</h1>
         </div>
         <button
           type="button"

@@ -6,6 +6,7 @@ import { ErrorBoundary } from './ErrorBoundary';
 import { SubscriptionBanner } from './SubscriptionBanner';
 import { SidebarBrand } from '../branding/BrandLogo';
 import { GlobalSearch } from './GlobalSearch';
+import { MobileNav } from './MobileNav';
 import { Icon, type IconName } from './Icons';
 import { ThemeToggle } from './ThemeToggle';
 
@@ -168,6 +169,8 @@ export function Layout() {
           </div>
         </ErrorBoundary>
       </main>
+
+      <MobileNav items={visible.map(({ to, label, icon, end }) => ({ to, label, icon, end }))} />
     </div>
   );
 }
