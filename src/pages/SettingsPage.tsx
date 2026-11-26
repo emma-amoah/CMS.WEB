@@ -5,7 +5,7 @@ import { ChurchProfileForm } from '../components/ChurchProfileForm';
 import { ChangePasswordForm } from '../components/ChangePasswordForm';
 import { PinForm } from '../components/PinForm';
 import { ThemePreview } from '../components/ThemePreview';
-import { useTheme, type ThemePreference } from '../theme';
+import { originOf, useTheme, type ThemePreference } from '../theme';
 
 interface Option {
   value: ThemePreference;
@@ -49,7 +49,7 @@ export function SettingsPage() {
   function card(o: Option) {
     const selected = pref === o.value;
     return (
-      <button key={o.value} type="button" className="theme-card" aria-pressed={selected} onClick={() => choose(o.value)}>
+      <button key={o.value} type="button" className="theme-card" aria-pressed={selected} onClick={(e) => choose(o.value, originOf(e.currentTarget))}>
         {o.value === 'system' ? (
           <div className="theme-split">
             <ThemePreview name="light" />
@@ -90,7 +90,7 @@ export function SettingsPage() {
         ))}
       </div>
 
-      <div id="set-panel" role="tabpanel" aria-labelledby={`set-tab-${tab}`}>
+      <div id="set-panel" className="panel-in" role="tabpanel" aria-labelledby={`set-tab-${tab}`} key={tab}>
         {tab === 'customization' && (
           <>
             {canManageChurch && <ChurchProfileForm />}

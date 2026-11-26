@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
 
 /** "system" follows the device; the rest are fixed palettes (the church themes are light palettes with a dark sidebar). */
 export type ThemePreference = 'system' | 'light' | 'dark' | 'matte' | 'summer' | 'spring' | 'crimson';
@@ -20,6 +21,26 @@ function systemIsDark(): boolean {
   return window.matchMedia('(prefers-color-scheme: dark)').matches;
 }
 
+/** Where on screen the change started, so the new theme can spread out from there. */
+export interface Origin {
+  x: number;
+  y: number;
+}
+
+/** The centre of an element, for a change started by a click or tap on it. */
+export function originOf(el: Element): Origin {
+  const r = el.getBoundingClientRect();
+  return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+}
+
+type ViewTransitionDocument = Document & {
+  startViewTransition?: (update: () => void) => { ready: Promise<void>; finished: Promise<void> };
+};
+
+function prefersReducedMotion(): boolean {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
 /** Theme preference. "system" removes the attribute so the CSS media query follows the OS live. */
 export function useTheme() {
   const [pref, setPref] = useState<ThemePreference>(stored);
@@ -32,11 +53,35 @@ export function useTheme() {
     return () => query.removeEventListener('change', onChange);
   }, []);
 
-  const choose = useCallback((next: ThemePreference) => {
-    setPref(next);
+  const choose = useCallback((next: ThemePreference, origin?: Origin) => {
     const root = document.documentElement;
-    if (next === 'system') root.removeAttribute('data-theme');
-    else root.setAttribute('data-theme', next);
+    const apply = () => {
+      setPref(next);
+      if (next === 'system') root.removeAttribute('data-theme');
+      else root.setAttribute('data-theme', next);
+    };
+
+    const doc = document as ViewTransitionDocument;
+    if (origin && doc.startViewTransition && !prefersReducedMotion()) {
+      // The new theme grows out of the clicked spot like a circle until it covers the page.
+      const radius = Math.hypot(Math.max(origin.x, window.innerWidth - origin.x), Math.max(origin.y, window.innerHeight - origin.y));
+      const transition = doc.startViewTransition(() => flushSync(apply));
+      transition.ready
+        .then(() =>
+          root.animate(
+            { clipPath: [`circle(0px at ${origin.x}px ${origin.y}px)`, `circle(${radius}px at ${origin.x}px ${origin.y}px)`] },
+            { duration: 750, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', pseudoElement: '::view-transition-new(root)' }
+          )
+        )
+        .catch(() => undefined);
+    } else {
+      // No circle available (older browser, or the person asked for less motion): a short colour fade
+      if (!prefersReducedMotion()) {
+        root.classList.add('theme-fade');
+        window.setTimeout(() => root.classList.remove('theme-fade'), 450);
+      }
+      apply();
+    }
     try {
       if (next === 'system') localStorage.removeItem(KEY);
       else localStorage.setItem(KEY, next);

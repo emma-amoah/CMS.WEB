@@ -163,7 +163,9 @@ export function Layout() {
         </header>
         <SubscriptionBanner />
         <ErrorBoundary key={location.pathname} scope="page">
-          <Outlet />
+          <div className="page-reveal">
+            <Outlet />
+          </div>
         </ErrorBoundary>
       </main>
     </div>
