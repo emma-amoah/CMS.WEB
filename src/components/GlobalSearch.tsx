@@ -32,6 +32,9 @@ export function GlobalSearch({ pages }: { pages: PageLink[] }) {
 
   const [text, setText] = useState('');
   const [open, setOpen] = useState(false);
+  // phones only: the box shrinks to an icon until it is tapped
+  const [expanded, setExpanded] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
   const [found, setFound] = useState<Found>(EMPTY);
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -70,7 +73,10 @@ export function GlobalSearch({ pages }: { pages: PageLink[] }) {
   // Close when clicking elsewhere
   useEffect(() => {
     function onDown(e: MouseEvent) {
-      if (box.current && !box.current.contains(e.target as Node)) setOpen(false);
+      if (box.current && !box.current.contains(e.target as Node)) {
+        setOpen(false);
+        setExpanded(false);
+      }
     }
     document.addEventListener('mousedown', onDown);
     return () => document.removeEventListener('mousedown', onDown);
@@ -82,6 +88,7 @@ export function GlobalSearch({ pages }: { pages: PageLink[] }) {
 
   function done() {
     setOpen(false);
+    setExpanded(false);
     setText('');
     setFound(EMPTY);
   }
@@ -89,6 +96,7 @@ export function GlobalSearch({ pages }: { pages: PageLink[] }) {
   function onKeyDown(e: React.KeyboardEvent) {
     if (e.key === 'Escape') {
       setOpen(false);
+      setExpanded(false);
     } else if (e.key === 'Enter' && ready) {
       const first =
         pageHits[0]?.to ??
@@ -102,9 +110,23 @@ export function GlobalSearch({ pages }: { pages: PageLink[] }) {
   }
 
   return (
-    <div className="search" ref={box} role="search">
+    <div className={`search${expanded ? ' search-open' : ''}`} ref={box} role="search">
+      <button
+        type="button"
+        className="search-toggle"
+        aria-label="Search"
+        aria-expanded={expanded}
+        onClick={() => {
+          setExpanded(true);
+          // the input is shown by the next render
+          window.setTimeout(() => input.current?.focus(), 0);
+        }}
+      >
+        <Icon name="search" />
+      </button>
       <Icon name="search" />
       <input
+        ref={input}
         type="search"
         value={text}
         placeholder={canSeeMembers ? 'Search members, ministries, pages' : 'Search ministries, pages'}
@@ -119,6 +141,17 @@ export function GlobalSearch({ pages }: { pages: PageLink[] }) {
         onFocus={() => setOpen(true)}
         onKeyDown={onKeyDown}
       />
+      <button
+        type="button"
+        className="search-close"
+        aria-label="Close search"
+        onClick={() => {
+          setExpanded(false);
+          setOpen(false);
+        }}
+      >
+        <Icon name="close" />
+      </button>
       {open && ready && (
         <div className="search-results" id={listId} aria-live="polite">
           {pageHits.length > 0 && <div className="search-group">Pages</div>}

@@ -8,6 +8,7 @@ import { SidebarBrand } from '../branding/BrandLogo';
 import { GlobalSearch } from './GlobalSearch';
 import { MobileNav } from './MobileNav';
 import { Icon, type IconName } from './Icons';
+import { TopbarBrand } from '../branding/BrandLogo';
 import { ThemeToggle } from './ThemeToggle';
 
 const STORAGE_KEY = 'cms.sidebarCollapsed';
@@ -149,6 +150,7 @@ export function Layout() {
 
       <main className="content">
         <header className="topbar">
+          <TopbarBrand />
           <GlobalSearch pages={visible.map((item) => ({ to: item.to, label: item.label }))} />
           <div className="topbar-right">
             <span className="topbar-date">
@@ -160,6 +162,9 @@ export function Layout() {
               })}
             </span>
             <ThemeToggle />
+            <NavLink to="/me" end className="topbar-avatar" aria-label="My profile" title={user?.fullName}>
+              {initials(user?.fullName ?? '')}
+            </NavLink>
           </div>
         </header>
         <SubscriptionBanner />

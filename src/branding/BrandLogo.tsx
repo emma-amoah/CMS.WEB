@@ -40,6 +40,35 @@ export function SidebarBrand({ collapsed }: { collapsed: boolean }) {
   );
 }
 
+/** Brand at the left of the top bar on phones. The bar is a card, so the artwork follows the effective theme. */
+export function TopbarBrand() {
+  const { branding, logo, logoForDark } = useBranding();
+  const { effective } = useTheme();
+  const name = branding?.name ?? null;
+  const churchLogo = effective === 'dark' ? logoForDark : (logo ?? logoForDark);
+
+  if (churchLogo || name) {
+    return (
+      <div className="topbar-brand">
+        {churchLogo ? (
+          <img className="brand-logo" src={churchLogo} alt={name ? '' : PRODUCT_NAME} />
+        ) : (
+          <span className="brand-monogram topbar-monogram" aria-hidden="true">
+            {monogram(name ?? '')}
+          </span>
+        )}
+        {name && <span className="topbar-brand-name">{name}</span>}
+      </div>
+    );
+  }
+
+  return (
+    <div className="topbar-brand">
+      <img className="brand-wordmark" src={effective === 'dark' ? WORDMARK_FOR_DARK : WORDMARK_FOR_LIGHT} alt={PRODUCT_NAME} />
+    </div>
+  );
+}
+
 /** Heading block for the sign-in pages. Always OVERSEER: a church's own name and logo never appear here. */
 export function AuthBrand({ subtitle, bare = false }: { subtitle?: string; bare?: boolean }) {
   const { effective } = useTheme();
