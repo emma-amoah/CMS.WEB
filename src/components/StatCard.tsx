@@ -1,5 +1,6 @@
 import { Icon, type IconName } from './Icons';
 import { Sparkline } from './charts';
+import { CountUp } from './CountUp';
 
 export type Tone = 'teal' | 'green' | 'orange' | 'purple' | 'blue' | 'rose';
 
@@ -28,7 +29,9 @@ export function StatCard({ icon, tone, label, value, delta, note, spark }: Props
         </span>
         <span className="stat-card-label">{label}</span>
       </div>
-      <div className="stat-card-value">{value}</div>
+      <div className="stat-card-value">
+        <CountUp value={value} />
+      </div>
       {delta ? (
         <div
           className={`delta delta-${delta.dir}`}
