@@ -61,7 +61,7 @@ export function DashboardPage() {
         ))}
       </div>
 
-      <div id="dash-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} key={`${tab}-${refresh}`}>
+      <div id="dash-panel" className="panel-in" role="tabpanel" aria-labelledby={`tab-${tab}`} key={`${tab}-${refresh}`}>
         {tab === 'congregation' && <CongregationTab data={data} />}
         {tab === 'attendance' && <AttendanceTab data={data} />}
         {tab === 'giving' && <GivingTab data={data} />}

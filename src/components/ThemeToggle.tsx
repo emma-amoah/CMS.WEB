@@ -1,4 +1,4 @@
-import { useTheme } from '../theme';
+import { originOf, useTheme } from '../theme';
 import { Icon } from './Icons';
 
 /** Quick light/dark switch for the signed-out pages. Signed-in users change this under Settings. */
@@ -9,7 +9,7 @@ export function ThemeToggle() {
     <button
       type="button"
       className="theme-toggle"
-      onClick={() => choose(effective === 'dark' ? 'light' : 'dark')}
+      onClick={(e) => choose(effective === 'dark' ? 'light' : 'dark', originOf(e.currentTarget))}
       aria-label={label}
       title={label}
     >
