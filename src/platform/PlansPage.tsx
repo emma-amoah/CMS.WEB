@@ -48,7 +48,6 @@ export function PlansPage() {
                 Text messaging{p.allowMessaging && (p.monthlySmsLimit === null ? ' (no monthly limit)' : ` (${p.monthlySmsLimit} a month)`)}
               </li>
               <li className={p.allowCustomSenderId ? '' : 'off'}>Own text-message sender ID</li>
-              <li className={p.allowCustomBranding ? '' : 'off'}>Own church name and logo</li>
             </ul>
             <div className="plan-foot">
               <span className="muted small">
@@ -87,7 +86,6 @@ function PlanDialog({ plan, onClose, onDone }: { plan: Plan | null; onClose: () 
   const [maxMembers, setMaxMembers] = useState(plan?.maxMembers?.toString() ?? '');
   const [maxUsers, setMaxUsers] = useState(plan?.maxUsers?.toString() ?? '');
   const [messaging, setMessaging] = useState(plan?.allowMessaging ?? true);
-  const [branding, setBranding] = useState(plan?.allowCustomBranding ?? false);
   const [ownSender, setOwnSender] = useState(plan?.allowCustomSenderId ?? false);
   const [smsLimit, setSmsLimit] = useState(plan?.monthlySmsLimit?.toString() ?? '');
   const [isActive, setIsActive] = useState(plan?.isActive ?? true);
@@ -109,7 +107,8 @@ function PlanDialog({ plan, onClose, onDone }: { plan: Plan | null; onClose: () 
       maxMembers: maxMembers.trim() === '' ? null : Number(maxMembers),
       maxUsers: maxUsers.trim() === '' ? null : Number(maxUsers),
       allowMessaging: messaging,
-      allowCustomBranding: branding,
+      // no longer offered in the UI; the API still stores it
+      allowCustomBranding: plan?.allowCustomBranding ?? false,
       allowCustomSenderId: ownSender,
       monthlySmsLimit: smsLimit.trim() === '' ? null : Number(smsLimit),
       isActive,
@@ -165,9 +164,6 @@ function PlanDialog({ plan, onClose, onDone }: { plan: Plan | null; onClose: () 
         <div className="check-group">
           <label className="check">
             <input type="checkbox" checked={messaging} onChange={(e) => setMessaging(e.target.checked)} /> Text messaging
-          </label>
-          <label className="check">
-            <input type="checkbox" checked={branding} onChange={(e) => setBranding(e.target.checked)} /> Own church name and logo
           </label>
           <label className="check">
             <input type="checkbox" checked={ownSender} disabled={!messaging} onChange={(e) => setOwnSender(e.target.checked)} /> Own text-message sender ID
