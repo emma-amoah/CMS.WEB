@@ -1,5 +1,5 @@
 /** OVERSEER is the only brand: churches do not set their own name or logo. */
-export const PRODUCT_NAME = 'OVERSEER';
+export const PRODUCT_NAME = 'Overseer';
 
 /**
  * Church codes only matter once the API serves several churches. Until then the sign-in page

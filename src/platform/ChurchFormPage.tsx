@@ -149,7 +149,7 @@ export function ChurchFormPage() {
 
         <h2 className="form-section">First administrator</h2>
         <p className="muted small">
-          Optional. This person runs the church inside OVERSEER. They get an email with a link to choose their own password. You can
+          Optional. This person runs the church inside Overseer. They get an email with a link to choose their own password. You can
           also leave this empty and add them later.
         </p>
         <div className="form-row">

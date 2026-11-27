@@ -45,7 +45,7 @@ export function PlanCard() {
           <dd>{ent.allowMessaging ? 'Included' : 'Not included'}</dd>
         </div>
       </dl>
-      <p className="muted small">Status: {STATUS_LABEL[ent.status]}. To change your plan or renew, contact OVERSEER.</p>
+      <p className="muted small">Status: {STATUS_LABEL[ent.status]}. To change your plan or renew, contact Overseer.</p>
     </section>
   );
 }

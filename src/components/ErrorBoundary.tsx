@@ -29,7 +29,7 @@ export class ErrorBoundary extends Component<Props, State> {
     return (
       <div className={full ? 'crash crash-full' : 'crash'} role="alert">
         <div className="crash-card">
-          {full && <img className="crash-logo" src="/brand/wordmark-light.png" alt="OVERSEER" width={182} height={52} />}
+          {full && <img className="crash-logo" src="/brand/wordmark-light.png" alt="Overseer" width={182} height={52} />}
           <h1>Something went wrong</h1>
           <p>
             We could not show this screen. Nothing you saved has been lost. Try again, and if it keeps happening, tell your
