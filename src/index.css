@@ -320,8 +320,9 @@ a:hover {
     gap: 0.35rem;
     min-height: 78px;
     border-radius: 16px;
-    background: rgb(255 255 255 / 12%);
-    border: 1px solid rgb(255 255 255 / 14%);
+    /* solid, so every tile is the same shade whatever is behind the glass */
+    background: color-mix(in srgb, #fff 10%, var(--sidebar));
+    border: 1px solid rgb(255 255 255 / 12%);
     color: #fff;
     text-shadow: 0 1px 2px rgb(0 0 0 / 35%);
     font-size: 0.8rem;
@@ -336,7 +337,8 @@ a:hover {
     color: #fff;
   }
   .mnav-tile.active {
-    background: rgb(255 255 255 / 26%);
+    background: color-mix(in srgb, #fff 30%, var(--sidebar));
+    border-color: rgb(255 255 255 / 30%);
     box-shadow: 0 1px 0 rgb(255 255 255 / 25%) inset;
     font-weight: 600;
   }
