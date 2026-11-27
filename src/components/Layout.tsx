@@ -7,6 +7,7 @@ import { SubscriptionBanner } from './SubscriptionBanner';
 import { SidebarBrand } from '../branding/BrandLogo';
 import { GlobalSearch } from './GlobalSearch';
 import { MobileNav } from './MobileNav';
+import { useMyPhoto } from '../hooks/useMyPhoto';
 import { Icon, type IconName } from './Icons';
 import { TopbarBrand } from '../branding/BrandLogo';
 import { ThemeToggle } from './ThemeToggle';
@@ -83,6 +84,7 @@ function initials(name: string): string {
 export function Layout() {
   const location = useLocation();
   const { user, hasAnyRole } = useAuth();
+  const photo = useMyPhoto();
 
   const [collapsed, setCollapsed] = useState(readCollapsed);
 
@@ -123,7 +125,7 @@ export function Layout() {
             <div className="small muted">{user?.roles.join(', ')}</div>
           </div>
           <div className="user-initials" title={user?.fullName} aria-hidden="true">
-            {initials(user?.fullName ?? '')}
+            {photo ? <img src={photo} alt="" /> : initials(user?.fullName ?? '')}
           </div>
 
           <NavLink to="/me" end className={linkClass} title={tip('My profile')} aria-label="My profile">
@@ -163,7 +165,7 @@ export function Layout() {
             </span>
             <ThemeToggle />
             <NavLink to="/me" end className="topbar-avatar" aria-label="My profile" title={user?.fullName}>
-              {initials(user?.fullName ?? '')}
+              {photo ? <img src={photo} alt="" /> : initials(user?.fullName ?? '')}
             </NavLink>
           </div>
         </header>
