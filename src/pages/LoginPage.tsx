@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
-import { AuthBrand } from '../branding/BrandLogo';
-import { getStoredChurchCode, MULTI_TENANT, storeChurchCode } from '../branding/BrandingContext';
+import { LoginIcon } from '../auth/LoginIcons';
+import { getStoredChurchCode, MULTI_TENANT, PRODUCT_NAME, storeChurchCode } from '../branding/BrandingContext';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { ApiError } from '../api/client';
 import { ErrorBanner, Spinner, SuccessBanner } from '../components/Feedback';
@@ -31,6 +31,7 @@ export function LoginPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<Error | null>(null);
   const [busy, setBusy] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   if (loading) return <Spinner label="Restoring your session..." />;
   // The platform owner belongs in the back office, even if the last page was a church page.
@@ -51,19 +52,26 @@ export function LoginPage() {
   }
 
   return (
-    <div className="login-wrap">
+    <div className="login-wrap lg">
       <div className="auth-theme">
         <ThemeToggle />
       </div>
-      <form className="card login-card" onSubmit={submit}>
-        <AuthBrand subtitle="Sign in to continue" />
+      <form className="lg-card" onSubmit={submit}>
+        <div className="lg-tile">
+          <img src="/brand/emblem.png" alt={PRODUCT_NAME} width={66} height={64} />
+        </div>
+        <h1>Welcome back</h1>
+        <p className="lg-sub">Sign in to continue</p>
 
         <SuccessBanner message={notice} />
         <ErrorBanner error={error} />
 
         {MULTI_TENANT && (
-          <div className="field">
-            <label htmlFor="church">Church code</label>
+          <div className="lg-field">
+            <label htmlFor="church" className="sr-only">
+              Church code
+            </label>
+            <LoginIcon name="church" />
             <input
               id="church"
               autoCapitalize="none"
@@ -71,45 +79,67 @@ export function LoginPage() {
               spellCheck={false}
               required
               autoFocus
-              placeholder="e.g. gracechapel"
+              placeholder="Church code"
               value={code}
               onChange={(e) => setCode(e.target.value)}
             />
           </div>
         )}
 
-        <div className="field">
-          <label htmlFor="email">Email</label>
+        <div className="lg-field">
+          <label htmlFor="email" className="sr-only">
+            Email
+          </label>
+          <LoginIcon name="mail" />
           <input
             id="email"
             type="email"
             autoComplete="username"
             required
             autoFocus={!MULTI_TENANT}
+            placeholder="Email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
           />
         </div>
 
-        <div className="field">
-          <label htmlFor="password">Password</label>
+        <div className="lg-field">
+          <label htmlFor="password" className="sr-only">
+            Password
+          </label>
+          <LoginIcon name="lock" />
           <input
             id="password"
-            type="password"
+            type={showPassword ? 'text' : 'password'}
             autoComplete="current-password"
             required
+            placeholder="Password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
+          <button
+            type="button"
+            className="lg-eye"
+            aria-label={showPassword ? 'Hide password' : 'Show password'}
+            aria-pressed={showPassword}
+            onClick={() => setShowPassword((v) => !v)}
+          >
+            <LoginIcon name={showPassword ? 'eyeOff' : 'eye'} />
+          </button>
         </div>
 
-        <button type="submit" className="btn btn-primary btn-block" disabled={busy}>
-          {busy ? 'Signing in...' : 'Sign in'}
-        </button>
-        <p className="center small">
+        <p className="lg-forgot">
           <Link to="/forgot-password">Forgot your password?</Link>
         </p>
+
+        <button type="submit" className="lg-submit" disabled={busy}>
+          {busy ? 'Signing in...' : 'Sign in'}
+          <span className="lg-arrow" aria-hidden="true">
+            <LoginIcon name="arrow" />
+          </span>
+        </button>
       </form>
+      <p className="lg-foot">{PRODUCT_NAME} &middot; Church management</p>
     </div>
   );
 }
