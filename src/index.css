@@ -230,11 +230,20 @@ a:hover {
     gap: 0.15rem;
     padding: 0.4rem;
     border-radius: 22px;
-    background-color: var(--sidebar);
-    background-image: var(--sidebar-texture);
+    /* frosted glass: the theme colour, see-through, with the page blurred behind it */
+    background: color-mix(in srgb, var(--sidebar) var(--glass, 66%), transparent);
+    -webkit-backdrop-filter: blur(18px) saturate(1.6);
+    backdrop-filter: blur(18px) saturate(1.6);
+    border: 1px solid rgb(255 255 255 / 22%);
     box-shadow:
-      0 10px 30px rgb(0 0 0 / 28%),
-      0 0 0 1px rgb(255 255 255 / 10%) inset;
+      0 10px 30px rgb(0 0 0 / 22%),
+      0 1px 0 rgb(255 255 255 / 30%) inset,
+      0 -1px 0 rgb(255 255 255 / 8%) inset;
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .mnav {
+      background: color-mix(in srgb, var(--sidebar) 94%, transparent);
+    }
   }
   .mnav-link {
     display: flex;
@@ -247,7 +256,8 @@ a:hover {
     border: 0;
     border-radius: 16px;
     background: transparent;
-    color: var(--sidebar-text);
+    color: #fff;
+    text-shadow: 0 1px 2px rgb(0 0 0 / 35%);
     font: inherit;
     font-size: 0.68rem;
     cursor: pointer;
@@ -264,10 +274,12 @@ a:hover {
     height: 22px;
   }
   .mnav-link.active {
-    background: rgb(255 255 255 / 20%);
+    background: rgb(255 255 255 / 24%);
     color: #fff;
     font-weight: 600;
-    box-shadow: 0 2px 8px rgb(0 0 0 / 18%);
+    box-shadow:
+      0 2px 8px rgb(0 0 0 / 14%),
+      0 1px 0 rgb(255 255 255 / 25%) inset;
   }
   .mnav-scrim {
     position: fixed;
