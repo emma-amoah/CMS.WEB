@@ -31,7 +31,7 @@ export function PlatformLayout() {
       <header className="platform-bar">
         <div className="platform-bar-inner">
           <div className="platform-brand">
-            <img src="/brand/wordmark-light.png" alt="OVERSEER" width={110} height={31} />
+            <img src="/brand/wordmark-light.png" alt="Overseer" width={110} height={31} />
             <span className="platform-tag">Back office</span>
           </div>
           <nav className="platform-nav" aria-label="Back office">

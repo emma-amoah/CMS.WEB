@@ -1,6 +1,6 @@
 {
-  "name": "OVERSEER",
-  "short_name": "OVERSEER",
+  "name": "Overseer",
+  "short_name": "Overseer",
   "description": "Church management made simple.",
   "start_url": "/",
   "scope": "/",
