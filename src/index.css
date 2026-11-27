@@ -297,9 +297,14 @@ a:hover {
     z-index: 39;
     padding: 0.75rem;
     border-radius: 22px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    box-shadow: 0 14px 40px rgb(0 0 0 / 30%);
+    /* frosted glass, like the bar: theme colour at 55%, page blurred behind */
+    background: color-mix(in srgb, var(--sidebar) var(--glass-sheet, 55%), transparent);
+    -webkit-backdrop-filter: blur(18px) saturate(1.6);
+    backdrop-filter: blur(18px) saturate(1.6);
+    border: 1px solid rgb(255 255 255 / 22%);
+    box-shadow:
+      0 14px 40px rgb(0 0 0 / 26%),
+      0 1px 0 rgb(255 255 255 / 30%) inset;
     animation: mnav-up 0.25s var(--ease-out, ease-out);
   }
   .mnav-grid {
@@ -315,8 +320,10 @@ a:hover {
     gap: 0.35rem;
     min-height: 78px;
     border-radius: 16px;
-    background: var(--bg);
-    color: var(--text);
+    background: rgb(255 255 255 / 12%);
+    border: 1px solid rgb(255 255 255 / 14%);
+    color: #fff;
+    text-shadow: 0 1px 2px rgb(0 0 0 / 35%);
     font-size: 0.8rem;
     text-decoration: none;
   }
@@ -326,14 +333,12 @@ a:hover {
   .mnav-tile .icon {
     width: 24px;
     height: 24px;
-    color: var(--primary);
+    color: #fff;
   }
   .mnav-tile.active {
-    background: var(--sidebar);
-    color: #fff;
-  }
-  .mnav-tile.active .icon {
-    color: #fff;
+    background: rgb(255 255 255 / 26%);
+    box-shadow: 0 1px 0 rgb(255 255 255 / 25%) inset;
+    font-weight: 600;
   }
 }
 @keyframes mnav-fade {
