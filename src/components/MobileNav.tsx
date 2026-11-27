@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { Icon, type IconName } from './Icons';
 
@@ -9,8 +9,13 @@ export interface MobileNavItem {
   end?: boolean;
 }
 
-/** How many sections sit on the bar itself; the rest go behind "More" */
-const BAR_SLOTS = 4;
+/** The bar has five slots. When everything fits it all sits on the bar; otherwise four pages and "More". */
+const SLOTS = 5;
+
+const ACCOUNT: MobileNavItem[] = [
+  { to: '/me', label: 'My profile', icon: 'profile', end: true },
+  { to: '/settings', label: 'Settings', icon: 'settings' }
+];
 
 /**
  * Floating, pinned bottom bar for phones. The desktop sidebar is hidden at this width
@@ -34,17 +39,20 @@ export function MobileNav({ items }: { items: MobileNavItem[] }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [open]);
 
-  const bar = items.slice(0, BAR_SLOTS);
-  const rest = items.slice(BAR_SLOTS);
+  // Pages first, then the account links, so a user with few pages (a member) gets them all on the bar
+  const all = [...items, ...ACCOUNT];
+  const needsMore = all.length > SLOTS;
+  const bar = needsMore ? all.slice(0, SLOTS - 1) : all;
+  const rest = needsMore ? all.slice(SLOTS - 1) : [];
   const moreActive = rest.some((item) => location.pathname.startsWith(item.to) && item.to !== '/');
   const linkClass = ({ isActive }: { isActive: boolean }) => `mnav-link${isActive ? ' active' : ''}`;
   const sheetClass = ({ isActive }: { isActive: boolean }) => `mnav-tile${isActive ? ' active' : ''}`;
 
   return (
     <div className="mnav-root">
-      {open && <button type="button" className="mnav-scrim" aria-label="Close menu" onClick={() => setOpen(false)} />}
+      {open && needsMore && <button type="button" className="mnav-scrim" aria-label="Close menu" onClick={() => setOpen(false)} />}
 
-      {open && (
+      {open && needsMore && (
         <div className="mnav-sheet" role="dialog" aria-label="More pages">
           <div className="mnav-grid">
             {rest.map((item) => (
@@ -53,35 +61,29 @@ export function MobileNav({ items }: { items: MobileNavItem[] }) {
                 <span>{item.label}</span>
               </NavLink>
             ))}
-            <NavLink to="/me" end className={sheetClass}>
-              <Icon name="profile" />
-              <span>My profile</span>
-            </NavLink>
-            <NavLink to="/settings" className={sheetClass}>
-              <Icon name="settings" />
-              <span>Settings</span>
-            </NavLink>
           </div>
         </div>
       )}
 
-      <nav className="mnav" aria-label="Main">
+      <nav className="mnav" aria-label="Main" style={{ '--mnav-n': bar.length + (needsMore ? 1 : 0) } as CSSProperties}>
         {bar.map((item) => (
           <NavLink key={item.to} to={item.to} end={item.end} className={linkClass}>
             <Icon name={item.icon} />
             <span>{item.label}</span>
           </NavLink>
         ))}
-        <button
-          type="button"
-          className={`mnav-link${open || moreActive ? ' active' : ''}`}
-          aria-expanded={open}
-          aria-label={open ? 'Close menu' : 'More'}
-          onClick={() => setOpen((v) => !v)}
-        >
-          <Icon name={open ? 'close' : 'more'} />
-          <span>{open ? 'Close' : 'More'}</span>
-        </button>
+        {needsMore && (
+          <button
+            type="button"
+            className={`mnav-link${open || moreActive ? ' active' : ''}`}
+            aria-expanded={open}
+            aria-label={open ? 'Close menu' : 'More'}
+            onClick={() => setOpen((v) => !v)}
+          >
+            <Icon name={open ? 'close' : 'more'} />
+            <span>{open ? 'Close' : 'More'}</span>
+          </button>
+        )}
       </nav>
     </div>
   );
