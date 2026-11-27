@@ -2,7 +2,6 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { App } from './App';
-import { BrandingProvider } from './branding/BrandingContext';
 import { AuthProvider } from './auth/AuthContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { EntitlementsProvider } from './entitlements/EntitlementsContext';
@@ -15,11 +14,9 @@ createRoot(document.getElementById('root')!).render(
       <BrowserRouter>
         <FeedbackProvider>
           <AuthProvider>
-            <BrandingProvider>
-              <EntitlementsProvider>
-                <App />
-              </EntitlementsProvider>
-            </BrandingProvider>
+            <EntitlementsProvider>
+              <App />
+            </EntitlementsProvider>
           </AuthProvider>
         </FeedbackProvider>
       </BrowserRouter>

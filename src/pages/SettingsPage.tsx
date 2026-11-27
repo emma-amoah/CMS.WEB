@@ -1,7 +1,6 @@
 import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { PlanCard } from '../components/PlanCard';
-import { ChurchProfileForm } from '../components/ChurchProfileForm';
 import { ChangePasswordForm } from '../components/ChangePasswordForm';
 import { PinForm } from '../components/PinForm';
 import { ThemePreview } from '../components/ThemePreview';
@@ -93,8 +92,6 @@ export function SettingsPage() {
       <div id="set-panel" className="panel-in" role="tabpanel" aria-labelledby={`set-tab-${tab}`} key={tab}>
         {tab === 'customization' && (
           <>
-            {canManageChurch && <ChurchProfileForm />}
-
             <section className="card form">
               <h2>Appearance</h2>
               <p className="muted small">Choose how the app looks. It is remembered on this device.</p>
