@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useFeedback } from '../feedback/FeedbackProvider';
 import { api } from '../api/client';
+import { MY_PHOTO_CHANGED } from '../hooks/useMyPhoto';
 import { ErrorBanner } from './Feedback';
 
 interface MemberPhotoProps {
@@ -59,6 +60,11 @@ export function MemberPhoto({ basePath, name, hasPhoto, canEdit, onChanged }: Me
     };
   }, [basePath, hasPhoto, version]);
 
+  // the avatar in the top bar shows the signed-in user's own photo
+  function announce() {
+    if (basePath === '/members/me') window.dispatchEvent(new Event(MY_PHOTO_CHANGED));
+  }
+
   async function upload(file: File) {
     setError(null);
 
@@ -78,6 +84,7 @@ export function MemberPhoto({ basePath, name, hasPhoto, canEdit, onChanged }: Me
       await api.upload(`${basePath}/photo`, form);
       setVersion((v) => v + 1);
       toast.success('Photo saved.');
+      announce();
       onChanged();
     } catch (e) {
       setError(e as Error);
@@ -94,6 +101,7 @@ export function MemberPhoto({ basePath, name, hasPhoto, canEdit, onChanged }: Me
     try {
       await api.del(`${basePath}/photo`);
       toast.success('Photo removed.');
+      announce();
       onChanged();
     } catch (e) {
       setError(e as Error);
