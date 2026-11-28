@@ -473,6 +473,8 @@ export interface StatementPreview {
   walletNumber: string;
   rowCount: number;
   incomingCount: number;
+  /** Payments already in the books; the server leaves them out of the lists. */
+  alreadyRecordedCount: number;
   matches: StatementMatch[];
   pendingWithoutPayment: GiftClaim[];
   unclaimedLines: StatementLine[];

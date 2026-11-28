@@ -3488,6 +3488,7 @@ html.theme-fade *::after {
 
 /* Mobile money giving */
 .give-row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.give-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.75rem 0; }
 .give-number { font-size: 1.6rem; font-weight: 800; letter-spacing: 0.02em; }
 .give-ref { font-size: 1.2rem; font-weight: 800; letter-spacing: 0.08em; color: var(--primary); }
 .give-steps { margin: 0.5rem 0; padding-left: 1.25rem; display: grid; gap: 0.35rem; }
