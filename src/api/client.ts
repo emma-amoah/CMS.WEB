@@ -273,7 +273,7 @@ export const api = {
   put: <T>(path: string, body?: unknown) => json<T>(path, { method: 'PUT', body: body ?? {} }),
   del: <T = void>(path: string, body?: unknown) =>
     json<T>(path, { method: 'DELETE', body }),
-  upload: (path: string, form: FormData) => json<void>(path, { method: 'POST', form }),
+  upload: <T = void>(path: string, form: FormData) => json<T>(path, { method: 'POST', form }),
   /** For files such as photos: the endpoint needs the token, so an <img src> cannot call it directly. */
   blob: async (path: string): Promise<Blob> => (await request(path)).blob()
 };

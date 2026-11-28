@@ -5,6 +5,7 @@ import { GIFT_CLAIM_STATUSES, type GiftClaim, type GiftClaimStatus, type MomoAcc
 import { ErrorBanner, Spinner } from '../components/Feedback';
 import { Field } from '../components/Field';
 import { Pagination } from '../components/Pagination';
+import { StatementImport } from '../components/StatementImport';
 import { useAsync } from '../hooks/useAsync';
 import { useFeedback } from '../feedback/FeedbackProvider';
 import { formatDate, formatMoney } from '../format';
@@ -121,6 +122,7 @@ export function GiftClaimsPage() {
       </header>
 
       <MomoNumberCard />
+      <StatementImport onConfirmed={reload} />
 
       <div className="toolbar" role="tablist" aria-label="Status">
         {GIFT_CLAIM_STATUSES.map((s) => (
