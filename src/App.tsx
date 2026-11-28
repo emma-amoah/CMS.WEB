@@ -25,6 +25,8 @@ import { ForgotPasswordPage } from "./pages/ForgotPasswordPage";
 import { ResetPasswordPage } from "./pages/ResetPasswordPage";
 import { BatchDetailPage } from "./pages/BatchDetailPage";
 import { BatchFormPage } from "./pages/BatchFormPage";
+import { GivePage, GiveSentPage } from "./pages/GivePage";
+import { GiftClaimsPage } from "./pages/GiftClaimsPage";
 import { GivingHome } from "./pages/GivingHome";
 import { GivingTypesPage } from "./pages/GivingTypesPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
@@ -104,6 +106,8 @@ export function App() {
               />
             </Route>
 
+            <Route path="give" element={<GivePage />} />
+            <Route path="give/sent" element={<GiveSentPage />} />
             <Route path="settings" element={<SettingsPage />} />
             <Route path="calendar" element={<CalendarPage />} />
             <Route
@@ -113,6 +117,7 @@ export function App() {
 
             <Route element={<RequireAuth roles={["Admin", "Treasurer"]} />}>
               <Route path="giving/types" element={<GivingTypesPage />} />
+              <Route path="giving/claims" element={<GiftClaimsPage />} />
               <Route path="giving/batches/new" element={<BatchFormPage />} />
               <Route path="giving/batches/:id" element={<BatchDetailPage />} />
               <Route

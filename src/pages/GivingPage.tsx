@@ -32,6 +32,9 @@ export function GivingPage() {
       <header className="page-header">
         <h1>Giving</h1>
         <div className="row-actions">
+          <Link to="/giving/claims" className="btn">
+            Mobile money
+          </Link>
           <Link to="/giving/types" className="btn">
             Giving types
           </Link>
