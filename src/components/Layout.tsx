@@ -64,6 +64,7 @@ const NAV: NavEntry[] = [
     icon: 'reports',
     roles: ['Admin', 'Pastor', 'Treasurer']
   },
+  { to: '/give', label: 'Give', icon: 'giving' },
   { to: '/calendar', label: 'Calendar', icon: 'calendar' },
   { to: '/ministries', label: 'Ministries', icon: 'ministries' },
   { to: '/messages', label: 'Messages', icon: 'message', roles: ['Admin'] },

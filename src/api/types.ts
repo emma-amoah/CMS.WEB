@@ -414,3 +414,35 @@ export interface SmsRecipient {
   error: string | null;
   sentAt: string | null;
 }
+
+// Mobile money gifts
+export const GIFT_NETWORKS = ['MTN', 'Telecel', 'AirtelTigo', 'Other'] as const;
+export type GiftClaimStatus = 'Pending' | 'Confirmed' | 'Rejected';
+export const GIFT_CLAIM_STATUSES: GiftClaimStatus[] = ['Pending', 'Confirmed', 'Rejected'];
+
+export interface MomoAccount {
+  number: string | null;
+  accountName: string | null;
+  /** The short code the member writes in the payment note */
+  myReference: string | null;
+  types: { id: string; name: string }[];
+}
+
+export interface GiftClaim {
+  id: string;
+  memberId: string;
+  memberName: string;
+  memberPhone: string | null;
+  givingTypeId: string;
+  givingTypeName: string;
+  amount: number;
+  sentOn: string;
+  transactionId: string;
+  note: string | null;
+  network: string | null;
+  status: GiftClaimStatus;
+  rejectReason: string | null;
+  createdAt: string;
+  reviewedAt: string | null;
+  rowVersion: string;
+}
