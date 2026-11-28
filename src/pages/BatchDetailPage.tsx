@@ -1,14 +1,15 @@
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useFeedback } from '../feedback/FeedbackProvider';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ApiError, api } from '../api/client';
 import type { GivingBatch, GivingRecord, GivingType, Paged } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
 import { ErrorBanner, Spinner } from '../components/Feedback';
+import { Field } from '../components/Field';
 import { Pagination } from '../components/Pagination';
 import { RecordForm } from '../components/RecordForm';
 import { useAsync } from '../hooks/useAsync';
-import { formatDate, formatDateTime, formatMoney, humanize } from '../format';
+import { formatDate, formatDateTime, formatMoney, humanize, isoDate, nullIfEmpty } from '../format';
 
 const PAGE_SIZE = 50;
 /** A closed batch can only be reopened within this long of closing (the API will enforce it later). */
@@ -27,6 +28,8 @@ export function BatchDetailPage() {
 
   const [page, setPage] = useState(1);
   const [editing, setEditing] = useState<GivingRecord | null>(null);
+  const [bankedOn, setBankedOn] = useState(isoDate(new Date()));
+  const [bankRef, setBankRef] = useState('');
 
   const batch = useAsync(() => api.get<GivingBatch>(`/giving/batches/${id}`), [id]);
   const records = useAsync(() => api.get<Paged<GivingRecord>>(`/giving/batches/${id}/records`, { page, pageSize: PAGE_SIZE }), [id, page]);
@@ -56,15 +59,33 @@ export function BatchDetailPage() {
   const isAdmin = hasAnyRole('Admin');
   const expired = !!b.closedAt && Date.now() - closedTime(b.closedAt) > REOPEN_WINDOW_MS;
   // Why Reopen is unavailable (null = allowed). The API will enforce the same rules later.
-  const reopenBlocked = !isAdmin
+  const reopenBlocked = b.isBanked
+    ? 'This batch is marked as banked. Remove the banked mark before reopening it.'
+    : !isAdmin
     ? 'Forbidden: only an administrator can reopen a closed batch.'
     : expired
       ? 'Forbidden: a batch cannot be reopened more than an hour after it was closed.'
       : null;
   const balanced = b.difference === 0;
+  const bankable = !isOpen && !b.isBanked;
 
   function close() {
     void run(() => api.post(`/giving/batches/${b!.id}/close`, { rowVersion: b!.rowVersion }), 'Batch closed.');
+  }
+
+  function bank(e: FormEvent) {
+    e.preventDefault();
+    if (!bankedOn) return toast.error(new Error('Choose the date the money was banked.'));
+    void run(
+      () => api.post(`/giving/batches/${b!.id}/bank`, { rowVersion: b!.rowVersion, bankedOn, reference: nullIfEmpty(bankRef) }),
+      'Batch marked as banked.'
+    );
+  }
+
+  async function unbank() {
+    const reason = await askReason({ title: 'Remove the banked mark?', message: 'Say why. This is logged.', confirmLabel: 'Remove mark' });
+    if (reason === null) return;
+    void run(() => api.post(`/giving/batches/${b!.id}/unbank`, { rowVersion: b!.rowVersion, reason }), 'Banked mark removed.');
   }
 
   async function reopen() {
@@ -100,6 +121,7 @@ export function BatchDetailPage() {
           <h1>{b.description || 'Untitled batch'}</h1>
           <div className="muted">
             {formatDate(b.date)} · <span className={`badge ${isOpen ? 'badge-visitor' : 'badge-active'}`}>{b.status}</span>
+            {b.isBanked && <span className="badge badge-active" style={{ marginLeft: '0.4rem' }}>Banked</span>}
             {b.closedAt && (
               <span className="small">
                 {' '}
@@ -133,6 +155,37 @@ export function BatchDetailPage() {
         </p>
       )}
 
+
+      {b.isBanked && (
+        <div className="card" role="note">
+          Banked on {formatDate(b.bankedOn)}
+          {b.bankedReference ? ` · ref ${b.bankedReference}` : ''}
+          {b.bankedByName ? ` · by ${b.bankedByName}` : ''}
+          {isAdmin && (
+            <button type="button" className="btn" style={{ marginLeft: '0.75rem' }} onClick={unbank}>
+              Remove mark
+            </button>
+          )}
+        </div>
+      )}
+
+      {bankable && (
+        <form className="card form narrow-form" style={{ marginBottom: '1rem' }} onSubmit={bank} noValidate>
+          <h2>Mark as banked</h2>
+          <p className="small muted">Counted is not the same as banked. Record it when {formatMoney(b.recordsTotal, 'GHS')} has reached the bank.</p>
+          <Field label="Date banked" htmlFor="bankedOn" required>
+            <input id="bankedOn" type="date" value={bankedOn} max={isoDate(new Date())} min={b.date} onChange={(e) => setBankedOn(e.target.value)} />
+          </Field>
+          <Field label="Reference (optional)" htmlFor="bankRef" hint="Deposit slip number or the transfer reference.">
+            <input id="bankRef" value={bankRef} onChange={(e) => setBankRef(e.target.value)} maxLength={60} />
+          </Field>
+          <div className="form-actions">
+            <button type="submit" className="btn btn-primary">
+              Mark as banked
+            </button>
+          </div>
+        </form>
+      )}
 
       <div className="stat-grid">
         <div className="card stat">
