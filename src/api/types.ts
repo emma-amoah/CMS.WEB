@@ -450,3 +450,30 @@ export interface GiftClaim {
   reviewedAt: string | null;
   rowVersion: string;
 }
+
+// Statement import (suggestions only, nothing is stored)
+export interface StatementLine {
+  at: string;
+  fromNumber: string;
+  fromName: string;
+  amount: number;
+  transactionId: string;
+  note: string | null;
+  isInteroperability: boolean;
+}
+
+export interface StatementMatch {
+  claim: GiftClaim;
+  line: StatementLine;
+  level: 'TransactionId' | 'Phone' | 'Possible';
+  amountDiffers: boolean;
+}
+
+export interface StatementPreview {
+  walletNumber: string;
+  rowCount: number;
+  incomingCount: number;
+  matches: StatementMatch[];
+  pendingWithoutPayment: GiftClaim[];
+  unclaimedLines: StatementLine[];
+}
