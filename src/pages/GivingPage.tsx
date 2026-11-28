@@ -13,7 +13,9 @@ export function GivingPage() {
   const [status, setStatus] = useState('');
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
+  const [banked, setBanked] = useState('');
   const [page, setPage] = useState(1);
+  const waiting = useAsync(() => api.get<Paged<GivingBatch>>('/giving/batches', { status: 'Closed', banked: false, pageSize: 100 }), []);
 
   const { data, error, loading, reload } = useAsync(
     () =>
@@ -22,9 +24,10 @@ export function GivingPage() {
         pageSize: PAGE_SIZE,
         status: status || undefined,
         from: from || undefined,
-        to: to || undefined
+        to: to || undefined,
+        banked: banked === '' ? undefined : banked === 'yes'
       }),
-    [page, status, from, to]
+    [page, status, from, to, banked]
   );
 
   return (
@@ -58,6 +61,18 @@ export function GivingPage() {
             <option key={s}>{s}</option>
           ))}
         </select>
+        <select
+          aria-label="Filter by banking"
+          value={banked}
+          onChange={(e) => {
+            setBanked(e.target.value);
+            setPage(1);
+          }}
+        >
+          <option value="">Banked or not</option>
+          <option value="no">Not banked yet</option>
+          <option value="yes">Banked</option>
+        </select>
         <label className="inline-field">
           From
           <input type="date" value={from} onChange={(e) => { setFrom(e.target.value); setPage(1); }} />
@@ -67,6 +82,20 @@ export function GivingPage() {
           <input type="date" value={to} onChange={(e) => { setTo(e.target.value); setPage(1); }} />
         </label>
       </div>
+
+      {waiting.data && waiting.data.totalCount > 0 && (
+        <div className="card" role="note">
+          {waiting.data.totalCount} closed batch{waiting.data.totalCount === 1 ? '' : 'es'} counted but not banked yet (
+          {formatMoney(
+            waiting.data.items.reduce((sum, x) => sum + x.recordsTotal, 0),
+            'GHS'
+          )}
+          {waiting.data.totalCount > waiting.data.items.length ? ' or more' : ''}).{' '}
+          <button type="button" className="btn" onClick={() => { setBanked('no'); setStatus('Closed'); setPage(1); }}>
+            Show them
+          </button>
+        </div>
+      )}
 
       <ErrorBanner error={error} onRetry={reload} />
 
@@ -104,6 +133,11 @@ export function GivingPage() {
                       </td>
                       <td>
                         <span className={`badge ${b.status === 'Closed' ? 'badge-active' : 'badge-visitor'}`}>{b.status}</span>
+                        {b.status === 'Closed' && (
+                          <span className={`badge ${b.isBanked ? 'badge-active' : 'badge-error'}`} style={{ marginLeft: '0.35rem' }}>
+                            {b.isBanked ? 'Banked' : 'Not banked'}
+                          </span>
+                        )}
                       </td>
                       <td className="num">{b.recordCount}</td>
                       <td className="num">{formatMoney(b.declaredTotal, 'GHS')}</td>

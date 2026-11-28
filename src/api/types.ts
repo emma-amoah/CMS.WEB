@@ -240,6 +240,10 @@ export interface GivingBatch {
   status: BatchStatus;
   closedAt: string | null;
   closedByName: string | null;
+  bankedOn: string | null;
+  bankedReference: string | null;
+  bankedByName: string | null;
+  isBanked: boolean;
   rowVersion: string;
   audit: Audit;
 }
