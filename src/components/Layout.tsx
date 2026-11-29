@@ -29,10 +29,13 @@ interface NavEntry {
   end?: boolean;
   /** omitted = every signed-in user */
   roles?: RoleName[];
+  /** hidden for anyone with one of these roles (staff have the dashboard instead of the member home) */
+  hideFor?: RoleName[];
 }
 
 // The API enforces the same rules; this only decides what to show
 const NAV: NavEntry[] = [
+  { to: '/', label: 'Home', icon: 'house', end: true, hideFor: ['Admin', 'Pastor', 'Treasurer', 'SuperAdmin'] },
   {
     to: '/',
     label: 'Dashboard',
@@ -102,7 +105,7 @@ export function Layout() {
   }
 
   const linkClass = ({ isActive }: { isActive: boolean }) => `nav-link${isActive ? ' active' : ''}`;
-  const visible = NAV.filter((item) => !item.roles || hasAnyRole(...item.roles));
+  const visible = NAV.filter((item) => (!item.roles || hasAnyRole(...item.roles)) && !(item.hideFor && hasAnyRole(...item.hideFor)));
   // When the labels are hidden, the tooltip carries the name
   const tip = (label: string) => (collapsed ? label : undefined);
 

@@ -12,10 +12,8 @@ export interface MobileNavItem {
 /** The bar has five slots. When everything fits it all sits on the bar; otherwise four pages and "More". */
 const SLOTS = 5;
 
-const ACCOUNT: MobileNavItem[] = [
-  { to: '/me', label: 'My profile', icon: 'profile', end: true },
-  { to: '/settings', label: 'Settings', icon: 'settings' }
-];
+// Settings is reached from My profile, so it does not take a slot here
+const ACCOUNT: MobileNavItem[] = [{ to: '/me', label: 'My profile', icon: 'profile', end: true }];
 
 /**
  * Floating, pinned bottom bar for phones. The desktop sidebar is hidden at this width
