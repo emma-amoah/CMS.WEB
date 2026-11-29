@@ -191,9 +191,13 @@ export interface MemberLookup {
   fullName: string;
 }
 
+export type MinistryKind = 'Ministry' | 'SpecialGroup';
+
 export interface Ministry {
   id: string;
   name: string;
+  kind: MinistryKind;
+  endsOn: string | null;
   description: string | null;
   isActive: boolean;
   activeMemberCount: number;
@@ -204,6 +208,8 @@ export interface Ministry {
 
 export interface MinistryInput {
   name: string;
+  kind: MinistryKind;
+  endsOn: string | null;
   description: string | null;
   isActive: boolean;
 }
@@ -221,6 +227,7 @@ export interface MinistryMember {
 export interface MyMinistry {
   ministryId: string;
   ministryName: string;
+  kind: MinistryKind;
   role: MinistryRole;
   joinedOn: string;
 }
