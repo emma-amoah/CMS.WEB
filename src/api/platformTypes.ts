@@ -151,3 +151,26 @@ export interface ActivitySummary {
   days: { date: string; total: number; errors: number }[];
   troubleSpots: { route: string; failures: number; serverErrors: number; lastAt: string; lastTraceId: string | null }[];
 }
+
+export interface ChurchSmsUsage {
+  id: string;
+  name: string;
+  planName: string;
+  /** Message parts sent this month (a long text counts as several) */
+  used: number;
+  /** null = no limit */
+  limit: number | null;
+  /** The church's own approved sender ID; null = it uses the shared default */
+  senderId: string | null;
+}
+
+export interface PlatformSms {
+  providerConfigured: boolean;
+  providerBalance: number | null;
+  providerBonus: number | null;
+  balanceError: string | null;
+  lowBalanceWarning: number;
+  isLow: boolean;
+  totalUsedThisMonth: number;
+  churches: ChurchSmsUsage[];
+}
