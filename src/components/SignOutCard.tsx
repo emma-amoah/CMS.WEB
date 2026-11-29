@@ -17,10 +17,10 @@ export function SignOutCard() {
   }
 
   return (
-    <div className="card signout-card">
-      <button type="button" className="btn btn-danger-outline with-icon" onClick={() => setOpen(true)}>
+    <div className="signout-pill">
+      <button type="button" className="btn btn-danger-outline btn-pill with-icon" onClick={() => setOpen(true)}>
         <Icon name="logout" />
-        Sign out
+        Log out
       </button>
       <ConfirmDialog
         open={open}
