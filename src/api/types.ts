@@ -357,6 +357,25 @@ export interface ChurchEventInput {
   description: string | null;
 }
 
+export interface Announcement {
+  id: string;
+  title: string;
+  body: string;
+  isPinned: boolean;
+  /** last day it is shown (yyyy-MM-dd); null = until removed */
+  expiresOn: string | null;
+  isExpired: boolean;
+  rowVersion: string;
+  audit: Audit;
+}
+
+export interface AnnouncementInput {
+  title: string;
+  body: string;
+  isPinned: boolean;
+  expiresOn: string | null;
+}
+
 // ---------- text messages (SMS) ----------
 export const SMS_AUDIENCE_KINDS = ['ActiveMembers', 'FirstTimeVisitors', 'Ministry', 'SelectedMembers'] as const;
 export type SmsAudienceKind = (typeof SMS_AUDIENCE_KINDS)[number];

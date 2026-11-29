@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { api } from '../api/client';
-import type { ChurchEvent, GiftClaim, Paged } from '../api/types';
+import type { Announcement, ChurchEvent, GiftClaim, Paged } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
 import { ErrorBanner, Spinner } from '../components/Feedback';
 import { useAsync } from '../hooks/useAsync';
@@ -9,6 +9,7 @@ import { GiftStatusBadge } from './GiftClaimsPage';
 
 const EVENT_DAYS = 60;
 const EVENT_COUNT = 5;
+const ANNOUNCEMENT_COUNT = 5;
 
 function greeting(): string {
   const hour = new Date().getHours();
@@ -26,6 +27,32 @@ function DateTile({ date }: { date: string }) {
       <strong>{d}</strong>
       <span>{month}</span>
     </span>
+  );
+}
+
+function Announcements() {
+  const items = useAsync(() => api.get<Paged<Announcement>>('/announcements', { page: 1, pageSize: ANNOUNCEMENT_COUNT }), []);
+  // Nothing to say, nothing to show: the card only appears when there is a notice (or something went wrong)
+  if (items.loading && !items.data) return null;
+  if (!items.error && items.data?.items.length === 0) return null;
+
+  return (
+    <section className="card home-announcements" aria-labelledby="home-announcements">
+      <h2 id="home-announcements">Announcements</h2>
+      <ErrorBanner error={items.error} onRetry={items.reload} />
+      <div className="announce-stack">
+        {items.data?.items.map((a, i) => (
+          <details key={a.id} className="announce" open={i === 0}>
+            <summary>
+              <span className="announce-title">{a.title}</span>
+              {a.isPinned && <span className="badge badge-active">Pinned</span>}
+              <span className="muted small">{formatDate(a.audit.createdAt)}</span>
+            </summary>
+            <p className="announce-body">{a.body}</p>
+          </details>
+        ))}
+      </div>
+    </section>
   );
 }
 
@@ -116,6 +143,8 @@ export function MemberHomePage() {
           {first ? `, ${first}` : ''}
         </h1>
       </header>
+
+      <Announcements />
 
       <div className="home-grid">
         <UpcomingEvents />

@@ -3680,3 +3680,60 @@ html.theme-fade *::after {
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
+
+/* ---------- announcements ---------- */
+.home-announcements {
+  margin-bottom: 1rem;
+}
+.announce-stack {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+.announce {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.7rem 0.9rem;
+}
+.announce[open] {
+  background: color-mix(in srgb, var(--primary) 5%, transparent);
+}
+.announce summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+.announce-title {
+  flex: 1 1 12rem;
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.announce-body {
+  margin: 0.6rem 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.announce-list {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+  max-width: 46rem;
+}
+.announce-list .card {
+  margin-top: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+.announce-list .announce-body,
+.announce-list p {
+  margin: 0;
+}
+.announce-badges {
+  display: inline-flex;
+  gap: 0.4rem;
+}
