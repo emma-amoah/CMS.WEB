@@ -7,17 +7,20 @@ import { firstName, greetingFor } from '../utils/greeting';
 import { useAsync } from '../hooks/useAsync';
 import { AttendanceTab } from './dashboard/AttendanceTab';
 import { CongregationTab } from './dashboard/CongregationTab';
+import { DeskTab } from './dashboard/DeskTab';
 import { GivingTab } from './dashboard/GivingTab';
 
-type TabId = 'congregation' | 'attendance' | 'giving';
+type TabId = 'desk' | 'congregation' | 'attendance' | 'giving';
 
 export function DashboardPage() {
   const { user, hasAnyRole } = useAuth();
   const { data, error, loading, reload } = useAsync(() => api.get<Dashboard>('/reports/dashboard'), []);
-  const [tab, setTab] = useState<TabId>('congregation');
+  const isFinance = hasAnyRole('Admin', 'Treasurer');
+  const [tab, setTab] = useState<TabId>(hasAnyRole('Treasurer') && !hasAnyRole('Admin') ? 'desk' : 'congregation');
   const [refresh, setRefresh] = useState(0);
 
   const tabs: { id: TabId; label: string }[] = [
+    ...(isFinance ? [{ id: 'desk' as const, label: 'Treasurer desk' }] : []),
     { id: 'congregation', label: 'Congregation' },
     ...(hasAnyRole('Admin', 'Pastor') ? [{ id: 'attendance' as const, label: 'Attendance' }] : []),
     { id: 'giving', label: 'Giving' }
@@ -67,6 +70,7 @@ export function DashboardPage() {
       </div>
 
       <div id="dash-panel" className="panel-in" role="tabpanel" aria-labelledby={`tab-${tab}`} key={`${tab}-${refresh}`}>
+        {tab === 'desk' && <DeskTab />}
         {tab === 'congregation' && <CongregationTab data={data} />}
         {tab === 'attendance' && <AttendanceTab data={data} />}
         {tab === 'giving' && <GivingTab data={data} />}

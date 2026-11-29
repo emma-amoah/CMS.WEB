@@ -469,6 +469,29 @@ export interface StatementMatch {
   amountDiffers: boolean;
 }
 
+export interface DeskBatch {
+  id: string;
+  date: string;
+  description: string | null;
+  declaredTotal: number;
+  recordsTotal: number;
+  state: 'OutOfBalance' | 'ReadyToClose' | 'NotBanked';
+}
+
+export interface TreasurerDesk {
+  currency: string;
+  pendingClaimCount: number;
+  pendingClaimAmount: number;
+  oldestPendingSentOn: string | null;
+  notBankedCount: number;
+  notBankedAmount: number;
+  oldestNotBankedDate: string | null;
+  openBatchCount: number;
+  confirmedMomoThisMonth: number;
+  bankedThisMonth: number;
+  batches: DeskBatch[];
+}
+
 export interface StatementPreview {
   walletNumber: string;
   rowCount: number;
