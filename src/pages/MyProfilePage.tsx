@@ -1,15 +1,43 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { useFeedback } from '../feedback/FeedbackProvider';
 import { ApiError, api } from '../api/client';
 import type { Member, MyProfileInput } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
 import { ErrorBanner, Spinner } from '../components/Feedback';
 import { Field } from '../components/Field';
+import { Icon, type IconName } from '../components/Icons';
 import { MemberPhoto } from '../components/MemberPhoto';
 import { MyActivity } from '../components/MyActivity';
 import { SignOutCard } from '../components/SignOutCard';
 import { useAsync } from '../hooks/useAsync';
 import { formatDate, nullIfEmpty } from '../format';
+
+function MenuRow({ icon, title, hint, to, onClick, expanded }: { icon: IconName; title: string; hint: string; to?: string; onClick?: () => void; expanded?: boolean }) {
+  const body = (
+    <>
+      <span className="profile-row-icon">
+        <Icon name={icon} />
+      </span>
+      <span className="profile-row-text">
+        <strong>{title}</strong>
+        <span className="muted small">{hint}</span>
+      </span>
+      <span className="profile-row-chevron">
+        <Icon name="chevronRight" />
+      </span>
+    </>
+  );
+  return to ? (
+    <Link to={to} className="profile-row">
+      {body}
+    </Link>
+  ) : (
+    <button type="button" className="profile-row" onClick={onClick} aria-expanded={expanded}>
+      {body}
+    </button>
+  );
+}
 
 function ProfileContent() {
   const { toast } = useFeedback();
@@ -22,6 +50,8 @@ function ProfileContent() {
   const [rowVersion, setRowVersion] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<Error | null>(null);
+  const [editing, setEditing] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
     if (member) {
@@ -31,6 +61,12 @@ function ProfileContent() {
       setRowVersion(member.rowVersion);
     }
   }, [member]);
+
+  useEffect(() => {
+    if (!editing) return;
+    formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    formRef.current?.querySelector<HTMLInputElement>('input')?.focus({ preventScroll: true });
+  }, [editing]);
 
   if (loading && !member) return <Spinner />;
 
@@ -83,57 +119,76 @@ function ProfileContent() {
         <h1>My profile</h1>
       </header>
 
-      <div className="detail-layout">
-        <div className="card">
+      <div className="profile-page">
+        <section className="card profile-hero" aria-label="Your profile">
           <MemberPhoto basePath="/members/me" name={member.fullName} hasPhoto={member.hasPhoto} canEdit onChanged={reload} />
-          <h2 className="center">{member.fullName}</h2>
-          <p className="center muted small">
+          <h2 className="profile-name">{member.fullName}</h2>
+          <p className="profile-email">{member.email ?? user?.email}</p>
+          <p className="muted small">
             {member.membershipStatus}
             {member.joinDate ? ` · member since ${formatDate(member.joinDate)}` : ''}
           </p>
-          {member.householdName && <p className="center small">Household: {member.householdName}</p>}
-        </div>
+          {member.householdName && <p className="small">Household: {member.householdName}</p>}
+          <button type="button" className="btn btn-pill with-icon profile-edit" onClick={() => setEditing(true)}>
+            <Icon name="edit" />
+            Edit profile
+          </button>
+        </section>
 
-        <form className="card form" onSubmit={submit} noValidate>
-          <h2>Contact details</h2>
-          <p className="muted small">Other details are managed by church staff.</p>
+        <div className="profile-main">
+          <nav className="card profile-menu" aria-label="Profile shortcuts">
+            <MenuRow icon="profile" title="Contact details" hint="Phone, email and address" onClick={() => setEditing((v) => !v)} expanded={editing} />
+            <MenuRow icon="giving" title="Give" hint="Send a gift by mobile money" to="/give" />
+            <MenuRow icon="key" title="Change password" hint="Keep your account safe" to="/me/password" />
+            <MenuRow icon="settings" title="Settings" hint="Appearance" to="/settings" />
+          </nav>
 
-          <ErrorBanner error={error} />
-          {error instanceof ApiError && error.status === 409 && (
-            <div className="banner banner-warning">
-              Your details changed elsewhere.{' '}
-              <button
-                type="button"
-                className="btn btn-small"
-                onClick={() => {
-                  setError(null);
-                  reload();
-                }}
-              >
-                Reload latest
-              </button>
-            </div>
+          {editing && (
+            <form ref={formRef} className="card form" onSubmit={submit} noValidate>
+              <h2>Contact details</h2>
+              <p className="muted small">Other details are managed by church staff.</p>
+
+              <ErrorBanner error={error} />
+              {error instanceof ApiError && error.status === 409 && (
+                <div className="banner banner-warning">
+                  Your details changed elsewhere.{' '}
+                  <button
+                    type="button"
+                    className="btn btn-small"
+                    onClick={() => {
+                      setError(null);
+                      reload();
+                    }}
+                  >
+                    Reload latest
+                  </button>
+                </div>
+              )}
+
+              <Field label="Phone" htmlFor="phone" errors={fieldErrors.phone}>
+                <input id="phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={30} />
+              </Field>
+              <Field label="Email" htmlFor="email" errors={fieldErrors.email}>
+                <input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={200} />
+              </Field>
+              <Field label="Address" htmlFor="address" errors={fieldErrors.address}>
+                <input id="address" value={address} onChange={(e) => setAddress(e.target.value)} maxLength={300} />
+              </Field>
+
+              <div className="form-actions">
+                <button type="submit" className="btn btn-primary" disabled={saving}>
+                  {saving ? 'Saving...' : 'Save'}
+                </button>
+                <button type="button" className="btn" onClick={() => setEditing(false)}>
+                  Close
+                </button>
+              </div>
+            </form>
           )}
 
-          <Field label="Phone" htmlFor="phone" errors={fieldErrors.phone}>
-            <input id="phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={30} />
-          </Field>
-          <Field label="Email" htmlFor="email" errors={fieldErrors.email}>
-            <input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={200} />
-          </Field>
-          <Field label="Address" htmlFor="address" errors={fieldErrors.address}>
-            <input id="address" value={address} onChange={(e) => setAddress(e.target.value)} maxLength={300} />
-          </Field>
-
-          <div className="form-actions">
-            <button type="submit" className="btn btn-primary" disabled={saving}>
-              {saving ? 'Saving...' : 'Save'}
-            </button>
-          </div>
-        </form>
+          <MyActivity />
+        </div>
       </div>
-
-      <MyActivity />
     </>
   );
 }
