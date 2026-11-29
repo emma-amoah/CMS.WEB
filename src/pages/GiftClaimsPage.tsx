@@ -22,22 +22,25 @@ function MomoNumberCard() {
   const account = useAsync(() => api.get<MomoAccount>('/giving/momo-account'), []);
   const [number, setNumber] = useState<string | null>(null);
   const [name, setName] = useState<string | null>(null);
+  const [sms, setSms] = useState<boolean | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<Error | null>(null);
   const fieldErrors = error instanceof ApiError ? error.fieldErrors : {};
 
   const shownNumber = number ?? account.data?.number ?? '';
   const shownName = name ?? account.data?.accountName ?? '';
+  const shownSms = sms ?? account.data?.smsOnReview ?? false;
 
   async function save(e: FormEvent) {
     e.preventDefault();
     setError(null);
     setSaving(true);
     try {
-      await api.put('/giving/momo-account', { number: shownNumber.trim(), accountName: shownName.trim() || null });
-      toast.success('Mobile money number saved.');
+      await api.put('/giving/momo-account', { number: shownNumber.trim(), accountName: shownName.trim() || null, smsOnReview: shownSms });
+      toast.success('Saved.');
       setNumber(null);
       setName(null);
+      setSms(null);
       account.reload();
     } catch (err) {
       setError(err as Error);
@@ -57,6 +60,10 @@ function MomoNumberCard() {
         <Field label="Account name" htmlFor="momoName" errors={fieldErrors.accountName}>
           <input id="momoName" value={shownName} onChange={(e) => setName(e.target.value)} maxLength={80} />
         </Field>
+        <label className="check-row">
+          <input type="checkbox" checked={shownSms} onChange={(e) => setSms(e.target.checked)} /> Text members when their gift is confirmed or rejected
+        </label>
+        <p className="small muted">Uses your church's text messages and sender ID, and counts toward your monthly limit.</p>
         <div className="form-actions">
           <button type="submit" className="btn btn-primary" disabled={saving}>
             {saving ? 'Saving...' : 'Save'}
