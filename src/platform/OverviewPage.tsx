@@ -6,6 +6,7 @@ import { ErrorBanner, Spinner } from '../components/Feedback';
 import { Panel, StatCard } from '../components/StatCard';
 import { formatDate, formatMoney } from '../format';
 import { useAsync } from '../hooks/useAsync';
+import { SmsUsagePanel } from './SmsUsagePanel';
 import { StatusBadge } from './StatusBadge';
 
 const COLOUR: Record<string, string> = {
@@ -108,6 +109,8 @@ export function OverviewPage() {
           </div>
         )}
       </Panel>
+
+      <SmsUsagePanel />
     </>
   );
 }
