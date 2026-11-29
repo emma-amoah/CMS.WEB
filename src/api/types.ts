@@ -427,6 +427,8 @@ export const GIFT_CLAIM_STATUSES: GiftClaimStatus[] = ['Pending', 'Confirmed', '
 export interface MomoAccount {
   number: string | null;
   accountName: string | null;
+  /** Members are texted when their gift is confirmed or rejected */
+  smsOnReview: boolean;
   /** The short code the member writes in the payment note */
   myReference: string | null;
   types: { id: string; name: string }[];
