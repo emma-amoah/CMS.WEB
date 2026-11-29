@@ -18,6 +18,32 @@ function isStrong(m: StatementMatch): boolean {
   return !m.amountDiffers && (m.level === 'TransactionId' || m.level === 'Phone');
 }
 
+type Range = 'all' | 'today' | 'week' | 'custom';
+
+function isoDay(d: Date): string {
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${d.getFullYear()}-${m}-${day}`;
+}
+
+/** The first and last day (yyyy-mm-dd, inclusive) a range covers. Empty string means no limit. */
+function bounds(range: Range, from: string, to: string): [string, string] {
+  const today = new Date();
+  if (range === 'today') return [isoDay(today), isoDay(today)];
+  if (range === 'week') {
+    const start = new Date(today);
+    start.setDate(start.getDate() - 6);
+    return [isoDay(start), isoDay(today)];
+  }
+  if (range === 'custom') return [from, to];
+  return ['', ''];
+}
+
+function inRange(date: string, [lo, hi]: [string, string]): boolean {
+  const day = date.slice(0, 10);
+  return (!lo || day >= lo) && (!hi || day <= hi);
+}
+
 function LineSummary({ line }: { line: StatementLine }) {
   return (
     <div className="small muted">
@@ -38,6 +64,9 @@ export function StatementImport({ onConfirmed }: { onConfirmed: () => void }) {
   const [preview, setPreview] = useState<StatementPreview | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<Error | null>(null);
+  const [range, setRange] = useState<Range>('all');
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
 
   async function read(file: File | undefined) {
     if (!file) return;
@@ -81,7 +110,7 @@ export function StatementImport({ onConfirmed }: { onConfirmed: () => void }) {
 
   async function confirmStrong() {
     if (!preview) return;
-    const strong = preview.matches.filter(isStrong);
+    const strong = shownMatches.filter(isStrong);
     const total = strong.reduce((sum, m) => sum + m.claim.amount, 0);
     const ok = await confirm({
       title: `Confirm ${strong.length} gift${strong.length === 1 ? '' : 's'}?`,
@@ -98,7 +127,11 @@ export function StatementImport({ onConfirmed }: { onConfirmed: () => void }) {
     onConfirmed();
   }
 
-  const strongCount = preview?.matches.filter(isStrong).length ?? 0;
+  const limits = bounds(range, from, to);
+  const shownMatches = preview?.matches.filter((m) => inRange(m.line.at, limits)) ?? [];
+  const shownMissing = preview?.pendingWithoutPayment.filter((c) => inRange(c.sentOn, limits)) ?? [];
+  const shownUnclaimed = preview?.unclaimedLines.filter((l) => inRange(l.at, limits)) ?? [];
+  const strongCount = shownMatches.filter(isStrong).length;
 
   return (
     <details className="card">
@@ -122,11 +155,38 @@ export function StatementImport({ onConfirmed }: { onConfirmed: () => void }) {
         {preview && (
           <div className="statement-result">
             <p>
-              {preview.incomingCount} payment{preview.incomingCount === 1 ? '' : 's'} into {preview.walletNumber}. {preview.matches.length} pending gift
-              {preview.matches.length === 1 ? '' : 's'} matched.
+              {preview.incomingCount} payment{preview.incomingCount === 1 ? '' : 's'} into {preview.walletNumber}.
+              {preview.alreadyRecordedCount > 0 && ` ${preview.alreadyRecordedCount} already recorded (hidden).`}
             </p>
 
-            {preview.matches.length > 0 && (
+            <div className="give-chips" role="group" aria-label="Dates to show">
+              {([['all', 'All'], ['today', 'Today'], ['week', 'Last 7 days'], ['custom', 'Pick dates']] as [Range, string][]).map(([key, label]) => (
+                <button
+                  key={key}
+                  type="button"
+                  className={`btn${range === key ? ' btn-primary' : ''}`}
+                  aria-pressed={range === key}
+                  onClick={() => setRange(key)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            {range === 'custom' && (
+              <div className="give-row">
+                <label>
+                  From <input type="date" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} />
+                </label>
+                <label>
+                  To <input type="date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} />
+                </label>
+              </div>
+            )}
+            <p className="small muted">
+              Showing {shownMatches.length} matched, {shownMissing.length} without a payment and {shownUnclaimed.length} unreported.
+            </p>
+
+            {shownMatches.length > 0 && (
               <>
                 <div className="give-row">
                   <h3>Matched</h3>
@@ -137,7 +197,7 @@ export function StatementImport({ onConfirmed }: { onConfirmed: () => void }) {
                   )}
                 </div>
                 <ul className="give-list">
-                  {preview.matches.map((m) => (
+                  {shownMatches.map((m) => (
                     <li key={m.claim.id} className="card">
                       <div className="give-row">
                         <strong>{m.claim.memberName}</strong>
@@ -166,12 +226,12 @@ export function StatementImport({ onConfirmed }: { onConfirmed: () => void }) {
               </>
             )}
 
-            {preview.pendingWithoutPayment.length > 0 && (
+            {shownMissing.length > 0 && (
               <>
                 <h3>No payment found</h3>
                 <p className="small muted">Reported by members but not on this statement. Check the dates covered, or ask the member.</p>
                 <ul className="give-list">
-                  {preview.pendingWithoutPayment.map((c) => (
+                  {shownMissing.map((c) => (
                     <li key={c.id} className="card">
                       <div className="give-row">
                         <strong>{c.memberName}</strong>
@@ -186,12 +246,12 @@ export function StatementImport({ onConfirmed }: { onConfirmed: () => void }) {
               </>
             )}
 
-            {preview.unclaimedLines.length > 0 && (
+            {shownUnclaimed.length > 0 && (
               <>
                 <h3>Money in that nobody reported</h3>
                 <p className="small muted">These payments match no pending gift. They may be gifts members did not report, or not gifts at all.</p>
                 <ul className="give-list">
-                  {preview.unclaimedLines.map((l) => (
+                  {shownUnclaimed.map((l) => (
                     <li key={`${l.transactionId}-${l.at}`} className="card">
                       <div className="give-row">
                         <strong>{l.fromName}</strong>
