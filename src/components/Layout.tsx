@@ -11,6 +11,7 @@ import { useMyPhoto } from '../hooks/useMyPhoto';
 import { Icon, type IconName } from './Icons';
 import { TopbarBrand } from '../branding/BrandLogo';
 import { ThemeToggle } from './ThemeToggle';
+import { NotificationBell } from './NotificationBell';
 
 const STORAGE_KEY = 'cms.sidebarCollapsed';
 
@@ -169,6 +170,7 @@ export function Layout() {
               })}
             </span>
             <ThemeToggle />
+            <NotificationBell />
             <NavLink to="/me" end className="topbar-avatar" aria-label="My profile" title={user?.fullName}>
               {photo ? <img src={photo} alt="" /> : initials(user?.fullName ?? '')}
             </NavLink>
