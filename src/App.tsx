@@ -3,6 +3,7 @@ import { useAuth } from "./auth/AuthContext";
 import { RequireAuth } from "./auth/RequireAuth";
 import { Layout } from "./components/Layout";
 import { DashboardPage } from "./pages/DashboardPage";
+import { MemberHomePage } from "./pages/MemberHomePage";
 import { LoginPage } from "./pages/LoginPage";
 import { MemberDetailPage } from "./pages/MemberDetailPage";
 import { MemberFormPage } from "./pages/MemberFormPage";
@@ -39,14 +40,14 @@ import { ChurchDetailPage } from "./platform/ChurchDetailPage";
 import { PlansPage } from "./platform/PlansPage";
 import { ActivityPage } from "./platform/ActivityPage";
 
-/** Staff land on the dashboard; plain members have nothing there, so they go to their profile. */
+/** Staff land on the dashboard; everyone else gets the member home page. */
 function Home() {
   const { hasAnyRole } = useAuth();
   if (hasAnyRole("SuperAdmin")) return <Navigate to="/platform" replace />;
   return hasAnyRole("Admin", "Pastor", "Treasurer") ? (
     <DashboardPage />
   ) : (
-    <Navigate to="/me" replace />
+    <MemberHomePage />
   );
 }
 
