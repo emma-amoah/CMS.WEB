@@ -41,6 +41,18 @@ export interface AuthResponse {
   user: User;
 }
 
+export type NotificationType = 'General' | 'GiftConfirmed' | 'GiftRejected' | 'Announcement';
+
+export interface AppNotification {
+  id: string;
+  type: NotificationType;
+  title: string;
+  body: string;
+  link: string | null;
+  createdAt: string;
+  isRead: boolean;
+}
+
 export interface Paged<T> {
   items: T[];
   page: number;
