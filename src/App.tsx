@@ -4,6 +4,7 @@ import { RequireAuth } from "./auth/RequireAuth";
 import { Layout } from "./components/Layout";
 import { DashboardPage } from "./pages/DashboardPage";
 import { MemberHomePage } from "./pages/MemberHomePage";
+import { AnnouncementsPage } from "./pages/AnnouncementsPage";
 import { LoginPage } from "./pages/LoginPage";
 import { MemberDetailPage } from "./pages/MemberDetailPage";
 import { MemberFormPage } from "./pages/MemberFormPage";
@@ -85,6 +86,7 @@ export function App() {
             <Route path="me" element={<MyProfilePage />} />
 
             <Route element={<RequireAuth roles={["Admin", "Pastor"]} />}>
+              <Route path="announcements" element={<AnnouncementsPage />} />
               <Route path="members" element={<MembersPage />} />
               <Route path="members/new" element={<MemberFormPage />} />
               <Route path="members/import" element={<MemberImportPage />} />
