@@ -1,7 +1,7 @@
 import { useTheme } from '../theme';
 import { PRODUCT_NAME } from './BrandingContext';
 
-/** OVERSEER's own artwork (public/brand). Replace the PNGs there to change it. */
+/** Overseer's own artwork (public/brand). Replace the PNGs there to change it. */
 const WORDMARK_FOR_DARK = '/brand/wordmark-light.png';
 const WORDMARK_FOR_LIGHT = '/brand/wordmark-dark.png';
 const EMBLEM = '/brand/emblem.png';
@@ -33,7 +33,7 @@ export function TopbarBrand() {
   );
 }
 
-/** Heading block for the sign-in pages. Always OVERSEER: a church's own name and logo never appear here. */
+/** Heading block for the sign-in pages. Always Overseer: a church's own name and logo never appear here. */
 export function AuthBrand({ subtitle, bare = false }: { subtitle?: string; bare?: boolean }) {
   const { effective } = useTheme();
 

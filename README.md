@@ -68,14 +68,14 @@ The reset email link is built by the API from `Email:FrontendBaseUrl`. Keep that
 - **Calendar** (everyone): a month view of church events with a panel for the selected day. Admin and Pastor add, edit and delete events (title, date, details). Needs the API's `/api/v1/events` endpoints and a new migration (`dotnet ef migrations add AddEvents`).
 - **Messages** (Admin): send a text message to all active members, first-time visitors (optionally only those added in the last N days), one ministry, or chosen members. `{FirstName}` and `{FullName}` are filled in per person, you see how many people it reaches (and who is left out) before sending, and a sent message shows live progress with any failures. Needs the API's `/api/v1/sms` endpoints and the BMS settings described in the API change notes.
 
-## OVERSEER branding
+## Overseer branding
 
 - **Intro screen** (`index.html`): the logo fades in from dark over about 2.5 s and crossfades into sign-in at about 4 s. It plays once per browser session, never when you are already signed in, and any click, tap or key skips it. With "reduce motion" on it shows a still logo for 1 s. Add `?intro=off` to the address to turn it off (handy for tests).
 - **Artwork** lives in `public/brand/` (`wordmark-light.png` for dark backgrounds, `wordmark-dark.png` for light ones, `emblem.png`) and `public/icons/` (favicon, app icons). Replace the files, keep the names.
-- **Branding layer** (`src/branding/`): reads the public `GET /api/v1/branding` and falls back to OVERSEER if it is missing or fails. The result is cached in the browser so repeat visits are instant.
+- **Branding layer** (`src/branding/`): reads the public `GET /api/v1/branding` and falls back to Overseer if it is missing or fails. The result is cached in the browser so repeat visits are instant.
 - **Settings > Church profile** (Admin and Pastor): church name and logo, with a preview on every theme. Pictures are checked, scaled to 512 px and re-saved as PNG in the browser (which removes hidden metadata), then checked again by the API.
 - **Church code at sign-in** is hidden until the API serves several churches. Set `VITE_MULTI_TENANT=true` in `.env` to show the field; the code is sent as `churchCode` on sign-in so the account is checked against that church. It never changes how the page looks.
-- **The sign-in pages and the back office always show OVERSEER** (the PNGs in `public/brand`). A church's own name and logo only appear inside the app for a signed-in church user (menu, browser tab); they are fetched with the sign-in token, so one church can never see another's.
+- **The sign-in pages and the back office always show Overseer** (the PNGs in `public/brand`). A church's own name and logo only appear inside the app for a signed-in church user (menu, browser tab); they are fetched with the sign-in token, so one church can never see another's.
 - The app can be installed from the browser (`public/manifest.webmanifest`).
 
 ## Back office and plans
