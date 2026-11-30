@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../api/client';
-import type { Ministry, Paged } from '../api/types';
+import type { Ministry, MinistryKind, Paged } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
 import { ErrorBanner, Spinner } from '../components/Feedback';
 import { Pagination } from '../components/Pagination';
@@ -16,7 +16,11 @@ export function MinistriesPage() {
   const [searchText, setSearchText] = useState('');
   const [search, setSearch] = useState('');
   const [activeFilter, setActiveFilter] = useState('');
+  const [sp, setSp] = useSearchParams();
+  const kind: MinistryKind = sp.get('kind') === 'SpecialGroup' ? 'SpecialGroup' : 'Ministry';
+  const setKind = (k: MinistryKind) => setSp(k === 'SpecialGroup' ? { kind: k } : {}, { replace: true });
   const [page, setPage] = useState(1);
+  const isGroups = kind === 'SpecialGroup';
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -32,27 +36,46 @@ export function MinistriesPage() {
         page,
         pageSize: PAGE_SIZE,
         search: search || undefined,
+        kind,
         isActive: activeFilter === '' ? undefined : activeFilter === 'active'
       }),
-    [page, search, activeFilter]
+    [page, search, activeFilter, kind]
   );
 
   return (
     <>
       <header className="page-header">
-        <h1>Ministries</h1>
+        <h1>{isGroups ? 'Special groups' : 'Ministries'}</h1>
         {isStaff && (
-          <Link to="/ministries/new" className="btn btn-primary">
-            New ministry
+          <Link to={`/ministries/new${isGroups ? '?kind=SpecialGroup' : ''}`} className="btn btn-primary">
+            {isGroups ? 'New group' : 'New ministry'}
           </Link>
         )}
       </header>
 
+      <div className="segmented" role="tablist" aria-label="Kind" style={{ marginBottom: '1rem' }}>
+        {(['Ministry', 'SpecialGroup'] as const).map((k) => (
+          <button
+            key={k}
+            type="button"
+            role="tab"
+            aria-selected={kind === k}
+            className={kind === k ? 'active' : ''}
+            onClick={() => {
+              setKind(k);
+              setPage(1);
+            }}
+          >
+            {k === 'Ministry' ? 'Ministries' : 'Special groups'}
+          </button>
+        ))}
+      </div>
+
       <div className="toolbar">
         <input
           type="search"
-          placeholder="Search ministries"
-          aria-label="Search ministries"
+          placeholder={isGroups ? 'Search groups' : 'Search ministries'}
+          aria-label="Search"
           value={searchText}
           onChange={(e) => setSearchText(e.target.value)}
         />
@@ -66,7 +89,7 @@ export function MinistriesPage() {
         >
           <option value="">Active and inactive</option>
           <option value="active">Active only</option>
-          <option value="inactive">Inactive only</option>
+          <option value="inactive">{isGroups ? 'Completed only' : 'Inactive only'}</option>
         </select>
       </div>
 
@@ -81,7 +104,7 @@ export function MinistriesPage() {
               <table>
                 <thead>
                   <tr>
-                    <th>Ministry</th>
+                    <th>{isGroups ? 'Group' : 'Ministry'}</th>
                     <th>Leaders</th>
                     <th className="num">Members</th>
                     <th>Status</th>
@@ -91,7 +114,7 @@ export function MinistriesPage() {
                   {data.items.length === 0 && (
                     <tr>
                       <td colSpan={4} className="empty">
-                        No ministries found.
+                        {isGroups ? 'No special groups yet.' : 'No ministries found.'}
                       </td>
                     </tr>
                   )}
@@ -104,7 +127,7 @@ export function MinistriesPage() {
                       <td className="num">{m.activeMemberCount}</td>
                       <td>
                         <span className={`badge ${m.isActive ? 'badge-active' : 'badge-inactive'}`}>
-                          {m.isActive ? 'Active' : 'Inactive'}
+                          {m.isActive ? 'Active' : isGroups ? 'Completed' : 'Inactive'}
                         </span>
                       </td>
                     </tr>

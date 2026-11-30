@@ -1,4 +1,6 @@
+import { Suspense, lazy } from "react";
 import { Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
+import { Spinner } from "./components/Feedback";
 import { useAuth } from "./auth/AuthContext";
 import { RequireAuth } from "./auth/RequireAuth";
 import { Layout } from "./components/Layout";
@@ -20,6 +22,7 @@ import { UserFormPage } from "./pages/UserFormPage";
 import { UsersPage } from "./pages/UsersPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { CalendarPage } from "./pages/CalendarPage";
+import { BiblePage } from "./pages/BiblePage";
 import { MessageDetailPage } from "./pages/MessageDetailPage";
 import { MessagesPage } from "./pages/MessagesPage";
 import { ForgotPasswordPage } from "./pages/ForgotPasswordPage";
@@ -39,6 +42,9 @@ import { ChurchFormPage } from "./platform/ChurchFormPage";
 import { ChurchDetailPage } from "./platform/ChurchDetailPage";
 import { PlansPage } from "./platform/PlansPage";
 import { ActivityPage } from "./platform/ActivityPage";
+
+const NotesPage = lazy(() => import("./pages/NotesPage").then((m) => ({ default: m.NotesPage })));
+const NoteEditorPage = lazy(() => import("./pages/NoteEditorPage").then((m) => ({ default: m.NoteEditorPage })));
 
 /** Staff land on the dashboard; everyone else gets the member home page. */
 function Home() {
@@ -111,6 +117,13 @@ export function App() {
             <Route path="give/sent" element={<GiveSentPage />} />
             <Route path="settings" element={<SettingsPage />} />
             <Route path="calendar" element={<CalendarPage />} />
+            <Route path="bible" element={<BiblePage />} />
+
+            {/* The pastor's private notepad: Pastor only (Admin is not let in), loaded on demand because of the editor */}
+            <Route element={<RequireAuth roles={["Pastor"]} />}>
+              <Route path="notes" element={<Suspense fallback={<Spinner />}><NotesPage /></Suspense>} />
+              <Route path="notes/:id" element={<Suspense fallback={<Spinner />}><NoteEditorPage /></Suspense>} />
+            </Route>
             <Route
               path="me/password"
               element={<Navigate to="/settings" replace />}

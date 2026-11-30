@@ -28,6 +28,11 @@ export type IconName =
   | 'plus'
   | 'search'
   | 'more'
+  | 'book'
+  | 'shield'
+  | 'pin'
+  | 'bell'
+  | 'check'
   | 'close';
 
 // 24x24 outline icons, drawn with the current text colour
@@ -150,6 +155,30 @@ const PATHS: Record<IconName, ReactNode> = {
       <path d="m20 20-4-4" />
     </>
   ),
+  shield: (
+    <>
+      <path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z" />
+      <path d="m9 12 2 2 4-4" />
+    </>
+  ),
+  pin: (
+    <>
+      <path d="m15 4 5 5-3 1-3 3 .5 4-1.5 1.5-3.5-3.5L5 20l-1-1 5-4.5L5.5 11 7 9.5l4 .5 3-3z" />
+    </>
+  ),
+  book: (
+    <>
+      <path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v16H6.5A1.5 1.5 0 0 0 5 20.5z" />
+      <path d="M5 20.5A1.5 1.5 0 0 0 6.5 22H19v-3" />
+    </>
+  ),
+  bell: (
+    <>
+      <path d="M6 9a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4S6 14 6 9" />
+      <path d="M10 19a2 2 0 0 0 4 0" />
+    </>
+  ),
+  check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
   more: (
     <>
       <circle cx="5" cy="12" r="1.2" />

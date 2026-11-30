@@ -41,6 +41,48 @@ export interface AuthResponse {
   user: User;
 }
 
+export type NotificationType = 'General' | 'GiftConfirmed' | 'GiftRejected' | 'Announcement';
+
+export interface AppNotification {
+  id: string;
+  type: NotificationType;
+  title: string;
+  body: string;
+  link: string | null;
+  createdAt: string;
+  isRead: boolean;
+}
+
+export interface PastorNoteSummary {
+  id: string;
+  title: string;
+  snippet: string;
+  tags: string[];
+  isPinned: boolean;
+  preachOn: string | null;
+  wordCount: number;
+  updatedAt: string;
+  rowVersion: string;
+}
+
+export interface PastorNote {
+  id: string;
+  title: string;
+  body: string;
+  tags: string[];
+  isPinned: boolean;
+  preachOn: string | null;
+  wordCount: number;
+  createdAt: string;
+  updatedAt: string;
+  rowVersion: string;
+}
+
+export interface PastorNoteTag {
+  tag: string;
+  count: number;
+}
+
 export interface Paged<T> {
   items: T[];
   page: number;
@@ -179,9 +221,13 @@ export interface MemberLookup {
   fullName: string;
 }
 
+export type MinistryKind = 'Ministry' | 'SpecialGroup';
+
 export interface Ministry {
   id: string;
   name: string;
+  kind: MinistryKind;
+  endsOn: string | null;
   description: string | null;
   isActive: boolean;
   activeMemberCount: number;
@@ -192,6 +238,8 @@ export interface Ministry {
 
 export interface MinistryInput {
   name: string;
+  kind: MinistryKind;
+  endsOn: string | null;
   description: string | null;
   isActive: boolean;
 }
@@ -209,6 +257,7 @@ export interface MinistryMember {
 export interface MyMinistry {
   ministryId: string;
   ministryName: string;
+  kind: MinistryKind;
   role: MinistryRole;
   joinedOn: string;
 }

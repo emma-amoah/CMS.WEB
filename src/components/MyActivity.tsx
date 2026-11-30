@@ -19,12 +19,12 @@ export function MyActivity() {
           <Spinner />
         ) : (
           <ul className="plain-list">
-            {ministries.data?.length === 0 && <li className="muted">You are not part of a ministry yet.</li>}
+            {ministries.data?.length === 0 && <li className="muted">You are not part of a ministry or group yet.</li>}
             {ministries.data?.map((m) => (
               <li key={m.ministryId}>
                 <Link to={`/ministries/${m.ministryId}`}>{m.ministryName}</Link>{' '}
                 <span className="muted small">
-                  {m.role} · since {formatDate(m.joinedOn)}
+                  {m.kind === 'SpecialGroup' ? 'Special group · ' : ''}{m.role} · since {formatDate(m.joinedOn)}
                 </span>
               </li>
             ))}

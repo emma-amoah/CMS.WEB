@@ -3,6 +3,7 @@ import { useAuth } from '../auth/AuthContext';
 import { PlanCard } from '../components/PlanCard';
 import { ChangePasswordForm } from '../components/ChangePasswordForm';
 import { PinForm } from '../components/PinForm';
+import { PushToggle } from '../components/PushToggle';
 import { ThemePreview } from '../components/ThemePreview';
 import { originOf, useTheme, type ThemePreference } from '../theme';
 
@@ -25,7 +26,7 @@ const CHURCH: Option[] = [
   { value: 'crimson', label: 'Crimson Velvet', note: 'Deep burgundy and rich red on soft blush' }
 ];
 
-type TabId = 'customization' | 'security' | 'plans';
+type TabId = 'customization' | 'notifications' | 'security' | 'plans';
 
 export function SettingsPage() {
   const { pref, choose } = useTheme();
@@ -35,6 +36,7 @@ export function SettingsPage() {
   const canManageChurch = hasAnyRole('Admin', 'Pastor');
   const tabs: { id: TabId; label: string }[] = [
     { id: 'customization', label: 'Customization' },
+    { id: 'notifications', label: 'Notifications' },
     { id: 'security', label: 'Security' },
     ...(canManageChurch ? [{ id: 'plans' as const, label: 'Plans' }] : [])
   ];
@@ -107,6 +109,16 @@ export function SettingsPage() {
               </div>
             </section>
           </>
+        )}
+
+        {tab === 'notifications' && (
+          <section className="card form">
+            <h2>Alerts on this device</h2>
+            <PushToggle />
+            <p className="muted small">
+              This is for this browser or app only. To get alerts on another phone or computer, open Overseer there and turn them on too.
+            </p>
+          </section>
         )}
 
         {tab === 'security' && (

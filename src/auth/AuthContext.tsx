@@ -1,3 +1,4 @@
+import { disablePush } from '../push';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   api,
@@ -134,6 +135,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const logout = useCallback(async () => {
+    // Stop alerts on this device while the token still works, so the next person to use it does not get this person's alerts
+    await disablePush().catch(() => undefined);
     const refreshToken = getRefreshToken();
     try {
       if (refreshToken) await api.post('/auth/logout', { refreshToken });

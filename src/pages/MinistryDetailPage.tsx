@@ -126,11 +126,14 @@ export function MinistryDetailPage() {
     <>
       <header className="page-header">
         <div>
-          <Link to="/ministries" className="small">
-            ← Ministries
+          <Link to={m.kind === 'SpecialGroup' ? '/ministries?kind=SpecialGroup' : '/ministries'} className="small">
+            ← {m.kind === 'SpecialGroup' ? 'Special groups' : 'Ministries'}
           </Link>
           <h1>{m.name}</h1>
-          <span className={`badge ${m.isActive ? 'badge-active' : 'badge-inactive'}`}>{m.isActive ? 'Active' : 'Inactive'}</span>
+          <span className={`badge ${m.isActive ? 'badge-active' : 'badge-inactive'}`}>
+            {m.isActive ? (m.kind === 'SpecialGroup' ? 'Ongoing' : 'Active') : m.kind === 'SpecialGroup' ? 'Completed' : 'Inactive'}
+          </span>
+          {m.kind === 'SpecialGroup' && m.endsOn && <span className="muted small"> · due {formatDate(m.endsOn)}</span>}
         </div>
         {isStaff && (
           <div className="row-actions">

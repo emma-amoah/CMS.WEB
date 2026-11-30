@@ -1,8 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useFeedback } from '../feedback/FeedbackProvider';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ApiError, api } from '../api/client';
-import type { Ministry, MinistryInput } from '../api/types';
+import type { Ministry, MinistryInput, MinistryKind } from '../api/types';
 import { ErrorBanner, Spinner } from '../components/Feedback';
 import { Field } from '../components/Field';
 import { useAsync } from '../hooks/useAsync';
@@ -13,10 +13,13 @@ export function MinistryFormPage() {
   const { id } = useParams<{ id: string }>();
   const isEdit = !!id;
   const navigate = useNavigate();
+  const [params] = useSearchParams();
 
   const existing = useAsync(() => (id ? api.get<Ministry>(`/ministries/${id}`) : Promise.resolve(undefined)), [id]);
 
   const [name, setName] = useState('');
+  const [kind, setKind] = useState<MinistryKind>(params.get('kind') === 'SpecialGroup' ? 'SpecialGroup' : 'Ministry');
+  const [endsOn, setEndsOn] = useState('');
   const [description, setDescription] = useState('');
   const [isActive, setIsActive] = useState(true);
   const [rowVersion, setRowVersion] = useState('');
@@ -27,6 +30,8 @@ export function MinistryFormPage() {
     const m = existing.data;
     if (m) {
       setName(m.name);
+      setKind(m.kind);
+      setEndsOn(m.endsOn ?? '');
       setDescription(m.description ?? '');
       setIsActive(m.isActive);
       setRowVersion(m.rowVersion);
@@ -41,7 +46,13 @@ export function MinistryFormPage() {
     setError(null);
     setSaving(true);
 
-    const input: MinistryInput = { name: name.trim(), description: nullIfEmpty(description), isActive };
+    const input: MinistryInput = {
+      name: name.trim(),
+      kind,
+      endsOn: kind === 'SpecialGroup' ? nullIfEmpty(endsOn) : null,
+      description: nullIfEmpty(description),
+      isActive
+    };
 
     try {
       const saved = isEdit
@@ -94,15 +105,26 @@ export function MinistryFormPage() {
           </div>
         )}
 
+        <Field label="Type" htmlFor="kind">
+          <select id="kind" value={kind} onChange={(e) => setKind(e.target.value as MinistryKind)}>
+            <option value="Ministry">Ministry (visible to everyone)</option>
+            <option value="SpecialGroup">Special group (only members, pastors and admins see it)</option>
+          </select>
+        </Field>
         <Field label="Name" htmlFor="name" required errors={fieldErrors.name}>
           <input id="name" value={name} onChange={(e) => setName(e.target.value)} maxLength={100} />
         </Field>
         <Field label="Description" htmlFor="description" errors={fieldErrors.description}>
           <textarea id="description" rows={3} value={description} onChange={(e) => setDescription(e.target.value)} maxLength={500} />
         </Field>
+        {kind === 'SpecialGroup' && (
+          <Field label="Expected to finish (optional)" htmlFor="endsOn" errors={fieldErrors.endsOn}>
+            <input id="endsOn" type="date" value={endsOn} onChange={(e) => setEndsOn(e.target.value)} />
+          </Field>
+        )}
         <label className="check">
           <input type="checkbox" checked={isActive} onChange={(e) => setIsActive(e.target.checked)} />
-          Active
+          {kind === 'SpecialGroup' ? 'Ongoing (untick when the group is completed)' : 'Active'}
         </label>
 
         <div className="form-actions">

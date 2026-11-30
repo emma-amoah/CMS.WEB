@@ -11,6 +11,7 @@ import { useMyPhoto } from '../hooks/useMyPhoto';
 import { Icon, type IconName } from './Icons';
 import { TopbarBrand } from '../branding/BrandLogo';
 import { ThemeToggle } from './ThemeToggle';
+import { NotificationBell } from './NotificationBell';
 
 const STORAGE_KEY = 'cms.sidebarCollapsed';
 
@@ -69,6 +70,8 @@ const NAV: NavEntry[] = [
   },
   { to: '/give', label: 'Give', icon: 'giving' },
   { to: '/calendar', label: 'Calendar', icon: 'calendar' },
+  { to: '/bible', label: 'Bible', icon: 'book' },
+  { to: '/notes', label: 'Notes', icon: 'edit', roles: ['Pastor'] },
   { to: '/ministries', label: 'Ministries', icon: 'ministries' },
   { to: '/messages', label: 'Messages', icon: 'message', roles: ['Admin'] },
   { to: '/users', label: 'Users', icon: 'users', roles: ['Admin'] }
@@ -168,6 +171,7 @@ export function Layout() {
               })}
             </span>
             <ThemeToggle />
+            <NotificationBell />
             <NavLink to="/me" end className="topbar-avatar" aria-label="My profile" title={user?.fullName}>
               {photo ? <img src={photo} alt="" /> : initials(user?.fullName ?? '')}
             </NavLink>
