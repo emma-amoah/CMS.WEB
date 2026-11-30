@@ -9,6 +9,7 @@ const LINKS = [
   { to: '/platform', label: 'Overview', end: true },
   { to: '/platform/churches', label: 'Churches', end: false },
   { to: '/platform/plans', label: 'Plans', end: false },
+  { to: '/platform/sms', label: 'Text credit', end: false },
   { to: '/platform/activity', label: 'Activity', end: false }
 ];
 

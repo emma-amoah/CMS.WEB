@@ -41,6 +41,7 @@ import { ChurchesPage } from "./platform/ChurchesPage";
 import { ChurchFormPage } from "./platform/ChurchFormPage";
 import { ChurchDetailPage } from "./platform/ChurchDetailPage";
 import { PlansPage } from "./platform/PlansPage";
+import { SmsCreditPage } from "./platform/SmsCreditPage";
 import { ActivityPage } from "./platform/ActivityPage";
 
 const NotesPage = lazy(() => import("./pages/NotesPage").then((m) => ({ default: m.NotesPage })));
@@ -80,6 +81,7 @@ export function App() {
           <Route path="churches/new" element={<ChurchFormPage />} />
           <Route path="churches/:id" element={<ChurchDetailPage />} />
           <Route path="plans" element={<PlansPage />} />
+          <Route path="sms" element={<SmsCreditPage />} />
           <Route path="activity" element={<ActivityPage />} />
         </Route>
       </Route>
