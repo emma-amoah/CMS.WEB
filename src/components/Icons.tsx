@@ -29,6 +29,8 @@ export type IconName =
   | 'search'
   | 'more'
   | 'book'
+  | 'shield'
+  | 'pin'
   | 'bell'
   | 'check'
   | 'close';
@@ -151,6 +153,17 @@ const PATHS: Record<IconName, ReactNode> = {
     <>
       <circle cx="11" cy="11" r="7" />
       <path d="m20 20-4-4" />
+    </>
+  ),
+  shield: (
+    <>
+      <path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z" />
+      <path d="m9 12 2 2 4-4" />
+    </>
+  ),
+  pin: (
+    <>
+      <path d="m15 4 5 5-3 1-3 3 .5 4-1.5 1.5-3.5-3.5L5 20l-1-1 5-4.5L5.5 11 7 9.5l4 .5 3-3z" />
     </>
   ),
   book: (

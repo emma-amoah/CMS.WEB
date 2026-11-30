@@ -50,3 +50,24 @@ export function formatReference(book: BibleBook, chapter: number, start?: number
   if (!start) return `${book.name} ${chapter}`;
   return end && end !== start ? `${book.name} ${chapter}:${start}-${end}` : `${book.name} ${chapter}:${start}`;
 }
+
+export interface FoundReference {
+  /** Position in the text where the reference starts and ends */
+  from: number;
+  to: number;
+  text: string;
+  ref: BibleReference;
+}
+
+// A capitalised book name, then a chapter, then optionally :verse or :verse-verse ("Romans 8:28", "1 Cor 13", "Song of Solomon 2:1")
+const IN_TEXT = /\b(?:(?:[1-3]|I{1,3})\s?)?[A-Z][a-z]+(?:\s+of\s+[A-Z][a-z]+)?\.?\s+\d{1,3}(?:\s?:\s?\d{1,3}(?:\s?[-–]\s?\d{1,3})?)?/g;
+
+/** Finds scripture references inside ordinary text (a sermon note). Only ones with a chapter count, so a lone "Mark" is left alone. */
+export function findReferences(text: string): FoundReference[] {
+  const found: FoundReference[] = [];
+  for (const m of text.matchAll(IN_TEXT)) {
+    const ref = parseReference(m[0]);
+    if (ref && ref.chapter !== null) found.push({ from: m.index, to: m.index + m[0].length, text: m[0], ref });
+  }
+  return found;
+}

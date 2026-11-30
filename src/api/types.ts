@@ -53,6 +53,36 @@ export interface AppNotification {
   isRead: boolean;
 }
 
+export interface PastorNoteSummary {
+  id: string;
+  title: string;
+  snippet: string;
+  tags: string[];
+  isPinned: boolean;
+  preachOn: string | null;
+  wordCount: number;
+  updatedAt: string;
+  rowVersion: string;
+}
+
+export interface PastorNote {
+  id: string;
+  title: string;
+  body: string;
+  tags: string[];
+  isPinned: boolean;
+  preachOn: string | null;
+  wordCount: number;
+  createdAt: string;
+  updatedAt: string;
+  rowVersion: string;
+}
+
+export interface PastorNoteTag {
+  tag: string;
+  count: number;
+}
+
 export interface Paged<T> {
   items: T[];
   page: number;
