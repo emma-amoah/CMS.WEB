@@ -4430,3 +4430,21 @@ html.theme-fade *::after {
 .pulpit-text h3 {
   font-size: 1.1em;
 }
+
+/* ---------- push alerts ---------- */
+.push-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0.5rem 0 1rem;
+}
+.push-compact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.6rem 1rem;
+  border-top: 1px solid var(--border);
+}

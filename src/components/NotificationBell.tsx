@@ -4,6 +4,7 @@ import { api } from '../api/client';
 import type { AppNotification, Paged } from '../api/types';
 import { timeAgo } from '../format';
 import { Icon } from './Icons';
+import { PushToggle } from './PushToggle';
 
 const POLL_MS = 60_000;
 const LIST_SIZE = 30;
@@ -48,6 +49,12 @@ export function NotificationBell() {
       window.removeEventListener('focus', refreshCount);
     };
   }, [refreshCount]);
+
+  // The number on the app's icon, for the installed app (other browsers ignore this)
+  useEffect(() => {
+    const nav = navigator as Navigator & { setAppBadge?: (n?: number) => Promise<void>; clearAppBadge?: () => Promise<void> };
+    (count > 0 ? nav.setAppBadge?.(count) : nav.clearAppBadge?.())?.catch(() => undefined);
+  }, [count]);
 
   // Opening the list loads it fresh
   useEffect(() => {
@@ -147,6 +154,7 @@ export function NotificationBell() {
               ))}
             </ul>
           )}
+          <PushToggle compact />
         </div>
       )}
     </div>
