@@ -21,7 +21,8 @@ export function SmsUsagePanel() {
         <div className="banner banner-warning" role="alert">
           <span>
             <strong>Text credit is running low:</strong> {NUMBER.format(data.providerBalance)} left (warning at{' '}
-            {NUMBER.format(data.lowBalanceWarning)}). Top up the SMS provider account before churches' texts start failing.
+            {NUMBER.format(data.lowBalanceWarning)}). Top up the SMS provider account before churches' texts start failing.{' '}
+            <Link to="/platform/sms">Change the warning level</Link>.
           </span>
         </div>
       )}

@@ -169,7 +169,10 @@ export interface PlatformSms {
   providerBalance: number | null;
   providerBonus: number | null;
   balanceError: string | null;
+  /** The level the owner chose, or the default when none was chosen */
   lowBalanceWarning: number;
+  defaultLowBalanceWarning: number;
+  warningIsCustom: boolean;
   isLow: boolean;
   totalUsedThisMonth: number;
   churches: ChurchSmsUsage[];
