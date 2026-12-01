@@ -4456,3 +4456,14 @@ html.theme-fade *::after {
 .credit-when { display: block; }
 .credit-in { color: var(--success, #2f7d3b); }
 
+/* legal pages (public) */
+.legal-wrap { min-height: 100vh; display: flex; justify-content: center; align-items: flex-start; padding: 1.5rem 1rem 3rem; position: relative; }
+.legal-card { width: 100%; max-width: 46rem; padding: 1.5rem; }
+.legal-card h1 { margin: 1rem 0 0.25rem; }
+.legal-body h2 { font-size: 1.1rem; margin: 1.75rem 0 0.5rem; }
+.legal-body p, .legal-body li { line-height: 1.6; }
+.legal-body ul, .legal-body ol { padding-left: 1.25rem; margin: 0.5rem 0; }
+.legal-body li { margin: 0.35rem 0; }
+.legal-links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+.lg-legal a { text-decoration: underline; }
+

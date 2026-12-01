@@ -140,6 +140,9 @@ export function LoginPage() {
         </button>
       </form>
       <p className="lg-foot">{PRODUCT_NAME} &middot; Church management</p>
+      <p className="lg-foot lg-legal">
+        <Link to="/terms">Terms</Link> &middot; <Link to="/privacy">Privacy</Link> &middot; <Link to="/refunds">Refunds</Link>
+      </p>
     </div>
   );
 }

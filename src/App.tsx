@@ -42,6 +42,9 @@ import { ChurchFormPage } from "./platform/ChurchFormPage";
 import { ChurchDetailPage } from "./platform/ChurchDetailPage";
 import { PlansPage } from "./platform/PlansPage";
 import { SmsCreditPage } from "./platform/SmsCreditPage";
+import { TermsPage } from "./legal/TermsPage";
+import { PrivacyPage } from "./legal/PrivacyPage";
+import { RefundsPage } from "./legal/RefundsPage";
 import { ActivityPage } from "./platform/ActivityPage";
 
 const NotesPage = lazy(() => import("./pages/NotesPage").then((m) => ({ default: m.NotesPage })));
@@ -73,6 +76,9 @@ export function App() {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
+      <Route path="/terms" element={<TermsPage />} />
+      <Route path="/privacy" element={<PrivacyPage />} />
+      <Route path="/refunds" element={<RefundsPage />} />
 
       <Route element={<RequireAuth roles={["SuperAdmin"]} />}>
         <Route path="platform" element={<PlatformLayout />}>
