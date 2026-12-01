@@ -81,6 +81,8 @@ export interface ChurchDetail extends ChurchRow {
   planAllowsCustomSenderId: boolean;
   planMonthlySmsLimit: number | null;
   smsUsedThisMonth: number;
+  /** Prepaid text credit the church has left. */
+  smsCredits: number;
   payments: Payment[];
 }
 

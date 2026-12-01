@@ -11,7 +11,7 @@ import { useAsync } from '../hooks/useAsync';
 import { ActivitySummaryPanel } from './ActivitySummaryPanel';
 import { StatusBadge } from './StatusBadge';
 
-type Dialog = 'plan' | 'payment' | 'edit' | 'sms' | null;
+type Dialog = 'plan' | 'payment' | 'edit' | 'sms' | 'credit' | null;
 
 export function ChurchDetailPage() {
   const { id } = useParams();
@@ -193,8 +193,15 @@ export function ChurchDetailPage() {
                 {c.planMonthlySmsLimit === null ? ' (no limit)' : ` of ${c.planMonthlySmsLimit}`}
               </dd>
             </div>
+            <div>
+              <dt>Prepaid credit</dt>
+              <dd>{c.smsCredits}</dd>
+            </div>
           </dl>
           <div className="plan-foot">
+            <button type="button" className="btn btn-small" onClick={() => setDialog('credit')}>
+              Add text credit
+            </button>
             <button type="button" className="btn btn-small" onClick={() => setDialog('sms')}>
               {c.smsSenderId ? 'Change sender ID' : 'Set sender ID'}
             </button>
@@ -242,6 +249,7 @@ export function ChurchDetailPage() {
 
       <PaymentDialog open={dialog === 'payment'} church={c} plan={plan} onClose={() => setDialog(null)} onDone={() => { setDialog(null); church.reload(); }} />
       <PlanDialog open={dialog === 'plan'} church={c} plans={plans.data ?? []} onClose={() => setDialog(null)} onDone={() => { setDialog(null); church.reload(); }} />
+      <SmsCreditDialog open={dialog === 'credit'} church={c} onClose={() => setDialog(null)} onDone={() => { setDialog(null); church.reload(); }} />
       <SmsSenderDialog open={dialog === 'sms'} church={c} onClose={() => setDialog(null)} onDone={() => { setDialog(null); church.reload(); }} />
       <EditDialog open={dialog === 'edit'} church={c} onClose={() => setDialog(null)} onDone={() => { setDialog(null); church.reload(); }} />
     </>
@@ -385,6 +393,70 @@ function PlanDialog({ open, church, plans, onClose, onDone }: { open: boolean; c
           </button>
           <button type="submit" className="btn btn-primary" disabled={busy || (planId === church.planId && cycle === church.billingCycle)}>
             {busy ? 'Saving...' : 'Change plan'}
+          </button>
+        </div>
+      </form>
+    </Modal>
+  );
+}
+
+function SmsCreditDialog({ open, church, onClose, onDone }: { open: boolean; church: ChurchDetail; onClose: () => void; onDone: () => void }) {
+  const { toast } = useFeedback();
+  const [mode, setMode] = useState<'add' | 'remove'>('add');
+  const [amount, setAmount] = useState('');
+  const [note, setNote] = useState('');
+  const [error, setError] = useState<Error | null>(null);
+  const [busy, setBusy] = useState(false);
+  const fieldErrors = error instanceof ApiError ? error.fieldErrors : {};
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+    const n = Number(amount.trim());
+    if (!Number.isInteger(n) || n < 1 || n > 1_000_000) {
+      setError(new Error('Enter a whole number from 1 to 1,000,000.'));
+      return;
+    }
+    setBusy(true);
+    try {
+      await api.post(`/platform/churches/${church.id}/sms-credit`, { amount: mode === 'add' ? n : -n, note: nullIfEmpty(note) });
+      toast.success(mode === 'add' ? 'Text credit added.' : 'Text credit taken away.');
+      onDone();
+    } catch (err) {
+      setError(err as Error);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Modal open={open} title="Text credit" onClose={onClose}>
+      <form onSubmit={submit} noValidate>
+        <p className="muted small">
+          {church.name} has <strong>{church.smsCredits}</strong> prepaid credits. Each credit is one text message part. The plan&apos;s monthly texts are used first;
+          credit only covers what goes beyond them.
+        </p>
+        <ErrorBanner error={error} />
+        <div className="check-group" style={{ marginBottom: '1rem' }}>
+          <label className="check">
+            <input type="radio" name="credit-mode" checked={mode === 'add'} onChange={() => setMode('add')} /> Add credit
+          </label>
+          <label className="check">
+            <input type="radio" name="credit-mode" checked={mode === 'remove'} onChange={() => setMode('remove')} /> Take credit away
+          </label>
+        </div>
+        <Field label="Credits" htmlFor="credit-amount" errors={fieldErrors.amount}>
+          <input id="credit-amount" type="number" inputMode="numeric" min={1} max={1000000} step={1} value={amount} onChange={(e) => setAmount(e.target.value)} autoFocus />
+        </Field>
+        <Field label="Note (optional)" htmlFor="credit-note" hint="Shown to the church in its credit history" errors={fieldErrors.note}>
+          <input id="credit-note" value={note} maxLength={200} onChange={(e) => setNote(e.target.value)} />
+        </Field>
+        <div className="form-actions dialog-actions">
+          <button type="button" className="btn" onClick={onClose}>
+            Cancel
+          </button>
+          <button type="submit" className="btn btn-primary" disabled={busy}>
+            {busy ? 'Saving...' : mode === 'add' ? 'Add credit' : 'Take away'}
           </button>
         </div>
       </form>
