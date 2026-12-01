@@ -13,7 +13,8 @@ import type {
   SmsAudienceKind,
   SmsBroadcast,
   SmsPreview,
-  SmsStatus
+  SmsStatus,
+  SmsWallet
 } from '../api/types';
 import { ErrorBanner, Spinner } from '../components/Feedback';
 import { Field } from '../components/Field';
@@ -81,6 +82,7 @@ function MessagesInner() {
   const messageRef = useRef<HTMLTextAreaElement>(null);
 
   const status = useAsync(() => api.get<SmsStatus>('/sms/status'), []);
+  const credit = useAsync(() => api.get<SmsWallet>('/sms/credit'), []);
   const ministries = useAsync(() => fetchAll<Ministry>('/ministries'), []);
   const history = useAsync(() => api.get<Paged<SmsBroadcast>>('/sms/broadcasts', { page, pageSize: PAGE_SIZE }), [page]);
 
@@ -191,13 +193,24 @@ function MessagesInner() {
           {status.data.monthlyLimit === null
             ? `${status.data.usedThisMonth} sent this month, no monthly limit.`
             : `${status.data.usedThisMonth} of ${status.data.monthlyLimit} texts used this month (${status.data.remainingThisMonth} left). A long message counts as more than one.`}
+          {status.data.walletCredits > 0 && ` Prepaid credit: ${status.data.walletCredits}.`}
         </p>
       )}
-      {status.data && status.data.remainingThisMonth !== null && status.data.remainingThisMonth === 0 && (
+      {status.data && status.data.remainingThisMonth === 0 && status.data.walletCredits === 0 && (
         <div className="banner banner-warning">
-          <div>This month&apos;s text limit is used up. It resets at the start of next month. Ask your administrator about a bigger plan.</div>
+          <div>
+            This month&apos;s text limit is used up. It resets at the start of next month. Ask your administrator about a bigger plan or more text credit.
+          </div>
         </div>
       )}
+      {status.data && status.data.remainingThisMonth === 0 && status.data.walletCredits > 0 && (
+        <div className="banner banner-info">
+          <div>
+            This month&apos;s plan texts are used up. New messages now use your prepaid text credit ({status.data.walletCredits} left).
+          </div>
+        </div>
+      )}
+      {credit.data && (credit.data.credits > 0 || credit.data.entries.length > 0) && <CreditCard wallet={credit.data} />}
 
       <section className="card form sms-composer">
         <h2>New message</h2>
@@ -424,5 +437,40 @@ function MessagesInner() {
         )
       )}
     </>
+  );
+}
+
+const CREDIT_KIND_LABEL: Record<string, string> = {
+  TopUp: 'Credit added',
+  Adjustment: 'Credit adjusted',
+  Spend: 'Used for a message',
+  Refund: 'Given back (not delivered)'
+};
+
+/** Prepaid text credit: what is left and what happened to it lately. */
+function CreditCard({ wallet }: { wallet: SmsWallet }) {
+  return (
+    <details className="card sms-credit">
+      <summary>
+        <strong>Prepaid text credit: {wallet.credits}</strong>
+        <span className="muted small"> (used after your plan&apos;s monthly texts)</span>
+      </summary>
+      {wallet.entries.length === 0 ? (
+        <p className="muted small">Nothing recorded yet.</p>
+      ) : (
+        <ul className="credit-list">
+          {wallet.entries.map((e) => (
+            <li key={e.id}>
+              <span>
+                {CREDIT_KIND_LABEL[e.kind] ?? e.kind}
+                {e.note && e.kind === 'Adjustment' && <span className="muted small"> ({e.note})</span>}
+                <span className="muted small credit-when">{formatDateTime(e.createdAt)}</span>
+              </span>
+              <strong className={e.amount > 0 ? 'credit-in' : 'credit-out'}>{e.amount > 0 ? `+${e.amount}` : e.amount}</strong>
+            </li>
+          ))}
+        </ul>
+      )}
+    </details>
   );
 }

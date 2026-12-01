@@ -4448,3 +4448,11 @@ html.theme-fade *::after {
   padding: 0.6rem 1rem;
   border-top: 1px solid var(--border);
 }
+
+/* prepaid text credit history */
+.sms-credit summary { cursor: pointer; }
+.credit-list { list-style: none; margin: 0.75rem 0 0; padding: 0; }
+.credit-list li { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; padding: 0.6rem 0; border-top: 1px solid var(--border); }
+.credit-when { display: block; }
+.credit-in { color: var(--success, #2f7d3b); }
+

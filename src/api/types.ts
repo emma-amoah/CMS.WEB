@@ -421,6 +421,22 @@ export interface SmsStatus {
   /** The plan's text messages a month; null = no limit. */
   monthlyLimit: number | null;
   remainingThisMonth: number | null;
+  /** Prepaid text credit (message parts) that covers texts beyond the plan's monthly limit. */
+  walletCredits: number;
+}
+
+export interface SmsCreditEntry {
+  id: string;
+  createdAt: string;
+  kind: 'TopUp' | 'Adjustment' | 'Spend' | 'Refund';
+  /** Plus = credit added, minus = credit used. */
+  amount: number;
+  note: string | null;
+}
+
+export interface SmsWallet {
+  credits: number;
+  entries: SmsCreditEntry[];
 }
 
 export interface SmsAudience {
