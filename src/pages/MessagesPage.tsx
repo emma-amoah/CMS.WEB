@@ -83,6 +83,12 @@ function MessagesInner() {
 
   const status = useAsync(() => api.get<SmsStatus>('/sms/status'), []);
   const credit = useAsync(() => api.get<SmsWallet>('/sms/credit'), []);
+  // Only churches that actually use prepaid credit are warned (they have some history of it)
+  const creditLow =
+    !!status.data &&
+    !!credit.data &&
+    credit.data.entries.length > 0 &&
+    status.data.walletCredits <= (status.data.lowCreditWarning ?? 100);
   const ministries = useAsync(() => fetchAll<Ministry>('/ministries'), []);
   const history = useAsync(() => api.get<Paged<SmsBroadcast>>('/sms/broadcasts', { page, pageSize: PAGE_SIZE }), [page]);
 
@@ -203,7 +209,14 @@ function MessagesInner() {
           </div>
         </div>
       )}
-      {status.data && status.data.remainingThisMonth === 0 && status.data.walletCredits > 0 && (
+      {creditLow && (
+        <div className="banner banner-warning">
+          <div>
+            Your prepaid text credit is running low: {status.data?.walletCredits} left. Ask Overseer to add more so your messages keep going out.
+          </div>
+        </div>
+      )}
+      {status.data && status.data.remainingThisMonth === 0 && status.data.walletCredits > 0 && !creditLow && (
         <div className="banner banner-info">
           <div>
             This month&apos;s plan texts are used up. New messages now use your prepaid text credit ({status.data.walletCredits} left).
