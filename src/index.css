@@ -4482,3 +4482,11 @@ html.theme-fade *::after {
 .perm-row { display: flex; align-items: flex-start; gap: 0.7rem; padding: 0.4rem 0; cursor: pointer; }
 .perm-row input { width: auto; margin-top: 0.25rem; }
 .perm-row span { display: flex; flex-direction: column; }
+
+/* ---------- self sign-up ---------- */
+.signup-card { max-width: 30rem; }
+.signup-terms { align-items: flex-start; margin: 0.9rem 0; }
+.signup-terms input { margin-top: 0.2rem; }
+.lg-signup { margin: 1.1rem 0 0; text-align: center; font-size: 0.9rem; }
+.lg-signup a { font-weight: 600; text-decoration: underline; }
+.btn-link { background: none; border: 0; padding: 0; color: inherit; text-decoration: underline; cursor: pointer; font: inherit; }

@@ -1,0 +1,228 @@
+import { useEffect, useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
+import { ApiError, api } from '../api/client';
+import { AuthBrand } from '../branding/BrandLogo';
+import { storeChurchCode } from '../branding/BrandingContext';
+import { ThemeToggle } from '../components/ThemeToggle';
+import { ErrorBanner } from '../components/Feedback';
+import { Field } from '../components/Field';
+import { PasswordInput, checkNewPassword } from '../components/PasswordInput';
+
+interface SignUpResponse {
+  email: string;
+  churchCode: string;
+  trialDays: number;
+}
+
+interface CodeCheck {
+  code: string;
+  available: boolean;
+  reason: string | null;
+}
+
+/** "Christ Temple, Accra!" -> "christ-temple-accra". The API makes the final decision; this only suggests. */
+function suggestCode(name: string): string {
+  return name
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 30)
+    .replace(/-+$/, '');
+}
+
+/** A church starts its own free trial. The back office can still create churches by hand. */
+export function SignupPage() {
+  const [churchName, setChurchName] = useState('');
+  const [code, setCode] = useState('');
+  const [codeEdited, setCodeEdited] = useState(false);
+  const [codeCheck, setCodeCheck] = useState<CodeCheck | null>(null);
+  const [fullName, setFullName] = useState('');
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirm, setConfirm] = useState('');
+  const [show, setShow] = useState(false);
+  const [accepted, setAccepted] = useState(false);
+  const [error, setError] = useState<Error | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState<SignUpResponse | null>(null);
+  const [resent, setResent] = useState(false);
+  const fieldErrors = error instanceof ApiError ? error.fieldErrors : {};
+
+  // Until the church types its own code, follow the name
+  useEffect(() => {
+    if (!codeEdited) setCode(suggestCode(churchName));
+  }, [churchName, codeEdited]);
+
+  // Is the code free? Asked a moment after typing stops
+  useEffect(() => {
+    if (code.length < 3) {
+      setCodeCheck(null);
+      return;
+    }
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      api
+        .get<CodeCheck>('/signup/code', { code })
+        .then((r) => !cancelled && setCodeCheck(r))
+        .catch(() => !cancelled && setCodeCheck(null));
+    }, 400);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [code]);
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+    const problem = checkNewPassword(password, confirm);
+    if (problem) {
+      setError(new Error(problem.replace('The new password', 'The password')));
+      return;
+    }
+    setBusy(true);
+    try {
+      const r = await api.post<SignUpResponse>(
+        '/signup',
+        {
+          churchName: churchName.trim(),
+          churchCode: code || null,
+          fullName: fullName.trim(),
+          email: email.trim(),
+          phone: phone.trim() || null,
+          password,
+          acceptTerms: accepted
+        },
+        false
+      );
+      storeChurchCode(r.churchCode);
+      setDone(r);
+    } catch (err) {
+      setError(err as Error);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function resend() {
+    try {
+      await api.post('/signup/resend', { email: done?.email }, false);
+      setResent(true);
+    } catch {
+      // the same quiet answer as always; nothing useful to tell
+    }
+  }
+
+  if (done) {
+    return (
+      <div className="login-wrap">
+        <div className="auth-theme">
+          <ThemeToggle />
+        </div>
+        <div className="card login-card">
+          <AuthBrand bare />
+          <h1>Check your email</h1>
+          <p className="muted">
+            We sent a confirmation link to <strong>{done.email}</strong>. Open it to start your {done.trialDays}-day free trial.
+          </p>
+          <p className="muted">
+            Your church code is <strong>{done.churchCode}</strong>. Staff need it to sign in, so keep it handy.
+          </p>
+          <p className="small muted">Nothing arrived? Check your spam folder.</p>
+          {resent ? (
+            <p className="small">Sent again. It can take a minute.</p>
+          ) : (
+            <button type="button" className="btn btn-block" onClick={() => void resend()}>
+              Send the link again
+            </button>
+          )}
+          <p className="center small">
+            <Link to="/login">Back to sign in</Link>
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  const codeHint = codeCheck
+    ? codeCheck.available
+      ? `Free. People sign in with ${codeCheck.code}.`
+      : (codeCheck.reason ?? 'That code cannot be used.')
+    : 'Letters, numbers and hyphens. Suggested from your church name.';
+
+  return (
+    <div className="login-wrap">
+      <div className="auth-theme">
+        <ThemeToggle />
+      </div>
+      <form className="card login-card signup-card" onSubmit={submit} noValidate>
+        <AuthBrand bare />
+        <h1>Start your free trial</h1>
+        <p className="muted">21 days, no card needed. Set up your church in a few minutes.</p>
+        <ErrorBanner error={error} />
+
+        <Field label="Church name" htmlFor="churchName" required errors={fieldErrors.churchName}>
+          <input id="churchName" value={churchName} onChange={(e) => setChurchName(e.target.value)} maxLength={150} autoFocus />
+        </Field>
+        <Field label="Church code" htmlFor="churchCode" errors={fieldErrors.churchCode} hint={codeHint}>
+          <input
+            id="churchCode"
+            value={code}
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            maxLength={30}
+            onChange={(e) => {
+              setCodeEdited(true);
+              setCode(e.target.value.toLowerCase());
+            }}
+            aria-invalid={codeCheck ? !codeCheck.available : undefined}
+          />
+        </Field>
+        <Field label="Your name" htmlFor="fullName" required errors={fieldErrors.fullName}>
+          <input id="fullName" value={fullName} onChange={(e) => setFullName(e.target.value)} maxLength={150} autoComplete="name" />
+        </Field>
+        <Field label="Email" htmlFor="email" required errors={fieldErrors.email} hint="We send a link to confirm it. You sign in with this email.">
+          <input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={256} autoComplete="username" />
+        </Field>
+        <Field label="Phone" htmlFor="phone" errors={fieldErrors.phone} hint="Optional.">
+          <input id="phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={30} autoComplete="tel" />
+        </Field>
+        <Field label="Password" htmlFor="password" required errors={fieldErrors.password} hint="At least 10 characters.">
+          <PasswordInput id="password" value={password} onChange={setPassword} autoComplete="new-password" show={show} />
+        </Field>
+        <Field label="Confirm password" htmlFor="confirm" required>
+          <PasswordInput id="confirm" value={confirm} onChange={setConfirm} autoComplete="new-password" show={show} />
+        </Field>
+        <label className="check">
+          <input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} /> Show passwords
+        </label>
+
+        <label className="check signup-terms">
+          <input type="checkbox" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} />
+          <span>
+            I agree to the{' '}
+            <Link to="/terms" target="_blank">
+              Terms of Service
+            </Link>{' '}
+            and{' '}
+            <Link to="/privacy" target="_blank">
+              Privacy Policy
+            </Link>
+            .
+          </span>
+        </label>
+
+        <button type="submit" className="btn btn-primary btn-block" disabled={busy || !accepted || codeCheck?.available === false}>
+          {busy ? 'Creating your church...' : 'Create my church'}
+        </button>
+        <p className="center small">
+          Already have an account? <Link to="/login">Sign in</Link>
+        </p>
+      </form>
+    </div>
+  );
+}
