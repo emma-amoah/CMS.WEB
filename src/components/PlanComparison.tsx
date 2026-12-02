@@ -36,7 +36,7 @@ export function PlanComparison({ currentCode }: { currentCode?: string }) {
           {p.description && <p className="muted small">{p.description}</p>}
           <ul>
             <li>{p.maxMembers === null ? 'Unlimited members' : `Up to ${p.maxMembers.toLocaleString()} members`}</li>
-            <li>{p.maxUsers === null ? 'Unlimited accounts' : `${p.maxUsers} staff accounts`}</li>
+            <li>{p.maxUsers === null ? 'Unlimited accounts' : `${p.maxUsers} accounts`}</li>
             {p.allowMessaging && (
               <li>{p.monthlySmsLimit === null ? 'Texting included' : `${p.monthlySmsLimit.toLocaleString()} texts a month included`}</li>
             )}
