@@ -19,6 +19,7 @@ import { MinistriesPage } from "./pages/MinistriesPage";
 import { MinistryDetailPage } from "./pages/MinistryDetailPage";
 import { MinistryFormPage } from "./pages/MinistryFormPage";
 import { UserFormPage } from "./pages/UserFormPage";
+import { RolesPage } from './pages/RolesPage';
 import { UsersPage } from "./pages/UsersPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { CalendarPage } from "./pages/CalendarPage";
@@ -161,6 +162,7 @@ export function App() {
             <Route element={<RequireAuth roles={["Admin"]} />}>
               <Route path="users" element={<UsersPage />} />
               <Route path="users/new" element={<UserFormPage />} />
+              <Route path="roles" element={<RolesPage />} />
               <Route path="messages" element={<MessagesPage />} />
               <Route path="messages/:id" element={<MessageDetailPage />} />
             </Route>

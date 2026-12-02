@@ -74,7 +74,8 @@ const NAV: NavEntry[] = [
   { to: '/notes', label: 'Notes', icon: 'edit', roles: ['Pastor'] },
   { to: '/ministries', label: 'Ministries', icon: 'ministries' },
   { to: '/messages', label: 'Messages', icon: 'message', roles: ['Admin'] },
-  { to: '/users', label: 'Users', icon: 'users', roles: ['Admin'] }
+  { to: '/users', label: 'Users', icon: 'users', roles: ['Admin'] },
+  { to: '/roles', label: 'Roles', icon: 'key', roles: ['Admin'] }
 ];
 
 function initials(name: string): string {
