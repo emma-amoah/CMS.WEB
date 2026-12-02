@@ -4490,3 +4490,17 @@ html.theme-fade *::after {
 .lg-signup { margin: 1.1rem 0 0; text-align: center; font-size: 0.9rem; }
 .lg-signup a { font-weight: 600; text-decoration: underline; }
 .btn-link { background: none; border: 0; padding: 0; color: inherit; text-decoration: underline; cursor: pointer; font: inherit; }
+
+/* Plan comparison */
+.plan-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.9rem; margin-top: 0.9rem; }
+.plan-tier { border: 1px solid var(--border); border-radius: 12px; padding: 1rem; background: var(--surface); }
+.plan-tier-current { border-color: var(--primary); }
+.plan-tier h3 { margin: 0; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.plan-tier-badge { font-size: 0.7rem; }
+.plan-tier-price { margin: 0.35rem 0 0.5rem; font-size: 1.3rem; }
+.plan-tier ul { margin: 0.6rem 0 0; padding-left: 1.1rem; font-size: 0.9rem; }
+.plan-tier li { margin: 0.2rem 0; }
+.plan-compare summary { cursor: pointer; margin-top: 0.5rem; }
+.signup-plans { width: 100%; max-width: 56rem; margin: 1.5rem auto 2rem; padding: 0 1rem; }
+.signup-plans h2 { margin: 0 0 0.25rem; }
+.login-wrap:has(.signup-plans) { place-items: start center; align-content: start; padding-top: 2.5rem; }

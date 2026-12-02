@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { api } from '../api/client';
 import { MEMBERSHIP_STATUSES, type Member, type Paged } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
+import { useEntitlements } from '../entitlements/EntitlementsContext';
 import { P } from '../auth/permissions';
 import { ErrorBanner, Spinner } from '../components/Feedback';
 import { Pagination } from '../components/Pagination';
@@ -17,6 +18,10 @@ export function MembersPage() {
   const { user, can } = useAuth();
   const canRestore = can(P.membersAdmin);
   const canEdit = can(P.membersEdit);
+  const { ent } = useEntitlements();
+  // Warn a little before the plan's member limit, so adding a visitor on Sunday never comes as a surprise
+  const memberLimit = ent && ent.maxMembers !== null && ent.memberCount !== null ? { used: ent.memberCount, max: ent.maxMembers } : null;
+  const nearLimit = !!memberLimit && memberLimit.used >= memberLimit.max * 0.9;
 
   const [searchText, setSearchText] = useState('');
   const [search, setSearch] = useState('');
@@ -123,6 +128,16 @@ export function MembersPage() {
         </label>
       </div>
 
+      {canEdit && memberLimit && nearLimit && (
+        <div className="banner banner-warning">
+          <div>
+            {memberLimit.used >= memberLimit.max
+              ? `You have reached your plan's limit of ${memberLimit.max} members, so no more can be added.`
+              : `You have ${memberLimit.used} of ${memberLimit.max} members your plan allows.`}{' '}
+            Contact Overseer to move to a bigger plan.
+          </div>
+        </div>
+      )}
       <ErrorBanner error={error} onRetry={reload} />
 
       {loading && !data ? (

@@ -7,6 +7,7 @@ import { ThemeToggle } from '../components/ThemeToggle';
 import { ErrorBanner } from '../components/Feedback';
 import { Field } from '../components/Field';
 import { PasswordInput, checkNewPassword } from '../components/PasswordInput';
+import { PlanComparison } from '../components/PlanComparison';
 
 interface SignUpResponse {
   email: string;
@@ -223,6 +224,11 @@ export function SignupPage() {
           Already have an account? <Link to="/login">Sign in</Link>
         </p>
       </form>
+      <section className="signup-plans">
+        <h2>After your free trial</h2>
+        <p className="muted small">Pick a plan by the size of your church. You can change it any time.</p>
+        <PlanComparison />
+      </section>
     </div>
   );
 }

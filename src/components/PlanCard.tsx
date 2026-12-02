@@ -2,6 +2,7 @@ import { useEntitlements } from '../entitlements/EntitlementsContext';
 import { formatDate } from '../format';
 import { STATUS_LABEL } from '../api/platformTypes';
 import { StatusBadge } from '../platform/StatusBadge';
+import { PlanComparison } from './PlanComparison';
 
 function usage(used: number | null, max: number | null): string {
   if (used === null) return max === null ? 'No limit' : `Up to ${max}`;
@@ -46,6 +47,10 @@ export function PlanCard() {
         </div>
       </dl>
       <p className="muted small">Status: {STATUS_LABEL[ent.status]}. To change your plan or renew, contact Overseer.</p>
+      <details className="plan-compare">
+        <summary>See all plans</summary>
+        <PlanComparison currentCode={ent.planCode} />
+      </details>
     </section>
   );
 }
