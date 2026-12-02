@@ -1,5 +1,6 @@
 import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
+import { P } from '../auth/permissions';
 import { PlanCard } from '../components/PlanCard';
 import { ChangePasswordForm } from '../components/ChangePasswordForm';
 import { PinForm } from '../components/PinForm';
@@ -30,10 +31,10 @@ type TabId = 'customization' | 'notifications' | 'security' | 'plans';
 
 export function SettingsPage() {
   const { pref, choose } = useTheme();
-  const { hasAnyRole } = useAuth();
+  const { can } = useAuth();
   const [params, setParams] = useSearchParams();
 
-  const canManageChurch = hasAnyRole('Admin', 'Pastor');
+  const canManageChurch = can(P.churchProfile);
   const tabs: { id: TabId; label: string }[] = [
     { id: 'customization', label: 'Customization' },
     { id: 'notifications', label: 'Notifications' },

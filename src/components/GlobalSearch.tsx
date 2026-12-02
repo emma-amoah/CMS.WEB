@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../api/client';
 import type { Member, Ministry, Paged } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
+import { P } from '../auth/permissions';
 import { Icon } from './Icons';
 
 interface PageLink {
@@ -23,12 +24,12 @@ const MIN_LENGTH = 2;
  * (their `search` filter), and matches page names here, so no extra server code is needed.
  */
 export function GlobalSearch({ pages }: { pages: PageLink[] }) {
-  const { hasAnyRole } = useAuth();
+  const { can } = useAuth();
   const navigate = useNavigate();
   const listId = useId();
   const box = useRef<HTMLDivElement>(null);
   const latest = useRef(0);
-  const canSeeMembers = hasAnyRole('Admin', 'Pastor');
+  const canSeeMembers = can(P.membersView);
 
   const [text, setText] = useState('');
   const [open, setOpen] = useState(false);

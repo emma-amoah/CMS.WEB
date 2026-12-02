@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { api } from '../api/client';
 import type { Dashboard } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
+import { P } from '../auth/permissions';
 import { ErrorBanner, Spinner } from '../components/Feedback';
 import { firstName, greetingFor } from '../utils/greeting';
 import { useAsync } from '../hooks/useAsync';
@@ -13,16 +14,17 @@ import { GivingTab } from './dashboard/GivingTab';
 type TabId = 'desk' | 'congregation' | 'attendance' | 'giving';
 
 export function DashboardPage() {
-  const { user, hasAnyRole } = useAuth();
+  const { user, can } = useAuth();
   const { data, error, loading, reload } = useAsync(() => api.get<Dashboard>('/reports/dashboard'), []);
-  const isFinance = hasAnyRole('Admin', 'Treasurer');
-  const [tab, setTab] = useState<TabId>(hasAnyRole('Treasurer') && !hasAnyRole('Admin') ? 'desk' : 'congregation');
+  const isFinance = can(P.givingManage);
+  // The treasurer's desk comes first for someone who handles the money but not the congregation
+  const [tab, setTab] = useState<TabId>(isFinance && !can(P.membersView) ? 'desk' : 'congregation');
   const [refresh, setRefresh] = useState(0);
 
   const tabs: { id: TabId; label: string }[] = [
     ...(isFinance ? [{ id: 'desk' as const, label: 'Treasurer desk' }] : []),
     { id: 'congregation', label: 'Congregation' },
-    ...(hasAnyRole('Admin', 'Pastor') ? [{ id: 'attendance' as const, label: 'Attendance' }] : []),
+    ...(can(P.reportsAttendance) ? [{ id: 'attendance' as const, label: 'Attendance' }] : []),
     { id: 'giving', label: 'Giving' }
   ];
 

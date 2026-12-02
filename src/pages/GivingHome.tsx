@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useAuth } from '../auth/AuthContext';
+import { P } from '../auth/permissions';
 import { DateRangeBar } from '../components/DateRangeBar';
 import { ErrorBanner } from '../components/Feedback';
 import { GivingSummarySection } from '../components/GivingSummarySection';
@@ -32,6 +33,6 @@ function GivingTotalsPage() {
 }
 
 export function GivingHome() {
-  const { hasAnyRole } = useAuth();
-  return hasAnyRole('Admin', 'Treasurer') ? <GivingPage /> : <GivingTotalsPage />;
+  const { can } = useAuth();
+  return can(P.givingManage) ? <GivingPage /> : <GivingTotalsPage />;
 }

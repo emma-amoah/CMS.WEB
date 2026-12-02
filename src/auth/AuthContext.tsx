@@ -14,6 +14,7 @@ import {
   setSessionExpiredHandler
 } from '../api/client';
 import type { AuthResponse, RoleName, User } from '../api/types';
+import type { Permission } from './permissions';
 
 interface AuthContextValue {
   user: User | null;
@@ -22,6 +23,8 @@ interface AuthContextValue {
   login: (email: string, password: string, churchCode?: string) => Promise<void>;
   logout: () => Promise<void>;
   hasAnyRole: (...roles: RoleName[]) => boolean;
+  /** true when the person's role allows at least one of these abilities (what the API enforces on each request). */
+  can: (...permissions: Permission[]) => boolean;
   /** true when the person was away and must enter their PIN to continue */
   locked: boolean;
   /** Continues the same session with the PIN. Throws ApiError when the PIN is wrong. */
@@ -153,9 +156,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [user]
   );
 
+  const can = useCallback(
+    (...permissions: Permission[]) => !!user?.permissions && permissions.some((p) => user.permissions!.includes(p)),
+    [user]
+  );
+
   const value = useMemo(
-    () => ({ user, loading, login, logout, hasAnyRole, locked, unlock, leaveLock, updateUser, notice }),
-    [user, loading, login, logout, hasAnyRole, locked, unlock, leaveLock, updateUser, notice]
+    () => ({ user, loading, login, logout, hasAnyRole, can, locked, unlock, leaveLock, updateUser, notice }),
+    [user, loading, login, logout, hasAnyRole, can, locked, unlock, leaveLock, updateUser, notice]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

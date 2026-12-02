@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ApiError, api } from '../api/client';
 import type { GivingBatch, GivingRecord, GivingType, Paged } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
+import { P } from '../auth/permissions';
 import { ErrorBanner, Spinner } from '../components/Feedback';
 import { Field } from '../components/Field';
 import { Pagination } from '../components/Pagination';
@@ -24,7 +25,7 @@ export function BatchDetailPage() {
   const { toast, confirm, askReason } = useFeedback();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { hasAnyRole } = useAuth();
+  const { can } = useAuth();
 
   const [page, setPage] = useState(1);
   const [editing, setEditing] = useState<GivingRecord | null>(null);
@@ -56,13 +57,13 @@ export function BatchDetailPage() {
   if (!b) return null;
 
   const isOpen = b.status === 'Open';
-  const isAdmin = hasAnyRole('Admin');
+  const canReopen = can(P.givingReopen);
   const expired = !!b.closedAt && Date.now() - closedTime(b.closedAt) > REOPEN_WINDOW_MS;
   // Why Reopen is unavailable (null = allowed). The API will enforce the same rules later.
   const reopenBlocked = b.isBanked
     ? 'This batch is marked as banked. Remove the banked mark before reopening it.'
-    : !isAdmin
-    ? 'Forbidden: only an administrator can reopen a closed batch.'
+    : !canReopen
+    ? 'Forbidden: your role is not allowed to reopen a closed batch.'
     : expired
       ? 'Forbidden: a batch cannot be reopened more than an hour after it was closed.'
       : null;
@@ -161,7 +162,7 @@ export function BatchDetailPage() {
           Banked on {formatDate(b.bankedOn)}
           {b.bankedReference ? ` · ref ${b.bankedReference}` : ''}
           {b.bankedByName ? ` · by ${b.bankedByName}` : ''}
-          {isAdmin && (
+          {canReopen && (
             <button type="button" className="btn" style={{ marginLeft: '0.75rem' }} onClick={unbank}>
               Remove mark
             </button>

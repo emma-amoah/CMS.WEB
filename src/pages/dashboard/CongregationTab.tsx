@@ -1,8 +1,9 @@
 import { Link } from 'react-router-dom';
 import { fetchAll } from '../../api/fetchAll';
 import { api } from '../../api/client';
-import type { ChurchEvent, Dashboard, Ministry, RoleName, Trends } from '../../api/types';
+import type { ChurchEvent, Dashboard, Ministry, Trends } from '../../api/types';
 import { useAuth } from '../../auth/AuthContext';
+import { P, type Permission } from '../../auth/permissions';
 import { Donut, BarList } from '../../components/charts';
 import { ErrorBanner, Spinner } from '../../components/Feedback';
 import { Icon, type IconName } from '../../components/Icons';
@@ -16,16 +17,16 @@ interface QuickAction {
   icon: IconName;
   title: string;
   sub: string;
-  roles?: RoleName[];
+  can?: Permission[];
 }
 
 const ACTIONS: QuickAction[] = [
-  { to: '/members/new', icon: 'userPlus', title: 'Add a member', sub: 'Register someone new', roles: ['Admin', 'Pastor'] },
-  { to: '/gatherings', icon: 'attendance', title: 'Gatherings', sub: 'Record who came', roles: ['Admin', 'Pastor'] },
-  { to: '/giving', icon: 'giving', title: 'Giving', sub: 'Batches and contributions' },
+  { to: '/members/new', icon: 'userPlus', title: 'Add a member', sub: 'Register someone new', can: [P.membersEdit] },
+  { to: '/gatherings', icon: 'attendance', title: 'Gatherings', sub: 'Record who came', can: [P.attendanceManage] },
+  { to: '/giving', icon: 'giving', title: 'Giving', sub: 'Batches and contributions', can: [P.givingManage, P.reportsView] },
   { to: '/calendar', icon: 'calendar', title: 'Church calendar', sub: 'Upcoming events' },
-  { to: '/reports', icon: 'reports', title: 'Reports', sub: 'Attendance and giving totals' },
-  { to: '/messages', icon: 'message', title: 'Text members', sub: 'Reminders and follow-ups', roles: ['Admin'] }
+  { to: '/reports', icon: 'reports', title: 'Reports', sub: 'Attendance and giving totals', can: [P.reportsView, P.reportsAttendance] },
+  { to: '/messages', icon: 'message', title: 'Text members', sub: 'Reminders and follow-ups', can: [P.smsSend] }
 ];
 
 function EventsPanel() {
@@ -99,8 +100,8 @@ function MinistriesPanel() {
 }
 
 export function CongregationTab({ data }: { data: Dashboard }) {
-  const { hasAnyRole } = useAuth();
-  const actions = ACTIONS.filter((a) => !a.roles || hasAnyRole(...a.roles));
+  const { can } = useAuth();
+  const actions = ACTIONS.filter((a) => !a.can || can(...a.can));
   const people = data.activeMembers + data.visitors;
 
   // Trend lines are optional: if the API has no /reports/trends yet, the cards simply show without them

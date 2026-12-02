@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { api } from '../api/client';
 import { MEMBERSHIP_STATUSES, type Member, type Paged } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
+import { P } from '../auth/permissions';
 import { ErrorBanner, Spinner } from '../components/Feedback';
 import { Pagination } from '../components/Pagination';
 import { useAsync } from '../hooks/useAsync';
@@ -13,8 +14,9 @@ const PAGE_SIZE = 20;
 
 export function MembersPage() {
   const { toast, confirm } = useFeedback();
-  const { user, hasAnyRole } = useAuth();
-  const isAdmin = hasAnyRole('Admin');
+  const { user, can } = useAuth();
+  const canRestore = can(P.membersAdmin);
+  const canEdit = can(P.membersEdit);
 
   const [searchText, setSearchText] = useState('');
   const [search, setSearch] = useState('');
@@ -73,14 +75,16 @@ export function MembersPage() {
     <>
       <header className="page-header">
         <h1>Members</h1>
-        <div className="row-actions">
-          <Link to="/members/import" className="btn">
-            Import CSV
-          </Link>
-          <Link to="/members/new" className="btn btn-primary">
-            Add member
-          </Link>
-        </div>
+        {canEdit && (
+          <div className="row-actions">
+            <Link to="/members/import" className="btn">
+              Import CSV
+            </Link>
+            <Link to="/members/new" className="btn btn-primary">
+              Add member
+            </Link>
+          </div>
+        )}
       </header>
 
       <div className="toolbar">
@@ -158,17 +162,19 @@ export function MembersPage() {
                       <td>{m.householdName ?? ''}</td>
                       <td>{formatDate(m.joinDate)}</td>
                       <td className="row-actions">
-                        <Link to={`/members/${m.id}/edit`} className="btn btn-small">
-                          Edit
-                        </Link>
+                        {canEdit && (
+                          <Link to={`/members/${m.id}/edit`} className="btn btn-small">
+                            Edit
+                          </Link>
+                        )}
                         {m.isArchived ? (
-                          isAdmin && (
+                          canRestore && (
                             <button type="button" className="btn btn-small" onClick={() => restore(m)}>
                               Restore
                             </button>
                           )
                         ) : (
-                          !isSelf(m) && (
+                          canEdit && !isSelf(m) && (
                             <button type="button" className="btn btn-small btn-danger-outline" onClick={() => archive(m)}>
                               Archive
                             </button>

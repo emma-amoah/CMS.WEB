@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { api } from '../api/client';
 import type { AttendanceSummary } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
+import { P } from '../auth/permissions';
 import { ColumnChart, PALETTE } from '../components/charts';
 import { DateRangeBar } from '../components/DateRangeBar';
 import { ErrorBanner, Spinner } from '../components/Feedback';
@@ -22,9 +23,9 @@ function shortDay(value: string): string {
 }
 
 export function ReportsPage() {
-  const { hasAnyRole } = useAuth();
-  const canSeeAttendance = hasAnyRole('Admin', 'Pastor');
-  const canSeeGiving = hasAnyRole('Admin', 'Pastor', 'Treasurer');
+  const { can } = useAuth();
+  const canSeeAttendance = can(P.reportsAttendance);
+  const canSeeGiving = can(P.reportsView);
 
   const [from, setFrom] = useState(daysAgo(90));
   const [to, setTo] = useState(isoDate(new Date()));

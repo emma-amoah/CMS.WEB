@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import type { RoleName } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
+import { P } from '../auth/permissions';
+import type { Permission } from '../auth/permissions';
 import { ErrorBoundary } from './ErrorBoundary';
 import { SubscriptionBanner } from './SubscriptionBanner';
 import { SidebarBrand } from '../branding/BrandLogo';
@@ -28,54 +30,56 @@ interface NavEntry {
   label: string;
   icon: IconName;
   end?: boolean;
-  /** omitted = every signed-in user */
-  roles?: RoleName[];
-  /** hidden for anyone with one of these roles (staff have the dashboard instead of the member home) */
+  /** omitted = every signed-in user; otherwise the person's role must allow at least one of these abilities */
+  can?: Permission[];
+  /** hidden for these roles (the platform operator has no member home) */
   hideFor?: RoleName[];
+  /** hidden when the role allows one of these (people with the dashboard do not need the member home) */
+  hideWhenCan?: Permission[];
 }
 
 // The API enforces the same rules; this only decides what to show
 const NAV: NavEntry[] = [
-  { to: '/', label: 'Home', icon: 'house', end: true, hideFor: ['Admin', 'Pastor', 'Treasurer', 'SuperAdmin'] },
+  { to: '/', label: 'Home', icon: 'house', end: true, hideFor: ['SuperAdmin'], hideWhenCan: [P.reportsView] },
   {
     to: '/',
     label: 'Dashboard',
     icon: 'dashboard',
     end: true,
-    roles: ['Admin', 'Pastor', 'Treasurer']
+    can: [P.reportsView]
   },
   {
     to: '/members',
     label: 'Members',
     icon: 'members',
-    roles: ['Admin', 'Pastor']
+    can: [P.membersView]
   },
   {
     to: '/gatherings',
     label: 'Attendance',
     icon: 'attendance',
-    roles: ['Admin', 'Pastor']
+    can: [P.attendanceManage]
   },
   {
     to: '/giving',
     label: 'Giving',
     icon: 'giving',
-    roles: ['Admin', 'Pastor', 'Treasurer']
+    can: [P.givingManage, P.reportsView]
   },
   {
     to: '/reports',
     label: 'Reports',
     icon: 'reports',
-    roles: ['Admin', 'Pastor', 'Treasurer']
+    can: [P.reportsView, P.reportsAttendance]
   },
   { to: '/give', label: 'Give', icon: 'giving' },
   { to: '/calendar', label: 'Calendar', icon: 'calendar' },
   { to: '/bible', label: 'Bible', icon: 'book' },
-  { to: '/notes', label: 'Notes', icon: 'edit', roles: ['Pastor'] },
+  { to: '/notes', label: 'Notes', icon: 'edit', can: [P.pastorNotesUse] },
   { to: '/ministries', label: 'Ministries', icon: 'ministries' },
-  { to: '/messages', label: 'Messages', icon: 'message', roles: ['Admin'] },
-  { to: '/users', label: 'Users', icon: 'users', roles: ['Admin'] },
-  { to: '/roles', label: 'Roles', icon: 'key', roles: ['Admin'] }
+  { to: '/messages', label: 'Messages', icon: 'message', can: [P.smsSend] },
+  { to: '/users', label: 'Users', icon: 'users', can: [P.usersManage] },
+  { to: '/roles', label: 'Roles', icon: 'key', can: [P.rolesManage] }
 ];
 
 function initials(name: string): string {
@@ -91,7 +95,7 @@ function initials(name: string): string {
 
 export function Layout() {
   const location = useLocation();
-  const { user, hasAnyRole } = useAuth();
+  const { user, hasAnyRole, can } = useAuth();
   const photo = useMyPhoto();
 
   const [collapsed, setCollapsed] = useState(readCollapsed);
@@ -109,7 +113,12 @@ export function Layout() {
   }
 
   const linkClass = ({ isActive }: { isActive: boolean }) => `nav-link${isActive ? ' active' : ''}`;
-  const visible = NAV.filter((item) => (!item.roles || hasAnyRole(...item.roles)) && !(item.hideFor && hasAnyRole(...item.hideFor)));
+  const visible = NAV.filter(
+    (item) =>
+      (!item.can || can(...item.can)) &&
+      !(item.hideFor && hasAnyRole(...item.hideFor)) &&
+      !(item.hideWhenCan && can(...item.hideWhenCan))
+  );
   // When the labels are hidden, the tooltip carries the name
   const tip = (label: string) => (collapsed ? label : undefined);
 
@@ -130,7 +139,7 @@ export function Layout() {
         <div className="sidebar-footer">
           <div className="sidebar-user">
             <div className="user-name">{user?.fullName}</div>
-            <div className="small muted">{user?.roles.join(', ')}</div>
+            <div className="small muted">{user?.roleName ?? user?.roles.join(', ')}</div>
           </div>
           <div className="user-initials" title={user?.fullName} aria-hidden="true">
             {photo ? <img src={photo} alt="" /> : initials(user?.fullName ?? '')}
