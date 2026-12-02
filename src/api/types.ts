@@ -423,6 +423,8 @@ export interface SmsStatus {
   remainingThisMonth: number | null;
   /** Prepaid text credit (message parts) that covers texts beyond the plan's monthly limit. */
   walletCredits: number;
+  /** The credit level at or below which the church is warned. */
+  lowCreditWarning?: number;
 }
 
 export interface SmsCreditEntry {
