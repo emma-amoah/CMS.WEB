@@ -2,11 +2,12 @@ import { useEffect, useState } from 'react';
 import { useFeedback } from '../feedback/FeedbackProvider';
 import { Link } from 'react-router-dom';
 import { api } from '../api/client';
-import { ROLE_NAMES, type Paged, type RoleName, type User } from '../api/types';
+import { ROLE_NAMES, type Paged, type User } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
 import { ErrorBanner, Spinner } from '../components/Feedback';
 import { Pagination } from '../components/Pagination';
 import { useAsync } from '../hooks/useAsync';
+import { useRoles } from '../hooks/useRoles';
 import { formatDate } from '../format';
 
 const PAGE_SIZE = 20;
@@ -19,6 +20,9 @@ export function UsersPage() {
   const [search, setSearch] = useState('');
   const [role, setRole] = useState('');
   const [page, setPage] = useState(1);
+  const roles = useRoles();
+  // Falls back to the four built-in names if the roles cannot be loaded
+  const roleNames = roles.data?.map((r) => r.name) ?? [...ROLE_NAMES];
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -49,7 +53,7 @@ export function UsersPage() {
     }
   }
 
-  function changeRole(u: User, newRole: RoleName) {
+  function changeRole(u: User, newRole: string) {
     void run(() => api.put(`/users/${u.id}/role`, { role: newRole }), `${u.fullName} is now ${newRole}.`);
   }
 
@@ -87,7 +91,7 @@ export function UsersPage() {
           }}
         >
           <option value="">All roles</option>
-          {ROLE_NAMES.map((r) => (
+          {roleNames.map((r) => (
             <option key={r}>{r}</option>
           ))}
         </select>
@@ -132,12 +136,12 @@ export function UsersPage() {
                         <td>
                           <select
                             aria-label={`Role of ${u.fullName}`}
-                            value={u.roles[0] ?? 'Member'}
+                            value={u.roleName ?? u.roles[0] ?? 'Member'}
                             disabled={isMe}
                             title={isMe ? 'You cannot change your own role' : undefined}
-                            onChange={(e) => changeRole(u, e.target.value as RoleName)}
+                            onChange={(e) => changeRole(u, e.target.value)}
                           >
-                            {ROLE_NAMES.map((r) => (
+                            {roleNames.map((r) => (
                               <option key={r}>{r}</option>
                             ))}
                           </select>

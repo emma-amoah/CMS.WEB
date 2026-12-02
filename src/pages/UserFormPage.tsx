@@ -3,6 +3,7 @@ import { useFeedback } from '../feedback/FeedbackProvider';
 import { Link, useNavigate } from 'react-router-dom';
 import { ApiError, api } from '../api/client';
 import { ROLE_NAMES, type Member, type MemberLookup, type User } from '../api/types';
+import { useRoles } from '../hooks/useRoles';
 import { ErrorBanner } from '../components/Feedback';
 import { Field } from '../components/Field';
 import { MemberPicker } from '../components/MemberPicker';
@@ -14,6 +15,8 @@ export function UserFormPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [role, setRole] = useState('Member');
+  const roles = useRoles();
+  const roleOptions = roles.data ?? [...ROLE_NAMES].map((name) => ({ id: name, name, description: null }));
   const [member, setMember] = useState<MemberLookup | null>(null);
   const [memberNote, setMemberNote] = useState<string | null>(null);
   const [error, setError] = useState<Error | null>(null);
@@ -129,10 +132,13 @@ export function UserFormPage() {
           </Field>
           <Field label="Role" htmlFor="role" required errors={fieldErrors.role}>
             <select id="role" value={role} onChange={(e) => setRole(e.target.value)}>
-              {ROLE_NAMES.map((r) => (
-                <option key={r}>{r}</option>
+              {roleOptions.map((r) => (
+                <option key={r.id}>{r.name}</option>
               ))}
             </select>
+            {roleOptions.find((r) => r.name === role)?.description && (
+              <p className="muted small">{roleOptions.find((r) => r.name === role)?.description}</p>
+            )}
           </Field>
 
           <div className="form-actions">

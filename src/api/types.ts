@@ -31,6 +31,28 @@ export interface User {
   /** quick-unlock PIN: whether one is set, and whether this role must set one */
   hasPin: boolean;
   mustSetPin: boolean;
+  /** The church role this account holds (built-in or made by the church) and what it allows. */
+  roleId?: string | null;
+  roleName?: string | null;
+  permissions?: string[];
+}
+
+/** A role of the church: a named set of abilities. */
+export interface ChurchRole {
+  id: string;
+  name: string;
+  description: string | null;
+  /** Admin, Pastor, Treasurer and Member: abilities can change, name and existence cannot. */
+  isSystem: boolean;
+  permissions: string[];
+  userCount: number;
+}
+
+export interface PermissionInfo {
+  key: string;
+  group: string;
+  label: string;
+  description: string;
 }
 
 export interface AuthResponse {
