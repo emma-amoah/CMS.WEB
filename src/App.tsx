@@ -19,6 +19,7 @@ import { MinistriesPage } from "./pages/MinistriesPage";
 import { MinistryDetailPage } from "./pages/MinistryDetailPage";
 import { MinistryFormPage } from "./pages/MinistryFormPage";
 import { UserFormPage } from "./pages/UserFormPage";
+import { P } from './auth/permissions';
 import { RolesPage } from './pages/RolesPage';
 import { UsersPage } from "./pages/UsersPage";
 import { SettingsPage } from "./pages/SettingsPage";
@@ -51,11 +52,12 @@ import { ActivityPage } from "./platform/ActivityPage";
 const NotesPage = lazy(() => import("./pages/NotesPage").then((m) => ({ default: m.NotesPage })));
 const NoteEditorPage = lazy(() => import("./pages/NoteEditorPage").then((m) => ({ default: m.NoteEditorPage })));
 
-/** Staff land on the dashboard; everyone else gets the member home page. */
+/** People who may see the church reports land on the dashboard; everyone else gets the member home page. */
 function Home() {
-  const { hasAnyRole } = useAuth();
+  const { hasAnyRole, can } = useAuth();
   if (hasAnyRole("SuperAdmin")) return <Navigate to="/platform" replace />;
-  return hasAnyRole("Admin", "Pastor", "Treasurer") ? (
+  // The dashboard is built from the church reports
+  return can(P.reportsView) ? (
     <DashboardPage />
   ) : (
     <MemberHomePage />
@@ -99,12 +101,16 @@ export function App() {
             <Route index element={<Home />} />
             <Route path="me" element={<MyProfilePage />} />
 
-            <Route element={<RequireAuth roles={["Admin", "Pastor"]} />}>
+            <Route element={<RequireAuth can={[P.membersView]} />}>
               <Route path="members" element={<MembersPage />} />
+              <Route path="members/:id" element={<MemberDetailPage />} />
+            </Route>
+            <Route element={<RequireAuth can={[P.membersEdit]} />}>
               <Route path="members/new" element={<MemberFormPage />} />
               <Route path="members/import" element={<MemberImportPage />} />
-              <Route path="members/:id" element={<MemberDetailPage />} />
               <Route path="members/:id/edit" element={<MemberFormPage />} />
+            </Route>
+            <Route element={<RequireAuth can={[P.attendanceManage]} />}>
               <Route path="gatherings" element={<GatheringsPage />} />
               <Route path="gatherings/new" element={<GatheringFormPage />} />
               <Route
@@ -115,6 +121,8 @@ export function App() {
                 path="gatherings/:id/edit"
                 element={<GatheringFormPage />}
               />
+            </Route>
+            <Route element={<RequireAuth can={[P.ministriesManage]} />}>
               <Route path="ministries/new" element={<MinistryFormPage />} />
               <Route
                 path="ministries/:id/edit"
@@ -128,8 +136,8 @@ export function App() {
             <Route path="calendar" element={<CalendarPage />} />
             <Route path="bible" element={<BiblePage />} />
 
-            {/* The pastor's private notepad: Pastor only (Admin is not let in), loaded on demand because of the editor */}
-            <Route element={<RequireAuth roles={["Pastor"]} />}>
+            {/* The private notepad: only roles with the pastoral notes ability (Pastor by default, not Admin), loaded on demand because of the editor */}
+            <Route element={<RequireAuth can={[P.pastorNotesUse]} />}>
               <Route path="notes" element={<Suspense fallback={<Spinner />}><NotesPage /></Suspense>} />
               <Route path="notes/:id" element={<Suspense fallback={<Spinner />}><NoteEditorPage /></Suspense>} />
             </Route>
@@ -138,7 +146,7 @@ export function App() {
               element={<Navigate to="/settings" replace />}
             />
 
-            <Route element={<RequireAuth roles={["Admin", "Treasurer"]} />}>
+            <Route element={<RequireAuth can={[P.givingManage]} />}>
               <Route path="giving/types" element={<GivingTypesPage />} />
               <Route path="giving/claims" element={<GiftClaimsPage />} />
               <Route path="giving/batches/new" element={<BatchFormPage />} />
@@ -150,19 +158,27 @@ export function App() {
             </Route>
 
             <Route
-              element={<RequireAuth roles={["Admin", "Pastor", "Treasurer"]} />}
+              element={<RequireAuth can={[P.givingManage, P.reportsView]} />}
             >
               <Route path="giving" element={<GivingHome />} />
+            </Route>
+            <Route
+              element={<RequireAuth can={[P.reportsView, P.reportsAttendance]} />}
+            >
               <Route path="reports" element={<ReportsPage />} />
             </Route>
 
             <Route path="ministries" element={<MinistriesPage />} />
             <Route path="ministries/:id" element={<MinistryDetailPage />} />
 
-            <Route element={<RequireAuth roles={["Admin"]} />}>
+            <Route element={<RequireAuth can={[P.usersManage]} />}>
               <Route path="users" element={<UsersPage />} />
               <Route path="users/new" element={<UserFormPage />} />
+            </Route>
+            <Route element={<RequireAuth can={[P.rolesManage]} />}>
               <Route path="roles" element={<RolesPage />} />
+            </Route>
+            <Route element={<RequireAuth can={[P.smsSend]} />}>
               <Route path="messages" element={<MessagesPage />} />
               <Route path="messages/:id" element={<MessageDetailPage />} />
             </Route>

@@ -11,6 +11,7 @@ import {
   type Paged
 } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
+import { P } from '../auth/permissions';
 import { ErrorBanner, Spinner } from '../components/Feedback';
 import { Pagination } from '../components/Pagination';
 import { useAsync } from '../hooks/useAsync';
@@ -22,8 +23,8 @@ export function MinistryDetailPage() {
   const { toast, confirm } = useFeedback();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { hasAnyRole } = useAuth();
-  const isStaff = hasAnyRole('Admin', 'Pastor');
+  const { can } = useAuth();
+  const isStaff = can(P.ministriesManage);
 
   const ministry = useAsync(() => api.get<Ministry>(`/ministries/${id}`), [id]);
 

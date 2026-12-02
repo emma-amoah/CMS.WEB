@@ -5,6 +5,7 @@ import { ErrorBanner, Spinner } from '../components/Feedback';
 import { LinkUserPanel } from '../components/LinkUserPanel';
 import { MemberPhoto } from '../components/MemberPhoto';
 import { useAuth } from '../auth/AuthContext';
+import { P } from '../auth/permissions';
 import { useAsync } from '../hooks/useAsync';
 import { formatDate, formatDateTime } from '../format';
 
@@ -19,7 +20,7 @@ function Row({ label, value }: { label: string; value: string | null | undefined
 
 export function MemberDetailPage() {
   const { id } = useParams<{ id: string }>();
-  const { hasAnyRole } = useAuth();
+  const { can } = useAuth();
   const { data: m, error, loading, reload } = useAsync(() => api.get<Member>(`/members/${id}`), [id]);
 
   if (loading && !m) return <Spinner />;
@@ -35,9 +36,11 @@ export function MemberDetailPage() {
           </Link>
           <h1>{m.fullName}</h1>
         </div>
-        <Link to={`/members/${m.id}/edit`} className="btn btn-primary">
-          Edit
-        </Link>
+        {can(P.membersEdit) && (
+          <Link to={`/members/${m.id}/edit`} className="btn btn-primary">
+            Edit
+          </Link>
+        )}
       </header>
 
       {m.isArchived && <div className="banner banner-warning">This member is archived.</div>}
@@ -45,9 +48,9 @@ export function MemberDetailPage() {
       <div className="detail-layout">
         <div className="side-stack">
           <div className="card">
-            <MemberPhoto basePath={`/members/${m.id}`} name={m.fullName} hasPhoto={m.hasPhoto} canEdit onChanged={reload} />
+            <MemberPhoto basePath={`/members/${m.id}`} name={m.fullName} hasPhoto={m.hasPhoto} canEdit={can(P.membersEdit)} onChanged={reload} />
           </div>
-          {hasAnyRole('Admin') && <LinkUserPanel member={m} onChanged={reload} />}
+          {can(P.membersAdmin) && <LinkUserPanel member={m} onChanged={reload} />}
         </div>
 
         <div className="card">

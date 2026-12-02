@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../api/client';
 import type { Ministry, MinistryKind, Paged } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
+import { P } from '../auth/permissions';
 import { ErrorBanner, Spinner } from '../components/Feedback';
 import { Pagination } from '../components/Pagination';
 import { useAsync } from '../hooks/useAsync';
@@ -10,8 +11,8 @@ import { useAsync } from '../hooks/useAsync';
 const PAGE_SIZE = 20;
 
 export function MinistriesPage() {
-  const { hasAnyRole } = useAuth();
-  const isStaff = hasAnyRole('Admin', 'Pastor');
+  const { can } = useAuth();
+  const isStaff = can(P.ministriesManage);
 
   const [searchText, setSearchText] = useState('');
   const [search, setSearch] = useState('');

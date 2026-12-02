@@ -4,6 +4,7 @@ import { api } from '../api/client';
 import { fetchAll } from '../api/fetchAll';
 import type { ChurchEvent } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
+import { P } from '../auth/permissions';
 import { EventForm } from '../components/EventForm';
 import { ErrorBanner, Spinner } from '../components/Feedback';
 import { useAsync } from '../hooks/useAsync';
@@ -35,8 +36,8 @@ type Panel = { mode: 'view' } | { mode: 'new' } | { mode: 'edit'; event: ChurchE
 /** The church calendar: everyone can read it; Admin and Pastor add, edit and delete events. */
 export function CalendarPage() {
   const { toast, confirm } = useFeedback();
-  const { hasAnyRole } = useAuth();
-  const canEdit = hasAnyRole('Admin', 'Pastor');
+  const { can } = useAuth();
+  const canEdit = can(P.eventsManage);
 
   const today = new Date();
   const todayIso = isoDate(today);

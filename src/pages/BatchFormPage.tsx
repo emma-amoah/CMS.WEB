@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ApiError, api } from '../api/client';
 import type { Gathering, GivingBatch, GivingBatchInput, Paged } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
+import { P } from '../auth/permissions';
 import { ErrorBanner, Spinner } from '../components/Feedback';
 import { Field } from '../components/Field';
 import { useAsync } from '../hooks/useAsync';
@@ -14,12 +15,12 @@ export function BatchFormPage() {
   const { id } = useParams<{ id: string }>();
   const isEdit = !!id;
   const navigate = useNavigate();
-  const { hasAnyRole } = useAuth();
+  const { can } = useAuth();
 
   const existing = useAsync(() => (id ? api.get<GivingBatch>(`/giving/batches/${id}`) : Promise.resolve(undefined)), [id]);
 
-  // Only Admin and Pastor may list gatherings, so the Treasurer simply keeps whatever link a batch already has
-  const canPickGathering = hasAnyRole('Admin');
+  // Only roles that take attendance may list gatherings; anyone else simply keeps whatever link a batch already has
+  const canPickGathering = can(P.attendanceManage);
   const gatherings = useAsync(
     () => (canPickGathering ? api.get<Paged<Gathering>>('/gatherings', { pageSize: 50 }) : Promise.resolve(undefined)),
     [canPickGathering]
