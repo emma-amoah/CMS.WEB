@@ -463,6 +463,29 @@ export interface SmsWallet {
   entries: SmsCreditEntry[];
 }
 
+export interface SmsPackInfo {
+  id: string;
+  credits: number;
+  price: number;
+  pricePerText: number;
+}
+
+export interface SmsPacks {
+  enabled: boolean;
+  packs: SmsPackInfo[];
+}
+
+export interface SmsPurchaseStarted {
+  reference: string;
+  paymentUrl: string;
+}
+
+export interface SmsPurchaseResult {
+  reference: string;
+  status: 'Pending' | 'Paid' | 'Failed';
+  credits: number;
+}
+
 export interface SmsAudience {
   kind: SmsAudienceKind;
   ministryId?: string | null;
