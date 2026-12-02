@@ -20,6 +20,8 @@ import { MinistryDetailPage } from "./pages/MinistryDetailPage";
 import { MinistryFormPage } from "./pages/MinistryFormPage";
 import { UserFormPage } from "./pages/UserFormPage";
 import { P } from './auth/permissions';
+import { SignupPage } from './pages/SignupPage';
+import { VerifyEmailPage } from './pages/VerifyEmailPage';
 import { RolesPage } from './pages/RolesPage';
 import { UsersPage } from "./pages/UsersPage";
 import { SettingsPage } from "./pages/SettingsPage";
@@ -79,6 +81,8 @@ export function App() {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
+      <Route path="/signup" element={<SignupPage />} />
+      <Route path="/verify-email" element={<VerifyEmailPage />} />
       <Route path="/terms" element={<TermsPage />} />
       <Route path="/privacy" element={<PrivacyPage />} />
       <Route path="/refunds" element={<RefundsPage />} />

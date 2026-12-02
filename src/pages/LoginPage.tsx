@@ -4,12 +4,14 @@ import { useAuth } from '../auth/AuthContext';
 import { LoginIcon } from '../auth/LoginIcons';
 import { getStoredChurchCode, MULTI_TENANT, PRODUCT_NAME, storeChurchCode } from '../branding/BrandingContext';
 import { ThemeToggle } from '../components/ThemeToggle';
-import { ApiError } from '../api/client';
+import { ApiError, api } from '../api/client';
 import { ErrorBanner, Spinner, SuccessBanner } from '../components/Feedback';
 
 /** Plain words for every way sign-in can fail. One message for a wrong email or a wrong password, so nobody can tell which accounts exist. */
 function signInMessage(err: unknown): string {
   if (err instanceof ApiError) {
+    // Two sign-in refusals that come after a correct password, so they can be explained plainly
+    if (err.status === 401 && /confirm your email|church code/i.test(err.message)) return err.message;
     if (err.status === 401 || err.status === 400) return 'Incorrect email or password. Check them and try again. After several wrong attempts, sign-in pauses for 15 minutes; "Forgot your password?" can help.';
     if (err.status === 403) return 'This account cannot sign in. Contact your church administrator.';
     if (err.status === 429) return 'Too many attempts. Please wait a minute and try again.';
@@ -32,10 +34,22 @@ export function LoginPage() {
   const [error, setError] = useState<Error | null>(null);
   const [busy, setBusy] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [resent, setResent] = useState(false);
 
   if (loading) return <Spinner label="Restoring your session..." />;
   // The platform owner belongs in the back office, even if the last page was a church page.
   if (user) return <Navigate to={hasAnyRole('SuperAdmin') && !from.startsWith('/platform') ? '/platform' : from} replace />;
+
+  async function resendConfirmation() {
+    try {
+      await api.post('/signup/resend', { email: email.trim() }, false);
+    } catch {
+      // the same quiet answer whatever happens
+    }
+    setResent(true);
+  }
+
+  const unconfirmed = !!error && /confirm your email/i.test(error.message);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -65,6 +79,11 @@ export function LoginPage() {
 
         <SuccessBanner message={notice} />
         <ErrorBanner error={error} />
+        {unconfirmed && email.trim() && (
+          <p className="lg-forgot">
+            {resent ? 'If that email has an unconfirmed church, a new link is on its way.' : <button type="button" className="btn-link" onClick={() => void resendConfirmation()}>Send the confirmation link again</button>}
+          </p>
+        )}
 
         {MULTI_TENANT && (
           <div className="lg-field">
@@ -77,9 +96,8 @@ export function LoginPage() {
               autoCapitalize="none"
               autoCorrect="off"
               spellCheck={false}
-              required
               autoFocus
-              placeholder="Church code"
+              placeholder="Church code (needed for staff)"
               value={code}
               onChange={(e) => setCode(e.target.value)}
             />
@@ -138,6 +156,11 @@ export function LoginPage() {
             <LoginIcon name="arrow" />
           </span>
         </button>
+        {MULTI_TENANT && (
+          <p className="lg-signup">
+            New church? <Link to="/signup">Start your free trial</Link>
+          </p>
+        )}
       </form>
       <p className="lg-foot">{PRODUCT_NAME} &middot; Church management</p>
       <p className="lg-foot lg-legal">
