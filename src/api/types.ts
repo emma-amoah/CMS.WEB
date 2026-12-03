@@ -115,6 +115,7 @@ export interface Paged<T> {
 
 export interface Member {
   id: string;
+  memberNumber: string | null;
   firstName: string;
   otherNames: string | null;
   lastName: string;

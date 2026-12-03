@@ -55,6 +55,7 @@ export function MemberDetailPage() {
 
         <div className="card">
           <dl className="detail-list">
+            <Row label="Member ID" value={m.memberNumber} />
             <Row label="Status" value={m.membershipStatus} />
             <Row label="Gender" value={m.gender} />
             <Row label="Date of birth" value={formatDate(m.dateOfBirth)} />

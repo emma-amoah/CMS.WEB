@@ -95,7 +95,7 @@ export function MembersPage() {
       <div className="toolbar">
         <input
           type="search"
-          placeholder="Search by name, phone or email"
+          placeholder="Search by name, member ID, phone or email"
           aria-label="Search members"
           value={searchText}
           onChange={(e) => setSearchText(e.target.value)}
@@ -150,6 +150,7 @@ export function MembersPage() {
                 <thead>
                   <tr>
                     <th>Name</th>
+                    <th>Member ID</th>
                     <th>Status</th>
                     <th>Phone</th>
                     <th>Household</th>
@@ -160,7 +161,7 @@ export function MembersPage() {
                 <tbody>
                   {data.items.length === 0 && (
                     <tr>
-                      <td colSpan={6} className="empty">
+                      <td colSpan={7} className="empty">
                         No members found.
                       </td>
                     </tr>
@@ -170,6 +171,7 @@ export function MembersPage() {
                       <td>
                         <Link to={`/members/${m.id}`}>{m.fullName}</Link>
                       </td>
+                      <td className="mono">{m.memberNumber ?? ''}</td>
                       <td>
                         <span className={`badge badge-${m.membershipStatus.toLowerCase()}`}>{m.membershipStatus}</span>
                       </td>

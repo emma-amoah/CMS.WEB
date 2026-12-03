@@ -38,7 +38,7 @@ export function ChurchesPage() {
       </header>
 
       <div className="toolbar">
-        <input type="search" placeholder="Search by name, code or email" aria-label="Search churches" value={searchText} onChange={(e) => setSearchText(e.target.value)} />
+        <input type="search" placeholder="Search by name, code, email or town" aria-label="Search churches" value={searchText} onChange={(e) => setSearchText(e.target.value)} />
         <select
           aria-label="Filter by status"
           value={status}
@@ -69,6 +69,8 @@ export function ChurchesPage() {
                   <tr>
                     <th>Church</th>
                     <th>Code</th>
+                    <th>Location</th>
+                    <th>Joined</th>
                     <th>Plan</th>
                     <th>Status</th>
                     <th>Paid until</th>
@@ -78,7 +80,7 @@ export function ChurchesPage() {
                 <tbody>
                   {data.items.length === 0 && (
                     <tr>
-                      <td colSpan={6} className="empty">
+                      <td colSpan={8} className="empty">
                         No churches found.
                       </td>
                     </tr>
@@ -90,6 +92,8 @@ export function ChurchesPage() {
                         {c.isDefault && <span className="muted small"> (this database)</span>}
                       </td>
                       <td className="mono">{c.code}</td>
+                      <td>{[c.town, c.region].filter(Boolean).join(', ')}</td>
+                      <td>{formatDate(c.createdAt)}</td>
                       <td>
                         {c.planName} <span className="muted small">({c.billingCycle.toLowerCase()})</span>
                       </td>

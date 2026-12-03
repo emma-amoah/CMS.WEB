@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ApiError, api } from '../api/client';
 import { AuthBrand } from '../branding/BrandLogo';
 import { storeChurchCode } from '../branding/BrandingContext';
+import { ChurchLocationFields, EMPTY_LOCATION, locationPayload, type ChurchLocation } from '../components/ChurchLocationFields';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { ErrorBanner } from '../components/Feedback';
 import { Field } from '../components/Field';
@@ -33,12 +34,30 @@ function suggestCode(name: string): string {
     .replace(/-+$/, '');
 }
 
+/** "Christ Temple" -> "CT". The same rule as the API, which has the final say. */
+function suggestPrefix(name: string): string {
+  const words = name
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f']/g, '')
+    .toUpperCase()
+    .split(/[^A-Z]+/)
+    .filter(Boolean);
+  const meaningful = words.filter((w) => !['THE', 'OF', 'AND', 'IN', 'FOR'].includes(w));
+  if (meaningful.length >= 2) return meaningful.slice(0, 4).map((w) => w[0]).join('');
+  const one = meaningful[0] ?? words[0] ?? '';
+  return one.length >= 2 ? one.slice(0, 2) : '';
+}
+
 /** A church starts its own free trial. The back office can still create churches by hand. */
 export function SignupPage() {
   const [churchName, setChurchName] = useState('');
   const [code, setCode] = useState('');
   const [codeEdited, setCodeEdited] = useState(false);
   const [codeCheck, setCodeCheck] = useState<CodeCheck | null>(null);
+  const [location, setLocation] = useState<ChurchLocation>(EMPTY_LOCATION);
+  const [prefix, setPrefix] = useState('');
+  const [prefixEdited, setPrefixEdited] = useState(false);
+  const shownPrefix = prefixEdited ? prefix : suggestPrefix(churchName);
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -91,6 +110,11 @@ export function SignupPage() {
         {
           churchName: churchName.trim(),
           churchCode: code || null,
+          dateFounded: location.foundedOn || null,
+          region: location.region,
+          town: location.town.trim(),
+          area: locationPayload(location).area,
+          memberIdPrefix: shownPrefix || null,
           fullName: fullName.trim(),
           email: email.trim(),
           phone: phone.trim() || null,
@@ -181,6 +205,24 @@ export function SignupPage() {
               setCode(e.target.value.toLowerCase());
             }}
             aria-invalid={codeCheck ? !codeCheck.available : undefined}
+          />
+        </Field>
+        <ChurchLocationFields idPrefix="signup" value={location} onChange={setLocation} required errors={fieldErrors} dateErrorKey="dateFounded" />
+        <Field
+          label="Membership ID initials"
+          htmlFor="memberIdPrefix"
+          errors={fieldErrors.memberIdPrefix}
+          hint={`2 to 4 letters. Members get IDs like ${shownPrefix || 'CT'} 6784577. This cannot be changed later.`}
+        >
+          <input
+            id="memberIdPrefix"
+            value={shownPrefix}
+            maxLength={4}
+            autoCapitalize="characters"
+            onChange={(e) => {
+              setPrefixEdited(true);
+              setPrefix(e.target.value.toUpperCase().replace(/[^A-Z]/g, ''));
+            }}
           />
         </Field>
         <Field label="Your name" htmlFor="fullName" required errors={fieldErrors.fullName}>

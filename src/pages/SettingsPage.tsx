@@ -1,6 +1,7 @@
 import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { P } from '../auth/permissions';
+import { ChurchDetailsCard } from '../components/ChurchDetailsCard';
 import { PlanCard } from '../components/PlanCard';
 import { ChangePasswordForm } from '../components/ChangePasswordForm';
 import { PinForm } from '../components/PinForm';
@@ -27,7 +28,7 @@ const CHURCH: Option[] = [
   { value: 'crimson', label: 'Crimson Velvet', note: 'Deep burgundy and rich red on soft blush' }
 ];
 
-type TabId = 'customization' | 'notifications' | 'security' | 'plans';
+type TabId = 'customization' | 'notifications' | 'security' | 'church' | 'plans';
 
 export function SettingsPage() {
   const { pref, choose } = useTheme();
@@ -39,7 +40,7 @@ export function SettingsPage() {
     { id: 'customization', label: 'Customization' },
     { id: 'notifications', label: 'Notifications' },
     { id: 'security', label: 'Security' },
-    ...(canManageChurch ? [{ id: 'plans' as const, label: 'Plans' }] : [])
+    ...(canManageChurch ? [{ id: 'church' as const, label: 'Church' }, { id: 'plans' as const, label: 'Plans' }] : [])
   ];
   const wanted = params.get('tab');
   const tab: TabId = tabs.some((t) => t.id === wanted) ? (wanted as TabId) : 'customization';
@@ -128,6 +129,8 @@ export function SettingsPage() {
             <ChangePasswordForm />
           </>
         )}
+
+        {tab === 'church' && canManageChurch && <ChurchDetailsCard />}
 
         {tab === 'plans' && canManageChurch && <PlanCard />}
       </div>
