@@ -144,6 +144,10 @@ export function ChurchDetailPage() {
           </div>
           <dl className="plan-facts">
             <div>
+              <dt>Type</dt>
+              <dd>{c.structure === 'Branch' ? `Branch of ${c.parentDenomination}` : c.structure === 'Independent' ? 'Independent or headquarters' : '—'}</dd>
+            </div>
+            <div>
               <dt>Founded</dt>
               <dd>{c.foundedOn ? formatDate(c.foundedOn) : '—'}</dd>
             </div>
@@ -170,6 +174,14 @@ export function ChurchDetailPage() {
             <div>
               <dt>Person</dt>
               <dd>{c.contactName ?? '—'}</dd>
+            </div>
+            <div>
+              <dt>Role</dt>
+              <dd>{c.contactRole ?? '—'}</dd>
+            </div>
+            <div>
+              <dt>Authority confirmed</dt>
+              <dd>{c.authorityConfirmedAt ? formatDate(c.authorityConfirmedAt) : '—'}</dd>
             </div>
             <div>
               <dt>Email</dt>
