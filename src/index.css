@@ -4490,3 +4490,10 @@ html.theme-fade *::after {
 .lg-signup { margin: 1.1rem 0 0; text-align: center; font-size: 0.9rem; }
 .lg-signup a { font-weight: 600; text-decoration: underline; }
 .btn-link { background: none; border: 0; padding: 0; color: inherit; text-decoration: underline; cursor: pointer; font: inherit; }
+
+/* Buy text credit */
+.buy-credit h2 { margin-top: 0; }
+.buy-credit-packs { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 0.75rem; margin-top: 0.75rem; }
+.buy-credit-pack { display: flex; flex-direction: column; gap: 0.2rem; align-items: flex-start; text-align: left; padding: 0.8rem 0.9rem; background: var(--surface, #fff); color: var(--text); border: 1px solid var(--border); border-radius: 10px; cursor: pointer; font: inherit; }
+.buy-credit-pack:hover:not(:disabled) { border-color: var(--primary); }
+.buy-credit-pack:disabled { opacity: 0.6; cursor: default; }

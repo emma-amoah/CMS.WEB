@@ -19,6 +19,7 @@ import type {
 import { ErrorBanner, Spinner } from '../components/Feedback';
 import { Field } from '../components/Field';
 import { MemberPicker } from '../components/MemberPicker';
+import { BuyCreditCard } from '../components/BuyCreditCard';
 import { Pagination } from '../components/Pagination';
 import { useAsync } from '../hooks/useAsync';
 import { formatDateTime } from '../format';
@@ -212,7 +213,7 @@ function MessagesInner() {
       {creditLow && (
         <div className="banner banner-warning">
           <div>
-            Your prepaid text credit is running low: {status.data?.walletCredits} left. Ask Overseer to add more so your messages keep going out.
+            Your prepaid text credit is running low: {status.data?.walletCredits} left. Buy more below, or ask Overseer, so your messages keep going out.
           </div>
         </div>
       )}
@@ -223,6 +224,12 @@ function MessagesInner() {
           </div>
         </div>
       )}
+      <BuyCreditCard
+        onChanged={() => {
+          credit.reload();
+          status.reload();
+        }}
+      />
       {credit.data && (credit.data.credits > 0 || credit.data.entries.length > 0) && <CreditCard wallet={credit.data} />}
 
       <section className="card form sms-composer">
