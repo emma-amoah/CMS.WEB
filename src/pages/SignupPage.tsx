@@ -81,6 +81,11 @@ export function SignupPage() {
   const [resent, setResent] = useState(false);
   const fieldErrors = error instanceof ApiError ? error.fieldErrors : {};
 
+  // The message sits at the top of a long form: bring it into view
+  useEffect(() => {
+    if (error) document.querySelector('.signup-card h1')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [error]);
+
   // Until the church types its own code, follow the name
   useEffect(() => {
     if (!codeEdited) setCode(suggestCode(churchName));
@@ -222,8 +227,8 @@ export function SignupPage() {
         <Field label="Church type" htmlFor="structure" required errors={fieldErrors.structure}>
           <select id="structure" value={structure} onChange={(e) => setStructure(e.target.value)}>
             <option value="">Choose one</option>
-            <option value="Independent">Independent church or headquarters</option>
-            <option value="Branch">Branch or parish of a denomination</option>
+            <option value="Independent">Independent or headquarters</option>
+            <option value="Branch">Branch of a denomination</option>
           </select>
         </Field>
         {structure === 'Branch' && (
