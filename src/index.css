@@ -4484,7 +4484,7 @@ html.theme-fade *::after {
 .perm-row span { display: flex; flex-direction: column; }
 
 /* Plan comparison */
-.plan-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.9rem; margin-top: 0.9rem; }
+.plan-tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); gap: 0.9rem; margin-top: 0.9rem; }
 .plan-tier { border: 1px solid var(--border); border-radius: 12px; padding: 1rem; background: var(--surface); }
 .plan-tier-current { border-color: var(--primary); }
 .plan-tier h3 { margin: 0; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
@@ -4495,11 +4495,11 @@ html.theme-fade *::after {
 .plan-compare summary { cursor: pointer; margin-top: 0.5rem; }
 .signup-plans { width: 100%; max-width: 56rem; margin: 1.5rem auto 2rem; padding: 0 1rem; }
 .signup-plans h2 { margin: 0 0 0.25rem; }
-.login-wrap:has(.signup-plans) { place-items: start center; align-content: start; padding-top: 2.5rem; }
+.login-wrap:has(.signup-plans) { grid-template-columns: minmax(0, 1fr); place-items: start center; align-content: start; padding-top: 2.5rem; }
 
 /* ---------- self sign-up ---------- */
 .signup-card { max-width: 30rem; }
-.signup-terms { align-items: flex-start; margin: 0.9rem 0; }
+.signup-terms { align-items: flex-start; margin: 0.9rem 0; white-space: normal; }
 .signup-terms input { margin-top: 0.2rem; }
 .lg-signup { margin: 1.1rem 0 0; text-align: center; font-size: 0.9rem; }
 .lg-signup a { font-weight: 600; text-decoration: underline; }

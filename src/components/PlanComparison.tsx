@@ -22,7 +22,7 @@ export function PlanComparison({ currentCode }: { currentCode?: string }) {
   if (!plans.data || plans.data.length === 0) return null;
 
   return (
-    <div className="plan-grid">
+    <div className="plan-tiers">
       {plans.data.map((p) => (
         <article key={p.code} className={`plan-tier${p.code === currentCode ? ' plan-tier-current' : ''}`}>
           <h3>
