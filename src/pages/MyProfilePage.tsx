@@ -124,6 +124,11 @@ function ProfileContent() {
           <MemberPhoto basePath="/members/me" name={member.fullName} hasPhoto={member.hasPhoto} canEdit onChanged={reload} />
           <h2 className="profile-name">{member.fullName}</h2>
           <p className="profile-email">{member.email ?? user?.email}</p>
+          {member.memberNumber && (
+            <p className="small">
+              Member ID: <strong className="mono">{member.memberNumber}</strong>
+            </p>
+          )}
           <p className="muted small">
             {member.membershipStatus}
             {member.joinDate ? ` · member since ${formatDate(member.joinDate)}` : ''}

@@ -1,3 +1,4 @@
+import { ChurchLocationFields, locationPayload, type ChurchLocation } from '../components/ChurchLocationFields';
 import { useState, type FormEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ApiError, api } from '../api/client';
@@ -135,6 +136,30 @@ export function ChurchDetailPage() {
               </>
             )}
           </div>
+        </section>
+
+        <section className="dash-card panel">
+          <div className="panel-head">
+            <h2>Church</h2>
+          </div>
+          <dl className="plan-facts">
+            <div>
+              <dt>Founded</dt>
+              <dd>{c.foundedOn ? formatDate(c.foundedOn) : '—'}</dd>
+            </div>
+            <div>
+              <dt>Location</dt>
+              <dd>{[c.area, c.town, c.region].filter(Boolean).join(', ') || '—'}</dd>
+            </div>
+            <div>
+              <dt>Joined Overseer</dt>
+              <dd>{formatDate(c.createdAt)}</dd>
+            </div>
+            <div>
+              <dt>Member ID initials</dt>
+              <dd>{c.memberIdPrefix ?? '—'}</dd>
+            </div>
+          </dl>
         </section>
 
         <section className="dash-card panel">
@@ -528,6 +553,12 @@ function SmsSenderDialog({ open, church, onClose, onDone }: { open: boolean; chu
 function EditDialog({ open, church, onClose, onDone }: { open: boolean; church: ChurchDetail; onClose: () => void; onDone: () => void }) {
   const { toast } = useFeedback();
   const [name, setName] = useState(church.name);
+  const [location, setLocation] = useState<ChurchLocation>({
+    foundedOn: church.foundedOn ?? '',
+    region: church.region ?? '',
+    town: church.town ?? '',
+    area: church.area ?? ''
+  });
   const [contactName, setContactName] = useState(church.contactName ?? '');
   const [contactEmail, setContactEmail] = useState(church.contactEmail ?? '');
   const [contactPhone, setContactPhone] = useState(church.contactPhone ?? '');
@@ -546,7 +577,8 @@ function EditDialog({ open, church, onClose, onDone }: { open: boolean; church: 
         contactName: nullIfEmpty(contactName),
         contactEmail: nullIfEmpty(contactEmail),
         contactPhone: nullIfEmpty(contactPhone),
-        notes: nullIfEmpty(notes)
+        notes: nullIfEmpty(notes),
+        ...locationPayload(location)
       });
       toast.success('Details saved.');
       onDone();
@@ -564,6 +596,7 @@ function EditDialog({ open, church, onClose, onDone }: { open: boolean; church: 
         <Field label="Church name" htmlFor="ed-name" required errors={fieldErrors.name}>
           <input id="ed-name" value={name} maxLength={120} onChange={(e) => setName(e.target.value)} autoFocus />
         </Field>
+        <ChurchLocationFields idPrefix="ed" value={location} onChange={setLocation} errors={fieldErrors} />
         <Field label="Contact person" htmlFor="ed-cn" errors={fieldErrors.contactName}>
           <input id="ed-cn" value={contactName} maxLength={120} onChange={(e) => setContactName(e.target.value)} />
         </Field>

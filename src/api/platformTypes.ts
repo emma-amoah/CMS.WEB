@@ -54,7 +54,11 @@ export interface ChurchRow {
   contactName: string | null;
   contactEmail: string | null;
   isDefault: boolean;
+  /** When the church joined Overseer. */
   createdAt: string;
+  foundedOn: string | null;
+  region: string | null;
+  town: string | null;
 }
 
 export interface Payment {
@@ -72,6 +76,8 @@ export interface Payment {
 
 export interface ChurchDetail extends ChurchRow {
   planId: string;
+  area: string | null;
+  memberIdPrefix: string | null;
   contactPhone: string | null;
   notes: string | null;
   suspendedReason: string | null;

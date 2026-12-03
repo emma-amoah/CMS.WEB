@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ApiError, api } from '../api/client';
 import type { ChurchDetail, Plan } from '../api/platformTypes';
 import { ErrorBanner, Spinner } from '../components/Feedback';
+import { ChurchLocationFields, EMPTY_LOCATION, locationPayload, type ChurchLocation } from '../components/ChurchLocationFields';
 import { Field } from '../components/Field';
 import { useFeedback } from '../feedback/FeedbackProvider';
 import { useAsync } from '../hooks/useAsync';
@@ -25,6 +26,7 @@ export function ChurchFormPage() {
   const [name, setName] = useState('');
   const [code, setCode] = useState('');
   const [codeTouched, setCodeTouched] = useState(false);
+  const [location, setLocation] = useState<ChurchLocation>(EMPTY_LOCATION);
   const [contactName, setContactName] = useState('');
   const [contactEmail, setContactEmail] = useState('');
   const [contactPhone, setContactPhone] = useState('');
@@ -49,6 +51,7 @@ export function ChurchFormPage() {
       const created = await api.post<ChurchDetail>('/platform/churches', {
         name: name.trim(),
         code: code.trim().toLowerCase(),
+        ...locationPayload(location),
         contactName: nullIfEmpty(contactName),
         contactEmail: nullIfEmpty(contactEmail),
         contactPhone: nullIfEmpty(contactPhone),
@@ -113,6 +116,7 @@ export function ChurchFormPage() {
             }}
           />
         </Field>
+        <ChurchLocationFields idPrefix="new-church" value={location} onChange={setLocation} errors={fieldErrors} />
 
         <div className="form-row">
           <Field label="Plan" htmlFor="plan" required>
