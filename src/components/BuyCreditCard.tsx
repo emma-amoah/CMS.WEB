@@ -34,9 +34,13 @@ export function BuyCreditCard({ onChanged }: { onChanged: () => void }) {
         setPendingReference(reference);
       } else {
         setPendingReference(null);
-        toast.error(new Error('The payment did not go through, so no credit was added. You were not charged for it.'));
+        toast.error(
+          new Error(`The payment could not be confirmed, so no credit was added. If money left your account, contact Overseer and quote ${reference}.`),
+        );
       }
     } catch (e) {
+      // The reference has left the address bar, so keep it here for "Check again"
+      setPendingReference(reference);
       toast.error(e as Error);
     } finally {
       setChecking(false);
