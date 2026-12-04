@@ -78,6 +78,11 @@ export interface ChurchDetail extends ChurchRow {
   planId: string;
   area: string | null;
   memberIdPrefix: string | null;
+  /** Told to us at self sign-up. */
+  structure: 'Independent' | 'Branch' | null;
+  parentDenomination: string | null;
+  contactRole: string | null;
+  authorityConfirmedAt: string | null;
   contactPhone: string | null;
   notes: string | null;
   suspendedReason: string | null;
