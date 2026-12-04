@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { P } from '../auth/permissions';
@@ -45,6 +46,12 @@ export function SettingsPage() {
   const wanted = params.get('tab');
   const tab: TabId = tabs.some((t) => t.id === wanted) ? (wanted as TabId) : 'customization';
 
+  // On a phone the later tabs start off screen: bring the open one into view (a notification can land on "Plans")
+  const tabList = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    tabList.current?.querySelector('.active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [tab, canManageChurch]);
+
   function pick(id: TabId) {
     setParams(id === 'customization' ? {} : { tab: id }, { replace: true });
   }
@@ -76,7 +83,7 @@ export function SettingsPage() {
         <h1>Settings</h1>
       </header>
 
-      <div className="set-tabs" role="tablist" aria-label="Settings sections">
+      <div ref={tabList} className="set-tabs" role="tablist" aria-label="Settings sections">
         {tabs.map((t) => (
           <button
             key={t.id}

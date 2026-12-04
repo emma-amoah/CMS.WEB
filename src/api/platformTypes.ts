@@ -190,3 +190,62 @@ export interface PlatformSms {
   totalUsedThisMonth: number;
   churches: ChurchSmsUsage[];
 }
+
+export type PlanRequestStatus = 'Pending' | 'Approved' | 'Declined' | 'Cancelled';
+
+/** A church asking to move to another plan, as the back office sees it. */
+export interface PlanRequest {
+  id: string;
+  churchId: string;
+  churchName: string;
+  churchCode: string;
+  churchStatus: string;
+  fromPlanName: string;
+  planName: string;
+  monthlyPrice: number | null;
+  currency: string;
+  status: PlanRequestStatus;
+  requestedAt: string;
+  requestedByName: string | null;
+  requestedByEmail: string | null;
+  decidedAt: string | null;
+  decisionNote: string | null;
+  /** things to look at before approving */
+  warnings: string[];
+}
+
+/** A plan a church can choose. */
+export interface OfferedPlan {
+  code: string;
+  name: string;
+  description: string | null;
+  monthlyPrice: number;
+  currency: string;
+  maxMembers: number | null;
+  maxUsers: number | null;
+  allowMessaging: boolean;
+  allowCustomBranding: boolean;
+  allowCustomSenderId: boolean;
+  monthlySmsLimit: number | null;
+}
+
+/** The church's own plan, what it has used and any request waiting for an answer. */
+export interface PlanOverview {
+  currentPlanCode: string;
+  currentPlanName: string;
+  status: EffectiveStatus;
+  trialEndsAt: string | null;
+  currentPeriodEnd: string | null;
+  usage: {
+    members: number;
+    maxMembers: number | null;
+    users: number;
+    maxUsers: number | null;
+    allowMessaging: boolean;
+    textsThisMonth: number;
+    maxTextsPerMonth: number | null;
+    textCredit: number;
+  };
+  plans: OfferedPlan[];
+  pending: { planCode: string; planName: string; requestedAt: string } | null;
+}
