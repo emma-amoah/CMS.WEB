@@ -134,7 +134,11 @@ export function MembersPage() {
             {memberLimit.used >= memberLimit.max
               ? `You have reached your plan's limit of ${memberLimit.max} members, so no more can be added.`
               : `You have ${memberLimit.used} of ${memberLimit.max} members your plan allows.`}{' '}
-            Contact Overseer to move to a bigger plan.
+            {can(P.churchProfile) ? (
+              <Link to="/settings?tab=plans">See bigger plans</Link>
+            ) : (
+              'Ask your church administrator to change the plan.'
+            )}
           </div>
         </div>
       )}

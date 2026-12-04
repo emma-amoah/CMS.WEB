@@ -40,6 +40,7 @@ import { GivingTypesPage } from "./pages/GivingTypesPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { ReportsPage } from "./pages/ReportsPage";
 import { PlatformLayout } from "./platform/PlatformLayout";
+import { PlanRequestsPage } from './platform/PlanRequestsPage';
 import { OverviewPage } from "./platform/OverviewPage";
 import { ChurchesPage } from "./platform/ChurchesPage";
 import { ChurchFormPage } from "./platform/ChurchFormPage";
@@ -94,6 +95,7 @@ export function App() {
           <Route path="churches/new" element={<ChurchFormPage />} />
           <Route path="churches/:id" element={<ChurchDetailPage />} />
           <Route path="plans" element={<PlansPage />} />
+          <Route path="requests" element={<PlanRequestsPage />} />
           <Route path="sms" element={<SmsCreditPage />} />
           <Route path="activity" element={<ActivityPage />} />
         </Route>

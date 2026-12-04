@@ -9,11 +9,29 @@ import { formatMoney, nullIfEmpty } from '../format';
 import { useAsync } from '../hooks/useAsync';
 
 export function PlansPage() {
+  const { toast, confirm } = useFeedback();
   const plans = useAsync(() => api.get<Plan[]>('/platform/plans'), []);
   const [editing, setEditing] = useState<Plan | 'new' | null>(null);
 
   if (plans.error && !plans.data) return <ErrorBanner error={plans.error} onRetry={plans.reload} />;
   if (plans.loading && !plans.data) return <Spinner />;
+
+  async function remove(p: Plan) {
+    const ok = await confirm({
+      title: `Delete the ${p.name} plan?`,
+      message: 'It disappears from every list. Churches can no longer choose it.',
+      confirmLabel: 'Delete plan',
+      tone: 'danger'
+    });
+    if (!ok) return;
+    try {
+      await api.del(`/platform/plans/${p.id}`);
+      toast.success(`The ${p.name} plan was deleted.`);
+    } catch (e) {
+      toast.error(e);
+    }
+    plans.reload();
+  }
 
   return (
     <>
@@ -23,7 +41,7 @@ export function PlansPage() {
           New plan
         </button>
       </header>
-      <p className="muted">What each plan costs and includes. A change applies to every church on that plan within seconds.</p>
+      <p className="muted">What each plan costs and includes. A change applies to every church on that plan within seconds. A plan can be deleted only when no church is on it.</p>
 
       <div className="plan-grid">
         {plans.data!.map((p) => (
@@ -53,9 +71,17 @@ export function PlansPage() {
               <span className="muted small">
                 {p.churchCount} {p.churchCount === 1 ? 'church' : 'churches'}
               </span>
-              <button type="button" className="btn btn-small" onClick={() => setEditing(p)}>
-                Edit
-              </button>
+              <span className="plan-actions">
+                {/* sign-up uses the trial plan, so it stays */}
+                {p.churchCount === 0 && p.code !== 'trial' && (
+                  <button type="button" className="btn btn-small btn-danger-outline" onClick={() => void remove(p)}>
+                    Delete
+                  </button>
+                )}
+                <button type="button" className="btn btn-small" onClick={() => setEditing(p)}>
+                  Edit
+                </button>
+              </span>
             </div>
           </section>
         ))}

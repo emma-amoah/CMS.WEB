@@ -1,56 +1,179 @@
+import { useEffect, useState } from 'react';
+import { api } from '../api/client';
+import type { OfferedPlan, PlanOverview } from '../api/platformTypes';
 import { useEntitlements } from '../entitlements/EntitlementsContext';
-import { formatDate } from '../format';
-import { STATUS_LABEL } from '../api/platformTypes';
+import { useFeedback } from '../feedback/FeedbackProvider';
+import { formatDate, formatMoney } from '../format';
+import { useAsync } from '../hooks/useAsync';
 import { StatusBadge } from '../platform/StatusBadge';
-import { PlanComparison } from './PlanComparison';
+import { ErrorBanner, Spinner } from './Feedback';
 
-function usage(used: number | null, max: number | null): string {
-  if (used === null) return max === null ? 'No limit' : `Up to ${max}`;
-  return max === null ? `${used} (no limit)` : `${used} of ${max}`;
+/** Settings, Plans: what the church has used, the plans on offer, and asking to move to another one. */
+export function PlanCard() {
+  const { reload: reloadLimits } = useEntitlements();
+  const { toast, confirm } = useFeedback();
+  const overview = useAsync(() => api.get<PlanOverview>('/plan'), []);
+  // the answer to asking or cancelling is the new picture, shown without loading again
+  const [changed, setChanged] = useState<PlanOverview | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  // The plan may have been changed since this person signed in: read the limits again for the rest of the app
+  useEffect(() => reloadLimits(), [reloadLimits]);
+
+  const data = changed ?? overview.data;
+  if (!data) return overview.error ? <ErrorBanner error={overview.error} onRetry={overview.reload} /> : <Spinner />;
+  const { usage, pending } = data;
+  const trial = data.status === 'Trial';
+  const ends = trial ? data.trialEndsAt : data.currentPeriodEnd;
+
+  async function send(action: () => Promise<PlanOverview>, success: string) {
+    setBusy(true);
+    try {
+      setChanged(await action());
+      toast.success(success);
+    } catch (e) {
+      toast.error(e);
+      // someone else may have answered or changed the request meanwhile: show how it stands now
+      setChanged(null);
+      overview.reload();
+    }
+    setBusy(false);
+  }
+
+  async function choose(plan: OfferedPlan) {
+    const over: string[] = [];
+    if (plan.maxMembers !== null && usage.members > plan.maxMembers)
+      over.push(`You have ${usage.members} members and ${plan.name} allows ${plan.maxMembers}.`);
+    if (plan.maxUsers !== null && usage.users > plan.maxUsers)
+      over.push(`You have ${usage.users} user accounts and ${plan.name} allows ${plan.maxUsers}.`);
+    const ok = await confirm({
+      title: `Ask to move to ${plan.name}?`,
+      message: [
+        ...over,
+        over.length > 0 ? 'Nothing is deleted, but you will not be able to add more.' : '',
+        pending ? `This replaces your request for ${pending.planName}.` : '',
+        'Your plan stays as it is until Overseer approves. You will get a notification with the answer.'
+      ]
+        .filter(Boolean)
+        .join(' '),
+      confirmLabel: 'Send request'
+    });
+    if (ok) await send(() => api.post<PlanOverview>('/plan/request', { planCode: plan.code }), `Your request for ${plan.name} was sent.`);
+  }
+
+  async function cancel() {
+    const ok = await confirm({
+      title: 'Cancel your request?',
+      message: `You stay on ${data!.currentPlanName}.`,
+      confirmLabel: 'Cancel request'
+    });
+    if (ok) await send(() => api.del<PlanOverview>('/plan/request'), 'Your request was cancelled.');
+  }
+
+  return (
+    <>
+      <section className="card plan-usage">
+        <div className="plan-head">
+          <h2>Used on your plan</h2>
+          <StatusBadge status={data.status} />
+        </div>
+        <p className="muted small">
+          {data.currentPlanName}
+          {ends && ` · ${trial ? 'trial ends' : 'paid until'} ${formatDate(ends)}`}
+        </p>
+        <Meter label="Members" used={usage.members} max={usage.maxMembers} />
+        <Meter label="User accounts" used={usage.users} max={usage.maxUsers} />
+        {usage.allowMessaging ? (
+          <>
+            <Meter label="Texts this month" used={usage.textsThisMonth} max={usage.maxTextsPerMonth} />
+            <div className="meter-row muted small">
+              <span>Prepaid text credit</span>
+              <span>{usage.textCredit.toLocaleString()} texts</span>
+            </div>
+          </>
+        ) : (
+          <div className="meter-row">
+            <span>Text messaging</span>
+            <span className="muted small">Not included</span>
+          </div>
+        )}
+      </section>
+
+      {data.plans.length > 0 && (
+        <>
+          <div className="plan-choices">
+            {data.plans.map((p) => {
+              const current = p.code === data.currentPlanCode;
+              const requested = pending?.planCode === p.code;
+              return (
+                <article key={p.code} className={`card plan-choice${current ? ' plan-choice-current' : ''}`}>
+                  <div className="plan-head">
+                    <h2>{p.name}</h2>
+                    {current && <span className="badge badge-active">Your plan</span>}
+                    {requested && <span className="badge badge-pending">Requested</span>}
+                  </div>
+                  <p className="plan-choice-price">
+                    <strong>{formatMoney(p.monthlyPrice, p.currency)}</strong>
+                    <span className="muted small"> per month</span>
+                  </p>
+                  {p.description && <p className="muted small">{p.description}</p>}
+                  <ul>
+                    <li>{p.maxMembers === null ? 'Unlimited members' : `Up to ${p.maxMembers.toLocaleString()} members`}</li>
+                    <li>{p.maxUsers === null ? 'Unlimited accounts' : `${p.maxUsers} user accounts`}</li>
+                    {p.allowMessaging && (
+                      <li>{p.monthlySmsLimit === null ? 'Texting included' : `${p.monthlySmsLimit.toLocaleString()} texts a month`}</li>
+                    )}
+                    {p.allowCustomBranding && <li>Your own church name and logo</li>}
+                    {p.allowCustomSenderId && <li>Texts under your own sender name</li>}
+                  </ul>
+                  <div className="plan-choice-foot">
+                    {current ? (
+                      <button type="button" className="btn" disabled>
+                        Current plan
+                      </button>
+                    ) : requested ? (
+                      <>
+                        <button type="button" className="btn btn-pending" disabled>
+                          Pending approval
+                        </button>
+                        <button type="button" className="link-button" disabled={busy} onClick={() => void cancel()}>
+                          Cancel request
+                        </button>
+                      </>
+                    ) : (
+                      <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void choose(p)}>
+                        Choose {p.name}
+                      </button>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+          <p className="muted small">Overseer reviews each request. Payment is arranged with Overseer.</p>
+        </>
+      )}
+    </>
+  );
 }
 
-/** Settings: the church's plan, its status and how much of it is used. */
-export function PlanCard() {
-  const { ent } = useEntitlements();
-  if (!ent || ent.planCode === 'unlimited') return null;
-
-  const ends = ent.status === 'Trial' ? ent.trialEndsAt : ent.currentPeriodEnd;
+/** One limit: orange from 90% used, red when there is no room left. */
+function Meter({ label, used, max }: { label: string; used: number; max: number | null }) {
+  const share = max === null ? 0 : max === 0 ? 1 : used / max;
+  const level = max === null ? '' : share >= 1 ? ' meter-full' : share >= 0.9 ? ' meter-near' : '';
   return (
-    <section className="card form">
-      <h2>Your plan</h2>
-      <dl className="plan-facts">
-        <div>
-          <dt>Plan</dt>
-          <dd>{ent.planName}</dd>
+    <div className={`meter${level}`}>
+      <div className="meter-row">
+        <span>{label}</span>
+        <span className="meter-count small">
+          {max === null ? `${used.toLocaleString()} (no limit)` : `${used.toLocaleString()} of ${max.toLocaleString()}`}
+        </span>
+      </div>
+      {max !== null && (
+        <div className="meter-track" aria-hidden="true">
+          <div className="meter-fill" style={{ width: `${Math.min(100, share * 100)}%` }} />
         </div>
-        <div>
-          <dt>Status</dt>
-          <dd>
-            <StatusBadge status={ent.status} />
-          </dd>
-        </div>
-        <div>
-          <dt>{ent.status === 'Trial' ? 'Trial ends' : 'Paid until'}</dt>
-          <dd>{ends ? formatDate(ends) : 'No end date'}</dd>
-        </div>
-        <div>
-          <dt>Members</dt>
-          <dd>{usage(ent.memberCount, ent.maxMembers)}</dd>
-        </div>
-        <div>
-          <dt>User accounts</dt>
-          <dd>{usage(ent.userCount, ent.maxUsers)}</dd>
-        </div>
-        <div>
-          <dt>Text messaging</dt>
-          <dd>{ent.allowMessaging ? 'Included' : 'Not included'}</dd>
-        </div>
-      </dl>
-      <p className="muted small">Status: {STATUS_LABEL[ent.status]}. To change your plan or renew, contact Overseer.</p>
-      <details className="plan-compare">
-        <summary>See all plans</summary>
-        <PlanComparison currentCode={ent.planCode} />
-      </details>
-    </section>
+      )}
+    </div>
   );
 }

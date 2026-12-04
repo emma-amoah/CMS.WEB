@@ -63,7 +63,7 @@ export interface AuthResponse {
   user: User;
 }
 
-export type NotificationType = 'General' | 'GiftConfirmed' | 'GiftRejected' | 'Announcement';
+export type NotificationType = 'General' | 'GiftConfirmed' | 'GiftRejected' | 'Announcement' | 'Group' | 'Plan';
 
 export interface AppNotification {
   id: string;
