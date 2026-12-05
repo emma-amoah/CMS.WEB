@@ -17,6 +17,13 @@ import { Field } from '../components/Field';
 import { NewHouseholdPanel } from '../components/NewHouseholdPanel';
 import { useAsync } from '../hooks/useAsync';
 import { nullIfEmpty } from '../format';
+import { syncManager } from '../offline/sync';
+
+/** A network error from being offline, vs. one the server actually sent back (validation, 409, etc.) —
+ *  only the former should be queued; a real rejection from the server must still be shown to the person. */
+function isOffline(err: unknown): boolean {
+  return !navigator.onLine || (err instanceof ApiError && err.status === 0);
+}
 
 interface FormState {
   firstName: string;
@@ -141,6 +148,22 @@ export function MemberFormPage() {
         navigate(`/members/${created.id}`);
       }
     } catch (err) {
+      if (isOffline(err)) {
+        try {
+          if (isEdit) {
+            await syncManager.enqueueUpdate(id!, toInput(form), rowVersion);
+            toast.success("Saved on this device — it'll send once you're back online.");
+            navigate(`/members/${id}`);
+          } else {
+            await syncManager.enqueueCreate(toInput(form));
+            toast.success("Saved on this device — it'll send once you're back online.");
+            navigate('/members');
+          }
+          return;
+        } catch {
+          // Dexie itself failed (private browsing, storage full) — fall through to the normal error path.
+        }
+      }
       setError(err as Error);
       setSaving(false);
     }

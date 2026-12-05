@@ -14,6 +14,7 @@ import { Icon, type IconName } from './Icons';
 import { TopbarBrand } from '../branding/BrandLogo';
 import { ThemeToggle } from './ThemeToggle';
 import { NotificationBell } from './NotificationBell';
+import { SyncStatusIndicator } from './SyncStatusIndicator';
 
 const STORAGE_KEY = 'cms.sidebarCollapsed';
 
@@ -180,6 +181,7 @@ export function Layout() {
                 year: 'numeric'
               })}
             </span>
+            <SyncStatusIndicator />
             <ThemeToggle />
             <NotificationBell />
             <NavLink to="/me" end className="topbar-avatar" aria-label="My profile" title={user?.fullName}>
