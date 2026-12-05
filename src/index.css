@@ -4545,3 +4545,36 @@ html.theme-fade *::after {
 .badge-pending { color: #b45309; border-color: #d97706; }
 .btn.btn-pending:disabled { opacity: 1; color: #8a5200; background: #fff4de; border-color: #f0d39a; }
 .plan-choice-foot .link-button { align-self: center; background: none; border: 0; padding: 0.25rem; color: var(--muted); text-decoration: underline; cursor: pointer; font: inherit; }
+
+/* ---------- offline sync status (topbar) ---------- */
+.sync-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  white-space: nowrap;
+  font-family: inherit;
+}
+button.sync-pill { cursor: pointer; }
+.sync-dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: currentcolor; flex: none; }
+.sync-pill-offline { color: var(--warning); border-color: var(--warning); background: var(--warning-bg); }
+.sync-pill-pending { color: var(--warning); border-color: var(--warning); }
+.sync-pill-error { color: var(--danger); border-color: var(--danger); background: var(--danger-bg); }
+.sync-pill-syncing { color: var(--primary); border-color: var(--primary); }
+.sync-spinner {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  border: 2px solid currentcolor;
+  border-top-color: transparent;
+  flex: none;
+  animation: sync-spin 0.7s linear infinite;
+}
+@keyframes sync-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .sync-spinner { animation: none; }
+}
