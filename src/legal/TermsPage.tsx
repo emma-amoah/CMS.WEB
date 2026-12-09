@@ -111,7 +111,15 @@ export function TermsPage() {
         after a change, you accept the new terms.
       </p>
 
-      <h2>12. Law and contact</h2>
+      <h2>12. Transfer to a successor business</h2>
+      <p>
+        We may transfer this agreement, and the running of Overseer, to a company or other business that takes over the service, including a
+        company that we set up. We will tell you before the transfer happens and who the new provider is. These terms and the Privacy Policy
+        will continue to apply, and your data stays your church&apos;s. If you do not want to continue with the new provider, you may stop
+        using Overseer and ask for a copy of your data, and for it to be deleted.
+      </p>
+
+      <h2>13. Law and contact</h2>
       <p>
         These terms are governed by the laws of Ghana. Questions or complaints:{' '}
         <a href={`mailto:${BUSINESS.supportEmail}`}>{BUSINESS.supportEmail}</a> ({BUSINESS.location}).
