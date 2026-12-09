@@ -8,5 +8,5 @@ export const BUSINESS = {
   supportEmail: 'overseercms@gmail.com',
   location: 'Accra, Ghana',
   /** Shown at the top of each page. Change it whenever the wording changes. */
-  updated: '1 December 2026'
+  updated: '9 December 2026'
 } as const;
