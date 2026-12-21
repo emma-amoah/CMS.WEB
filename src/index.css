@@ -3047,7 +3047,9 @@ input.pin-input {
 .field input.pin-input,
 .form input.pin-input {
   margin: 0;
-  max-width: 9rem;
+  max-width: 8rem;
+  font-size: 1.1rem;
+  letter-spacing: 0.4em;
   text-align: left;
   padding-left: 0.75rem;
 }
@@ -3059,6 +3061,7 @@ input.pin-input {
   margin: 0 0 1.25rem;
   border-bottom: 1px solid var(--border);
   overflow-x: auto;
+  overflow-y: hidden;
 }
 .set-tabs button {
   position: relative;
@@ -3082,7 +3085,7 @@ input.pin-input {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: -1px;
+  bottom: 0;
   height: 3px;
   border-radius: 3px 3px 0 0;
   background: var(--primary);
@@ -3691,6 +3694,17 @@ html.theme-fade *::after {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
+}
+.bible-search {
+  align-items: stretch;
+}
+.bible-search select {
+  flex: 0 1 13rem;
+  width: auto;
+  min-width: 0;
+}
+.bible-search .btn {
+  flex: 0 0 auto;
 }
 .bible-search-box {
   position: relative;
@@ -4492,12 +4506,20 @@ html.theme-fade *::after {
 .plan-tier-price { margin: 0.35rem 0 0.5rem; font-size: 1.3rem; }
 .plan-tier ul { margin: 0.6rem 0 0; padding-left: 1.1rem; font-size: 0.9rem; }
 .plan-tier li { margin: 0.2rem 0; }
-.signup-plans { width: 100%; max-width: 56rem; margin: 1.5rem auto 2rem; padding: 0 1rem; }
+.signup-plans { width: 100%; max-width: 42rem; margin: 1.5rem auto 2rem; padding: 0 1rem; }
 .signup-plans h2 { margin: 0 0 0.25rem; }
 .login-wrap:has(.signup-plans) { grid-template-columns: minmax(0, 1fr); place-items: start center; align-content: start; padding-top: 2.5rem; }
 
 /* ---------- self sign-up ---------- */
-.signup-card { max-width: 30rem; }
+.signup-card { max-width: 42rem; }
+.signup-section { font-size: 1.05rem; margin: 1.5rem 0 0.25rem; padding-bottom: 0.4rem; border-bottom: 1px solid var(--border); }
+.signup-grid { display: grid; grid-template-columns: 1fr; column-gap: 1rem; }
+@media (min-width: 640px) {
+  .signup-grid { grid-template-columns: 1fr 1fr; }
+  .signup-grid > .field:has(#churchName),
+  .signup-grid > .field:has(#parentDenomination),
+  .signup-grid > .field:has(#email) { grid-column: 1 / -1; }
+}
 .signup-terms { align-items: flex-start; margin: 0.9rem 0; white-space: normal; }
 .signup-terms input { margin-top: 0.2rem; }
 .lg-signup { margin: 1.1rem 0 0; text-align: center; font-size: 0.9rem; }
@@ -4578,6 +4600,8 @@ button.sync-pill { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   .sync-spinner { animation: none; }
 }
+.signup-card .btn-block + .center { margin-top: 0.9rem; }
+
 
 /* ---------- Sidebar that fits any screen height (desktop) ----------
    The menu list takes the space that is left and only scrolls as a last resort; the profile, settings and
