@@ -221,79 +221,86 @@ export function SignupPage() {
         <p className="muted">21 days, no card needed. Set up your church in a few minutes.</p>
         <ErrorBanner error={error} />
 
-        <Field label="Church name" htmlFor="churchName" required errors={fieldErrors.churchName}>
-          <input id="churchName" value={churchName} onChange={(e) => setChurchName(e.target.value)} maxLength={150} autoFocus />
-        </Field>
-        <Field label="Church type" htmlFor="structure" required errors={fieldErrors.structure}>
-          <select id="structure" value={structure} onChange={(e) => setStructure(e.target.value)}>
-            <option value="">Choose one</option>
-            <option value="Independent">Independent or headquarters</option>
-            <option value="Branch">Branch of a denomination</option>
-          </select>
-        </Field>
-        {structure === 'Branch' && (
-          <Field label="Denomination name" htmlFor="parentDenomination" required errors={fieldErrors.parentDenomination} hint="The church your branch belongs to.">
-            <input id="parentDenomination" value={parent} maxLength={120} onChange={(e) => setParent(e.target.value)} />
+        <h2 className="signup-section">Your church</h2>
+        <div className="signup-grid">
+          <Field label="Church name" htmlFor="churchName" required errors={fieldErrors.churchName}>
+            <input id="churchName" value={churchName} onChange={(e) => setChurchName(e.target.value)} maxLength={150} autoFocus />
           </Field>
-        )}
-        <Field label="Church code" htmlFor="churchCode" errors={fieldErrors.churchCode} hint={codeHint}>
-          <input
-            id="churchCode"
-            value={code}
-            autoCapitalize="none"
-            autoCorrect="off"
-            spellCheck={false}
-            maxLength={30}
-            onChange={(e) => {
-              setCodeEdited(true);
-              setCode(e.target.value.toLowerCase());
-            }}
-            aria-invalid={codeCheck ? !codeCheck.available : undefined}
-          />
-        </Field>
-        <ChurchLocationFields idPrefix="signup" value={location} onChange={setLocation} required errors={fieldErrors} dateErrorKey="dateFounded" />
-        <Field
-          label="Membership ID initials"
-          htmlFor="memberIdPrefix"
-          errors={fieldErrors.memberIdPrefix}
-          hint={`2 to 4 letters. Members get IDs like ${shownPrefix || 'CT'} 6784577. This cannot be changed later.`}
-        >
-          <input
-            id="memberIdPrefix"
-            value={shownPrefix}
-            maxLength={4}
-            autoCapitalize="characters"
-            onChange={(e) => {
-              setPrefixEdited(true);
-              setPrefix(e.target.value.toUpperCase().replace(/[^A-Z]/g, ''));
-            }}
-          />
-        </Field>
-        <Field label="Your name" htmlFor="fullName" required errors={fieldErrors.fullName}>
-          <input id="fullName" value={fullName} onChange={(e) => setFullName(e.target.value)} maxLength={150} autoComplete="name" />
-        </Field>
-        <Field label="Your role in the church" htmlFor="role" required errors={fieldErrors.role}>
-          <select id="role" value={role} onChange={(e) => setRole(e.target.value)}>
-            <option value="">Choose your role</option>
-            {CHURCH_ROLES.map((r) => (
-              <option key={r} value={r}>
-                {r}
-              </option>
-            ))}
-          </select>
-        </Field>
-        <Field label="Email" htmlFor="email" required errors={fieldErrors.email} hint="We send a link to confirm it. You sign in with this email.">
-          <input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={256} autoComplete="username" />
-        </Field>
-        <Field label="Phone" htmlFor="phone" required errors={fieldErrors.phone} hint="A Ghana number, such as 024 123 4567.">
-          <input id="phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={30} autoComplete="tel" />
-        </Field>
-        <Field label="Password" htmlFor="password" required errors={fieldErrors.password} hint="At least 10 characters.">
-          <PasswordInput id="password" value={password} onChange={setPassword} autoComplete="new-password" show={show} />
-        </Field>
-        <Field label="Confirm password" htmlFor="confirm" required>
-          <PasswordInput id="confirm" value={confirm} onChange={setConfirm} autoComplete="new-password" show={show} />
-        </Field>
+          <Field label="Church type" htmlFor="structure" required errors={fieldErrors.structure}>
+            <select id="structure" value={structure} onChange={(e) => setStructure(e.target.value)}>
+              <option value="">Choose one</option>
+              <option value="Independent">Independent or headquarters</option>
+              <option value="Branch">Branch of a denomination</option>
+            </select>
+          </Field>
+          {structure === 'Branch' && (
+            <Field label="Denomination name" htmlFor="parentDenomination" required errors={fieldErrors.parentDenomination} hint="The church your branch belongs to.">
+              <input id="parentDenomination" value={parent} maxLength={120} onChange={(e) => setParent(e.target.value)} />
+            </Field>
+          )}
+          <Field label="Church code" htmlFor="churchCode" errors={fieldErrors.churchCode} hint={codeHint}>
+            <input
+              id="churchCode"
+              value={code}
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              maxLength={30}
+              onChange={(e) => {
+                setCodeEdited(true);
+                setCode(e.target.value.toLowerCase());
+              }}
+              aria-invalid={codeCheck ? !codeCheck.available : undefined}
+            />
+          </Field>
+          <ChurchLocationFields idPrefix="signup" value={location} onChange={setLocation} required errors={fieldErrors} dateErrorKey="dateFounded" />
+          <Field
+            label="Membership ID initials"
+            htmlFor="memberIdPrefix"
+            errors={fieldErrors.memberIdPrefix}
+            hint={`2 to 4 letters. Members get IDs like ${shownPrefix || 'CT'} 6784577. This cannot be changed later.`}
+          >
+            <input
+              id="memberIdPrefix"
+              value={shownPrefix}
+              maxLength={4}
+              autoCapitalize="characters"
+              onChange={(e) => {
+                setPrefixEdited(true);
+                setPrefix(e.target.value.toUpperCase().replace(/[^A-Z]/g, ''));
+              }}
+            />
+          </Field>
+        </div>
+
+        <h2 className="signup-section">You</h2>
+        <div className="signup-grid">
+          <Field label="Your name" htmlFor="fullName" required errors={fieldErrors.fullName}>
+            <input id="fullName" value={fullName} onChange={(e) => setFullName(e.target.value)} maxLength={150} autoComplete="name" />
+          </Field>
+          <Field label="Your role in the church" htmlFor="role" required errors={fieldErrors.role}>
+            <select id="role" value={role} onChange={(e) => setRole(e.target.value)}>
+              <option value="">Choose your role</option>
+              {CHURCH_ROLES.map((r) => (
+                <option key={r} value={r}>
+                  {r}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field label="Email" htmlFor="email" required errors={fieldErrors.email} hint="We send a link to confirm it. You sign in with this email.">
+            <input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={256} autoComplete="username" />
+          </Field>
+          <Field label="Phone" htmlFor="phone" required errors={fieldErrors.phone} hint="A Ghana number, such as 024 123 4567.">
+            <input id="phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={30} autoComplete="tel" />
+          </Field>
+          <Field label="Password" htmlFor="password" required errors={fieldErrors.password} hint="At least 10 characters.">
+            <PasswordInput id="password" value={password} onChange={setPassword} autoComplete="new-password" show={show} />
+          </Field>
+          <Field label="Confirm password" htmlFor="confirm" required>
+            <PasswordInput id="confirm" value={confirm} onChange={setConfirm} autoComplete="new-password" show={show} />
+          </Field>
+        </div>
         <label className="check">
           <input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} /> Show passwords
         </label>
