@@ -2746,6 +2746,25 @@ section.card + form.card {
   border-radius: 14px;
   box-shadow: var(--shadow-card);
 }
+/* ---------- sleek, half-transparent top bar ---------- */
+.topbar {
+  padding: 0.35rem 0.65rem;
+  gap: 0.6rem;
+  background: color-mix(in srgb, var(--surface) 50%, transparent);
+  border-color: color-mix(in srgb, var(--border) 60%, transparent);
+  box-shadow: 0 1px 10px rgba(0, 0, 0, 0.04);
+}
+@media (min-width: 761px) {
+  .topbar {
+    -webkit-backdrop-filter: blur(12px) saturate(1.3);
+    backdrop-filter: blur(12px) saturate(1.3);
+  }
+}
+.topbar .search input {
+  background: color-mix(in srgb, var(--surface) 45%, transparent);
+  padding-top: 0.42rem;
+  padding-bottom: 0.42rem;
+}
 .topbar-right {
   display: flex;
   align-items: center;
