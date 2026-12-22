@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';
 
 /** "system" follows the device; the rest are fixed palettes (the church themes are light palettes with a dark sidebar). */
@@ -41,22 +41,38 @@ function prefersReducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
+/**
+ * The choice is shared by every component that calls useTheme(). It used to be per-component state, so flipping the
+ * theme in one place (the toggle) left the logo in another place (sidebar, top bar) showing the old theme's artwork.
+ */
+let currentPref: ThemePreference = stored();
+const prefListeners = new Set<() => void>();
+function setCurrentPref(next: ThemePreference) {
+  currentPref = next;
+  prefListeners.forEach((fn) => fn());
+}
+function subscribePref(fn: () => void) {
+  prefListeners.add(fn);
+  return () => {
+    prefListeners.delete(fn);
+  };
+}
+
+function subscribeOs(fn: () => void) {
+  const query = window.matchMedia('(prefers-color-scheme: dark)');
+  query.addEventListener('change', fn);
+  return () => query.removeEventListener('change', fn);
+}
+
 /** Theme preference. "system" removes the attribute so the CSS media query follows the OS live. */
 export function useTheme() {
-  const [pref, setPref] = useState<ThemePreference>(stored);
-  const [osDark, setOsDark] = useState<boolean>(systemIsDark);
-
-  useEffect(() => {
-    const query = window.matchMedia('(prefers-color-scheme: dark)');
-    const onChange = () => setOsDark(query.matches);
-    query.addEventListener('change', onChange);
-    return () => query.removeEventListener('change', onChange);
-  }, []);
+  const pref = useSyncExternalStore(subscribePref, () => currentPref);
+  const osDark = useSyncExternalStore(subscribeOs, systemIsDark);
 
   const choose = useCallback((next: ThemePreference, origin?: Origin) => {
     const root = document.documentElement;
     const apply = () => {
-      setPref(next);
+      setCurrentPref(next);
       if (next === 'system') root.removeAttribute('data-theme');
       else root.setAttribute('data-theme', next);
     };
