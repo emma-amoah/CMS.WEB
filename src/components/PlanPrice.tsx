@@ -17,7 +17,7 @@ export function PlanPrice({ plan }: { plan: Priced }) {
       {intro && (
         <span className="muted small plan-intro">
           {' '}
-          for your first {plan.introMonths} months, then {formatMoney(plan.monthlyPrice, plan.currency)}
+          for your next {plan.introMonths} months, then {formatMoney(plan.monthlyPrice, plan.currency)}
         </span>
       )}
     </>

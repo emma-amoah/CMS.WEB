@@ -37,7 +37,7 @@ export function RolesPage() {
           <h1>Roles</h1>
           <p className="muted">Decide what each kind of person in your church can do. Give a role to someone on the Users page.</p>
           {!canMakeRoles && (
-            <p className="muted small">Your plan includes the five built-in roles. Making your own roles, for example for ministry leaders, is part of the Basic and Premium plans.</p>
+            <p className="muted small">Your plan includes the five built-in roles. Making your own roles, for example for ministry leaders, is part of the Standard and Premium plans.</p>
           )}
         </div>
         {canMakeRoles && (

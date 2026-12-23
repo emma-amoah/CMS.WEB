@@ -58,7 +58,7 @@ export function PlansPage() {
               {p.introPrice !== null && p.introMonths !== null && (
                 <span className="muted small">
                   {' '}
-                  (first {p.introMonths} paid months {formatMoney(p.introPrice, p.currency)})
+                  (next {p.introMonths} paid months {formatMoney(p.introPrice, p.currency)})
                 </span>
               )}
               <br />
