@@ -25,7 +25,7 @@ export function ChurchDetailPage() {
   if (church.loading && !church.data) return <Spinner />;
   const c = church.data!;
   const plan = (plans.data ?? []).find((p) => p.id === c.planId);
-  const price = plan ? (c.billingCycle === 'Yearly' ? plan.yearlyPrice : plan.monthlyPrice) : null;
+  const price = plan ? (c.billingCycle === 'Yearly' ? plan.yearlyPrice : c.nextMonthlyPrice) : null;
 
   async function act(action: () => Promise<unknown>, success: string) {
     try {
@@ -106,7 +106,12 @@ export function ChurchDetailPage() {
               <dt>Billing</dt>
               <dd>
                 {c.billingCycle}
-                {price !== null && plan && <span className="muted small"> · {formatMoney(price, plan.currency)}</span>}
+                {price !== null && plan && (
+                  <span className="muted small">
+                    {' '}
+                    · {formatMoney(price, plan.currency)} due next{c.introMonthsLeft > 0 ? ` (intro price, ${c.introMonthsLeft} paid ${c.introMonthsLeft === 1 ? 'month' : 'months'} left)` : ''}
+                  </span>
+                )}
               </dd>
             </div>
             <div>
@@ -295,7 +300,8 @@ export function ChurchDetailPage() {
 
 function PaymentDialog({ open, church, plan, onClose, onDone }: { open: boolean; church: ChurchDetail; plan?: Plan; onClose: () => void; onDone: () => void }) {
   const { toast } = useFeedback();
-  const suggested = plan ? (church.billingCycle === 'Yearly' ? plan.yearlyPrice : plan.monthlyPrice) : 0;
+  // Monthly churches: what is due now, which is the intro price while it lasts
+  const suggested = plan ? (church.billingCycle === 'Yearly' ? plan.yearlyPrice : church.nextMonthlyPrice) : 0;
   const [amount, setAmount] = useState('');
   const [method, setMethod] = useState('MobileMoney');
   const [reference, setReference] = useState('');

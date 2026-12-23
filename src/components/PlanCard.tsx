@@ -3,9 +3,10 @@ import { api } from '../api/client';
 import type { OfferedPlan, PlanOverview } from '../api/platformTypes';
 import { useEntitlements } from '../entitlements/EntitlementsContext';
 import { useFeedback } from '../feedback/FeedbackProvider';
-import { formatDate, formatMoney } from '../format';
+import { formatDate } from '../format';
 import { useAsync } from '../hooks/useAsync';
 import { StatusBadge } from '../platform/StatusBadge';
+import { PlanPrice, rolesLine } from './PlanPrice';
 import { ErrorBanner, Spinner } from './Feedback';
 
 /** Settings, Plans: what the church has used, the plans on offer, and asking to move to another one. */
@@ -45,7 +46,7 @@ export function PlanCard() {
     if (plan.maxMembers !== null && usage.members > plan.maxMembers)
       over.push(`You have ${usage.members} members and ${plan.name} allows ${plan.maxMembers}.`);
     if (plan.maxUsers !== null && usage.users > plan.maxUsers)
-      over.push(`You have ${usage.users} user accounts and ${plan.name} allows ${plan.maxUsers}.`);
+      over.push(`You have ${usage.users} staff accounts and ${plan.name} allows ${plan.maxUsers}.`);
     const ok = await confirm({
       title: `Ask to move to ${plan.name}?`,
       message: [
@@ -82,7 +83,7 @@ export function PlanCard() {
           {ends && ` · ${trial ? 'trial ends' : 'paid until'} ${formatDate(ends)}`}
         </p>
         <Meter label="Members" used={usage.members} max={usage.maxMembers} />
-        <Meter label="User accounts" used={usage.users} max={usage.maxUsers} />
+        <Meter label="Staff accounts" used={usage.users} max={usage.maxUsers} />
         {usage.allowMessaging ? (
           <>
             <Meter label="Texts this month" used={usage.textsThisMonth} max={usage.maxTextsPerMonth} />
@@ -113,13 +114,13 @@ export function PlanCard() {
                     {requested && <span className="badge badge-pending">Requested</span>}
                   </div>
                   <p className="plan-choice-price">
-                    <strong>{formatMoney(p.monthlyPrice, p.currency)}</strong>
-                    <span className="muted small"> per month</span>
+                    <PlanPrice plan={p} />
                   </p>
                   {p.description && <p className="muted small">{p.description}</p>}
                   <ul>
                     <li>{p.maxMembers === null ? 'Unlimited members' : `Up to ${p.maxMembers.toLocaleString()} members`}</li>
-                    <li>{p.maxUsers === null ? 'Unlimited accounts' : `${p.maxUsers} user accounts`}</li>
+                    <li>{p.maxUsers === null ? 'Unlimited staff accounts' : `${p.maxUsers} staff accounts`}</li>
+                    <li>{rolesLine(p.allowCustomRoles)}</li>
                     {p.allowMessaging && (
                       <li>{p.monthlySmsLimit === null ? 'Texting included' : `${p.monthlySmsLimit.toLocaleString()} texts a month`}</li>
                     )}
