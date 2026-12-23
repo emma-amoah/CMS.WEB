@@ -5,7 +5,7 @@ export const GENDERS = ['Male', 'Female'] as const;
 export const MARITAL_STATUSES = ['Single', 'Married', 'Divorced', 'Widowed'] as const;
 export const MEMBERSHIP_STATUSES = ['Visitor', 'Active', 'Inactive', 'Transferred', 'Deceased'] as const;
 export const HOUSEHOLD_ROLES = ['Head', 'Spouse', 'Child', 'Other'] as const;
-export const ROLE_NAMES = ['Admin', 'Pastor', 'Treasurer', 'Member'] as const;
+export const ROLE_NAMES = ['Admin', 'Pastor', 'Treasurer', 'Secretary', 'Member'] as const;
 
 export type Gender = (typeof GENDERS)[number];
 export type MaritalStatus = (typeof MARITAL_STATUSES)[number];
@@ -42,7 +42,7 @@ export interface ChurchRole {
   id: string;
   name: string;
   description: string | null;
-  /** Admin, Pastor, Treasurer and Member: abilities can change, name and existence cannot. */
+  /** Admin, Pastor, Treasurer, Secretary and Member: abilities can change, name and existence cannot. */
   isSystem: boolean;
   permissions: string[];
   userCount: number;

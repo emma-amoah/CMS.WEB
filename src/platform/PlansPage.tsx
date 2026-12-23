@@ -55,13 +55,20 @@ export function PlansPage() {
             <div className="plan-price">
               <strong>{formatMoney(p.monthlyPrice, p.currency)}</strong>
               <span className="muted small"> a month</span>
+              {p.introPrice !== null && p.introMonths !== null && (
+                <span className="muted small">
+                  {' '}
+                  (first {p.introMonths} paid months {formatMoney(p.introPrice, p.currency)})
+                </span>
+              )}
               <br />
               <strong>{formatMoney(p.yearlyPrice, p.currency)}</strong>
               <span className="muted small"> a year</span>
             </div>
             <ul className="plan-includes">
               <li>{p.maxMembers === null ? 'Unlimited members' : `Up to ${p.maxMembers} members`}</li>
-              <li>{p.maxUsers === null ? 'Unlimited user accounts' : `Up to ${p.maxUsers} user accounts`}</li>
+              <li>{p.maxUsers === null ? 'Unlimited staff accounts' : `Up to ${p.maxUsers} staff accounts`}</li>
+              <li className={p.allowCustomRoles ? '' : 'off'}>Own roles</li>
               <li className={p.allowMessaging ? '' : 'off'}>
                 Text messaging{p.allowMessaging && (p.monthlySmsLimit === null ? ' (no monthly limit)' : ` (${p.monthlySmsLimit} a month)`)}
               </li>
@@ -109,6 +116,9 @@ function PlanDialog({ plan, onClose, onDone }: { plan: Plan | null; onClose: () 
   const [description, setDescription] = useState(plan?.description ?? '');
   const [monthly, setMonthly] = useState(String(plan?.monthlyPrice ?? 0));
   const [yearly, setYearly] = useState(String(plan?.yearlyPrice ?? 0));
+  const [introPrice, setIntroPrice] = useState(plan?.introPrice?.toString() ?? '');
+  const [introMonths, setIntroMonths] = useState(plan?.introMonths?.toString() ?? '');
+  const [customRoles, setCustomRoles] = useState(plan?.allowCustomRoles ?? false);
   const [maxMembers, setMaxMembers] = useState(plan?.maxMembers?.toString() ?? '');
   const [maxUsers, setMaxUsers] = useState(plan?.maxUsers?.toString() ?? '');
   const [messaging, setMessaging] = useState(plan?.allowMessaging ?? true);
@@ -130,11 +140,14 @@ function PlanDialog({ plan, onClose, onDone }: { plan: Plan | null; onClose: () 
       description: nullIfEmpty(description),
       monthlyPrice: Number(monthly) || 0,
       yearlyPrice: Number(yearly) || 0,
+      introPrice: introPrice.trim() === '' ? null : Number(introPrice),
+      introMonths: introPrice.trim() === '' || introMonths.trim() === '' ? null : Number(introMonths),
       maxMembers: maxMembers.trim() === '' ? null : Number(maxMembers),
       maxUsers: maxUsers.trim() === '' ? null : Number(maxUsers),
       allowMessaging: messaging,
       // no longer offered in the UI; the API still stores it
       allowCustomBranding: plan?.allowCustomBranding ?? false,
+      allowCustomRoles: customRoles,
       allowCustomSenderId: ownSender,
       monthlySmsLimit: smsLimit.trim() === '' ? null : Number(smsLimit),
       isActive,
@@ -175,10 +188,18 @@ function PlanDialog({ plan, onClose, onDone }: { plan: Plan | null; onClose: () 
           </Field>
         </div>
         <div className="form-row">
+          <Field label="Intro price a month" htmlFor="pl-ip" hint="Optional: a lower price for the first paid months" errors={fieldErrors.introPrice}>
+            <input id="pl-ip" type="number" min="0" step="0.01" value={introPrice} onChange={(e) => setIntroPrice(e.target.value)} />
+          </Field>
+          <Field label="Intro lasts (months)" htmlFor="pl-im" hint="Paid months at the intro price" errors={fieldErrors.introMonths}>
+            <input id="pl-im" type="number" min={1} max={60} value={introMonths} disabled={introPrice.trim() === ''} onChange={(e) => setIntroMonths(e.target.value)} />
+          </Field>
+        </div>
+        <div className="form-row">
           <Field label="Most members" htmlFor="pl-mm" hint="Empty = no limit" errors={fieldErrors.maxMembers}>
             <input id="pl-mm" type="number" min={1} value={maxMembers} onChange={(e) => setMaxMembers(e.target.value)} />
           </Field>
-          <Field label="Most user accounts" htmlFor="pl-mu" hint="Empty = no limit" errors={fieldErrors.maxUsers}>
+          <Field label="Most staff accounts" htmlFor="pl-mu" hint="Empty = no limit. Plain member accounts are free." errors={fieldErrors.maxUsers}>
             <input id="pl-mu" type="number" min={1} value={maxUsers} onChange={(e) => setMaxUsers(e.target.value)} />
           </Field>
         </div>
@@ -193,6 +214,9 @@ function PlanDialog({ plan, onClose, onDone }: { plan: Plan | null; onClose: () 
           </label>
           <label className="check">
             <input type="checkbox" checked={ownSender} disabled={!messaging} onChange={(e) => setOwnSender(e.target.checked)} /> Own text-message sender ID
+          </label>
+          <label className="check">
+            <input type="checkbox" checked={customRoles} onChange={(e) => setCustomRoles(e.target.checked)} /> Church can make its own roles
           </label>
           <label className="check">
             <input type="checkbox" checked={isActive} onChange={(e) => setIsActive(e.target.checked)} /> Available for new churches

@@ -6,10 +6,14 @@ import { ErrorBanner, Spinner } from '../components/Feedback';
 import { Field } from '../components/Field';
 import { Modal } from '../components/Modal';
 import { useAsync } from '../hooks/useAsync';
+import { useEntitlements } from '../entitlements/EntitlementsContext';
 
 /** Roles: what each kind of person in the church may do. Built-in roles can be adjusted, the church can add its own. */
 export function RolesPage() {
   const { toast, confirm } = useFeedback();
+  const { ent } = useEntitlements();
+  // null while loading or for churches without plans: nothing is hidden
+  const canMakeRoles = ent?.allowCustomRoles ?? true;
   const roles = useAsync(() => api.get<ChurchRole[]>('/roles'), []);
   const catalogue = useAsync(() => api.get<PermissionInfo[]>('/roles/permissions'), []);
   // null = closed, 'new' = making one, otherwise the role being edited
@@ -32,10 +36,15 @@ export function RolesPage() {
         <div>
           <h1>Roles</h1>
           <p className="muted">Decide what each kind of person in your church can do. Give a role to someone on the Users page.</p>
+          {!canMakeRoles && (
+            <p className="muted small">Your plan includes the five built-in roles. Making your own roles, for example for ministry leaders, is part of the Basic and Premium plans.</p>
+          )}
         </div>
-        <button type="button" className="btn btn-primary" onClick={() => setEditing('new')} disabled={!catalogue.data}>
-          New role
-        </button>
+        {canMakeRoles && (
+          <button type="button" className="btn btn-primary" onClick={() => setEditing('new')} disabled={!catalogue.data}>
+            New role
+          </button>
+        )}
       </header>
 
       <ErrorBanner error={roles.error ?? catalogue.error} onRetry={() => { roles.reload(); catalogue.reload(); }} />

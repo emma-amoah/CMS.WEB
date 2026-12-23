@@ -26,11 +26,16 @@ export interface Plan {
   description: string | null;
   monthlyPrice: number;
   yearlyPrice: number;
+  /** A lower price for the first paid months (for example 150 for 6 months, then monthlyPrice). */
+  introPrice: number | null;
+  introMonths: number | null;
   currency: string;
   maxMembers: number | null;
   maxUsers: number | null;
   allowMessaging: boolean;
   allowCustomBranding: boolean;
+  /** The church can make its own roles on top of the built-in ones. */
+  allowCustomRoles: boolean;
   /** Churches on this plan can have their own text-message sender ID. */
   allowCustomSenderId: boolean;
   /** Text messages a month (a long message counts as several). null = no limit. */
@@ -86,6 +91,10 @@ export interface ChurchDetail extends ChurchRow {
   contactPhone: string | null;
   notes: string | null;
   suspendedReason: string | null;
+  /** What the next monthly payment should be (the intro price while it lasts), and how the intro is going. */
+  nextMonthlyPrice: number;
+  paidMonths: number;
+  introMonthsLeft: number;
   /** The church's own sender ID, used only once approved and while the plan includes it. */
   smsSenderId: string | null;
   smsSenderApproved: boolean;
@@ -118,6 +127,7 @@ export interface Entitlements {
   readOnly: boolean;
   allowMessaging: boolean;
   allowCustomBranding: boolean;
+  allowCustomRoles: boolean;
   maxMembers: number | null;
   maxUsers: number | null;
   memberCount: number | null;
@@ -220,11 +230,14 @@ export interface OfferedPlan {
   name: string;
   description: string | null;
   monthlyPrice: number;
+  introPrice: number | null;
+  introMonths: number | null;
   currency: string;
   maxMembers: number | null;
   maxUsers: number | null;
   allowMessaging: boolean;
   allowCustomBranding: boolean;
+  allowCustomRoles: boolean;
   allowCustomSenderId: boolean;
   monthlySmsLimit: number | null;
 }

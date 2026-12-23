@@ -218,7 +218,7 @@ export function SignupPage() {
       <form className="card login-card signup-card" onSubmit={submit} noValidate>
         <AuthBrand bare />
         <h1>Start your free trial</h1>
-        <p className="muted">21 days, no card needed. Set up your church in a few minutes.</p>
+        <p className="muted">A month free, no card needed. Set up your church in a few minutes.</p>
         <ErrorBanner error={error} />
 
         <h2 className="signup-section">Your church</h2>

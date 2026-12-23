@@ -4522,6 +4522,10 @@ html.theme-fade *::after {
 .plan-tier-current { border-color: var(--primary); }
 .plan-tier h3 { margin: 0; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
 .plan-tier-badge { font-size: 0.7rem; }
+.plan-intro {
+  display: block;
+  margin-top: 0.15rem;
+}
 .plan-tier-price { margin: 0.35rem 0 0.5rem; font-size: 1.3rem; }
 .plan-tier ul { margin: 0.6rem 0 0; padding-left: 1.1rem; font-size: 0.9rem; }
 .plan-tier li { margin: 0.2rem 0; }
