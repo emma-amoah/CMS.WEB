@@ -14,10 +14,11 @@ import { GivingTab } from './dashboard/GivingTab';
 type TabId = 'desk' | 'congregation' | 'attendance' | 'giving';
 
 export function DashboardPage() {
-  const { user, can } = useAuth();
+  const { user, can, hasAnyRole } = useAuth();
   const { data, error, loading, reload } = useAsync(() => api.get<Dashboard>('/reports/dashboard'), []);
-  const isFinance = can(P.givingManage);
-  // The treasurer's desk comes first for someone who handles the money but not the congregation
+  // The treasurer's desk is for the treasurer only; the Admin and others see Congregation, Attendance and Giving
+  const isFinance = can(P.givingManage) && hasAnyRole('Treasurer') && !hasAnyRole('Admin');
+  // It comes first for a treasurer who cannot see the congregation
   const [tab, setTab] = useState<TabId>(isFinance && !can(P.membersView) ? 'desk' : 'congregation');
   const [refresh, setRefresh] = useState(0);
 

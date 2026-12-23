@@ -34,27 +34,29 @@
 /* Dark palette: when the system prefers dark (unless light was chosen), or when dark was chosen explicitly */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
-    --bg: #0d121b;
-    --surface: #151b26;
+    --bg: #0e1219;
+    --surface: #1a1f29;
     --text: #e8ecf4;
     --muted: #9aa4b8;
-    --border: #232b3a;
-    --primary: #60a5fa;
-    --primary-hover: #93c5fd;
-    --primary-text: #0c111a;
+    --border: #272e3a;
+    --primary: #16c3c4;
+    --primary-hover: #3fd9d9;
+    --primary-text: #04211f;
     --danger: #f97066;
     --danger-bg: #2a1614;
     --success: #47cd89;
     --success-bg: #11261c;
     --warning: #fdb022;
     --warning-bg: #2b2111;
-    --sidebar: #151b26;
-  --c-teal: #2dd4bf;
+    --sidebar: #12161d;
+    --tab-active: #16c3c4;
+    --tab-active-text: #04211f;
+  --c-teal: #16c3c4;
   --c-blue: #60a5fa;
-  --c-orange: #fb923c;
-  --c-purple: #a78bfa;
+  --c-orange: #f39309;
+  --c-purple: #a87bf5;
   --c-rose: #fb7185;
-  --c-green: #4ade80;
+  --c-green: #58ee70;
     color-scheme: dark;
   }
 }
@@ -65,27 +67,29 @@
   --texture: none;
   --sidebar-texture: none;
   --shadow-card: 0 1px 2px rgb(16 24 40 / 5%);
-  --bg: #0d121b;
-  --surface: #151b26;
+  --bg: #0e1219;
+  --surface: #1a1f29;
   --text: #e8ecf4;
   --muted: #9aa4b8;
-  --border: #232b3a;
-  --primary: #60a5fa;
-  --primary-hover: #93c5fd;
-  --primary-text: #0c111a;
+  --border: #272e3a;
+  --primary: #16c3c4;
+  --primary-hover: #3fd9d9;
+  --primary-text: #04211f;
   --danger: #f97066;
   --danger-bg: #2a1614;
   --success: #47cd89;
   --success-bg: #11261c;
   --warning: #fdb022;
   --warning-bg: #2b2111;
-  --sidebar: #151b26;
-  --c-teal: #2dd4bf;
+  --sidebar: #12161d;
+    --tab-active: #16c3c4;
+    --tab-active-text: #04211f;
+  --c-teal: #16c3c4;
   --c-blue: #60a5fa;
-  --c-orange: #fb923c;
-  --c-purple: #a78bfa;
+  --c-orange: #f39309;
+  --c-purple: #a87bf5;
   --c-rose: #fb7185;
-  --c-green: #4ade80;
+  --c-green: #58ee70;
   color-scheme: dark;
 }
 
@@ -2662,9 +2666,10 @@ section.card + form.card {
   --nav-text: #aab3c5;
   --nav-muted: #7d879b;
   --nav-hover: rgb(255 255 255 / 6%);
-  --nav-active-bg: #2a3347;
-  --nav-line: #232b3a;
-  --nav-edge: #232b3a;
+  --nav-active-bg: #16c3c4;
+  --nav-active-text: #04211f;
+  --nav-line: #272e3a;
+  --nav-edge: #272e3a;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
@@ -2673,10 +2678,11 @@ section.card + form.card {
     --nav-muted: #7d879b;
     --nav-strong: #ffffff;
     --nav-hover: rgb(255 255 255 / 6%);
-    --nav-active-bg: #2a3347;
+    --nav-active-bg: #16c3c4;
+  --nav-active-text: #04211f;
     --nav-active-text: #ffffff;
-    --nav-line: #232b3a;
-    --nav-edge: #232b3a;
+    --nav-line: #272e3a;
+    --nav-edge: #272e3a;
   }
 }
 
