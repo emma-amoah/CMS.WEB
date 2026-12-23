@@ -7,6 +7,7 @@ import { formatDate } from '../format';
 import { useAsync } from '../hooks/useAsync';
 import { StatusBadge } from '../platform/StatusBadge';
 import { PlanPrice, rolesLine } from './PlanPrice';
+import { suggestPlan } from './suggestPlan';
 import { ErrorBanner, Spinner } from './Feedback';
 
 /** Settings, Plans: what the church has used, the plans on offer, and asking to move to another one. */
@@ -26,6 +27,8 @@ export function PlanCard() {
   const { usage, pending } = data;
   const trial = data.status === 'Trial';
   const ends = trial ? data.trialEndsAt : data.currentPeriodEnd;
+  // Room to grow by a quarter, so a church near its limit is pointed at the next plan
+  const suggested = suggestPlan(data.plans, usage.members, usage.users, 1.25)?.code;
 
   async function send(action: () => Promise<PlanOverview>, success: string) {
     setBusy(true);
@@ -112,6 +115,7 @@ export function PlanCard() {
                     <h2>{p.name}</h2>
                     {current && <span className="badge badge-active">Your plan</span>}
                     {requested && <span className="badge badge-pending">Requested</span>}
+                    {!current && !requested && p.code === suggested && <span className="badge badge-pending">Suggested for you</span>}
                   </div>
                   <p className="plan-choice-price">
                     <PlanPrice plan={p} />
