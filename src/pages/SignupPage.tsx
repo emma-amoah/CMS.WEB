@@ -335,7 +335,7 @@ export function SignupPage() {
       <section className="signup-plans">
         <h2>After your free trial</h2>
         <p className="muted small">Pick a plan by the size of your church. You can change it any time.</p>
-        <PlanComparison />
+        <PlanComparison help />
       </section>
     </div>
   );
