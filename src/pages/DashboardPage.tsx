@@ -4,6 +4,7 @@ import type { Dashboard } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
 import { P } from '../auth/permissions';
 import { ErrorBanner, Spinner } from '../components/Feedback';
+import { Icon } from '../components/Icons';
 import { firstName, greetingFor } from '../utils/greeting';
 import { useAsync } from '../hooks/useAsync';
 import { AttendanceTab } from './dashboard/AttendanceTab';
@@ -45,12 +46,13 @@ export function DashboardPage() {
         </div>
         <button
           type="button"
-          className="btn btn-small"
+          className="btn btn-small btn-refresh"
           onClick={() => {
             reload();
             setRefresh((n) => n + 1);
           }}
         >
+          <Icon name="refresh" />
           Refresh
         </button>
       </header>

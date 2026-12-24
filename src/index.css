@@ -4746,3 +4746,31 @@ button.sync-pill { cursor: pointer; }
     box-shadow: none;
   }
 }
+
+/* ---------- Refresh: teal outline with an icon ---------- */
+.btn-refresh {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: transparent;
+  color: var(--primary);
+  border: 1.5px solid var(--primary);
+  border-radius: 12px;
+  font-weight: 600;
+}
+.btn-refresh .icon { width: 1.1em; height: 1.1em; }
+.btn-refresh:hover { background: color-mix(in srgb, var(--primary) 12%, transparent); }
+
+/* ---------- phone: no top bar, just the logo and the round icons ---------- */
+@media (max-width: 760px) {
+  .topbar {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    padding: 0.25rem 0;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .topbar-avatar { background: var(--primary); color: var(--primary-text); }
+  .topbar .theme-toggle, .topbar .bell-btn, .topbar .search-toggle { background: transparent; }
+}
