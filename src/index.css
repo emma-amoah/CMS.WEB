@@ -4740,10 +4740,15 @@ button.sync-pill { cursor: pointer; }
     color: var(--muted);
     text-shadow: none;
   }
+  /* only the selected icon glows teal; the tab itself has no fill */
   .mnav-link.active {
-    background: color-mix(in srgb, var(--primary) 16%, transparent);
-    color: var(--primary);
+    background: transparent;
+    color: var(--c-teal);
     box-shadow: none;
+  }
+  .mnav-link.active .icon {
+    filter: drop-shadow(0 0 6px color-mix(in srgb, var(--c-teal) 85%, transparent))
+      drop-shadow(0 0 14px color-mix(in srgb, var(--c-teal) 45%, transparent));
   }
 }
 
