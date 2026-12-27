@@ -14,6 +14,7 @@ import { useAsync } from '../hooks/useAsync';
 import { printNote } from '../notes/printNote';
 import { ScriptureRefs } from '../notes/scriptureRefs';
 import { WORDS_PER_MINUTE, speakingMinutes } from '../notes/template';
+import { safeHtml } from '../notes/safeHtml';
 
 const SAVE_DELAY_MS = 1200;
 
@@ -545,7 +546,7 @@ function PulpitMode({ title, html, onClose }: { title: string; html: string; onC
         </span>
       </div>
       {/* html is what the editor itself generated from its own limited set of tags */}
-      <div className="pulpit-text note-prose" style={{ fontSize: `${PULPIT_SIZES[size]}rem` }} dangerouslySetInnerHTML={{ __html: html }} />
+      <div className="pulpit-text note-prose" style={{ fontSize: `${PULPIT_SIZES[size]}rem` }} dangerouslySetInnerHTML={{ __html: safeHtml(html) }} />
     </div>
   );
 }
