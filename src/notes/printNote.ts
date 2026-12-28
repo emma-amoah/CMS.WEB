@@ -1,3 +1,4 @@
+import { safeHtml } from './safeHtml';
 import { formatDate } from '../format';
 
 /**
@@ -34,7 +35,7 @@ export function printNote(title: string, html: string, preachOn: string | null):
     doc.body.appendChild(meta);
   }
   const content = doc.createElement('div');
-  content.innerHTML = html;
+  content.innerHTML = safeHtml(html);
   doc.body.appendChild(content);
 
   w.focus();
