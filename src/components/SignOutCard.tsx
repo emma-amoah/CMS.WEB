@@ -12,7 +12,13 @@ export function SignOutCard() {
 
   async function signOut() {
     setBusy(true);
-    await logout();
+    const done = await logout({ askIfUnsent: true });
+    if (!done) {
+      // changes had not been sent and the person chose to stay signed in
+      setBusy(false);
+      setOpen(false);
+      return;
+    }
     navigate('/login', { replace: true });
   }
 

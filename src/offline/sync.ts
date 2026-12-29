@@ -1,6 +1,6 @@
 import { api, ApiError } from '../api/client';
 import type { Member } from '../api/types';
-import { db, type OutboxEntry } from './db';
+import { claimOfflineData, db, wipeOfflineData, type OutboxEntry } from './db';
 
 /**
  * Drains the outbox against the API endpoints that already exist (`POST /members`, `PUT /members/{id}`)
@@ -72,6 +72,17 @@ class SyncManager {
     // (the drain itself) is what actually confirms connectivity; this just triggers the attempt.
     this.setStatus('idle');
     void this.drain();
+  }
+
+  /** Sign-in or session restore: keep the local data only if it belongs to this account (see claimOfflineData). */
+  async claim(userId: string): Promise<void> {
+    if (await claimOfflineData(userId)) await this.refreshPendingCount();
+  }
+
+  /** Sign-out: forget everything kept for offline use on this device. */
+  async reset(): Promise<void> {
+    await wipeOfflineData();
+    await this.refreshPendingCount();
   }
 
   /** Queue a new member. Returns the clientId so the caller can navigate to a "pending" placeholder page. */

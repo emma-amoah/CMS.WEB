@@ -106,7 +106,7 @@ export function SetPinScreen() {
           {busy ? 'Saving...' : 'Save PIN'}
         </button>
         <p className="center small">
-          <button type="button" className="link-button" onClick={() => void logout()}>
+          <button type="button" className="link-button" onClick={() => void logout({ askIfUnsent: true })}>
             Sign out instead
           </button>
         </p>

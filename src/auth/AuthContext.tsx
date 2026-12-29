@@ -1,4 +1,5 @@
 import { disablePush } from '../push';
+import { syncManager } from '../offline/sync';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   api,
@@ -21,7 +22,8 @@ interface AuthContextValue {
   /** true while the saved session is being restored after a page load */
   loading: boolean;
   login: (email: string, password: string, churchCode?: string) => Promise<void>;
-  logout: () => Promise<void>;
+  /** Returns false when the person chose to stay signed in because of changes that had not been sent yet. */
+  logout: (options?: { askIfUnsent?: boolean }) => Promise<boolean>;
   hasAnyRole: (...roles: RoleName[]) => boolean;
   /** true when the person's role allows at least one of these abilities (what the API enforces on each request). */
   can: (...permissions: Permission[]) => boolean;
@@ -55,7 +57,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!hasStoredSession()) return;
     let cancelled = false;
 
-    refreshSession().then((auth) => {
+    refreshSession().then(async (auth) => {
+      if (auth) await syncManager.claim(auth.user.id).catch(() => undefined); // data left by another account is wiped
       if (cancelled) return;
       setUser(auth?.user ?? null);
       // Away for a while: the API kept the session and wants the PIN
@@ -114,6 +117,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const refreshToken = getRefreshToken();
     if (!refreshToken) throw new Error('Your session has ended. Please sign in again.');
     const auth = await api.post<AuthResponse>('/auth/unlock', { refreshToken, pin }, false);
+    await syncManager.claim(auth.user.id);
     applyAuth(auth);
     clearPinRequired();
     lastActivity.current = Date.now();
@@ -132,12 +136,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = useCallback(async (email: string, password: string, churchCode?: string) => {
     const auth = await api.post<AuthResponse>('/auth/login', churchCode ? { email, password, churchCode } : { email, password }, false);
+    await syncManager.claim(auth.user.id); // different account from last time: its offline data is wiped first
     applyAuth(auth);
     setNotice(null);
     setUser(auth.user);
   }, []);
 
-  const logout = useCallback(async () => {
+  const logout = useCallback(async (options?: { askIfUnsent?: boolean }) => {
+    // Changes made offline that have not reached the server would be lost with the wipe below: send them first, or ask.
+    if (syncManager.pendingCount > 0) await syncManager.drain().catch(() => undefined);
+    if (options?.askIfUnsent && syncManager.pendingCount > 0) {
+      const n = syncManager.pendingCount;
+      const ok = window.confirm(
+        `${n} change${n === 1 ? ' has' : 's have'} not been sent yet. Signing out now will discard ${n === 1 ? 'it' : 'them'}. Sign out anyway?`
+      );
+      if (!ok) return false;
+    }
     // Stop alerts on this device while the token still works, so the next person to use it does not get this person's alerts
     await disablePush().catch(() => undefined);
     const refreshToken = getRefreshToken();
@@ -147,8 +161,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // the token may already be invalid; signing out locally is enough
     }
     clearSession();
+    await syncManager.reset().catch(() => undefined); // the next person on this device must not see this church's records
     setLocked(false);
     setUser(null);
+    return true;
   }, []);
 
   const hasAnyRole = useCallback(
